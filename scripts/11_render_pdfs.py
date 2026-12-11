@@ -193,11 +193,18 @@ tbody tr:nth-child(even) { background: #f8fafc; }
     background: #ffffff;
 }
 .figure-block img {
-    max-width: 100%;
-    max-height: 162mm;
+    max-width: 92%;
+    max-height: 135mm;
     height: auto;
     display: block;
     margin: 0 auto;
+}
+.figure-block + p {
+    font-size: 7.8pt;
+    line-height: 1.32;
+    color: #475569;
+    margin-top: -4px;
+    margin-bottom: 8px;
 }
 .figure-caption {
     font-size: 7.8pt;
@@ -290,6 +297,7 @@ def render_md_to_pdf(md_path: Path, pdf_path: Path, body_class: str = "", landsc
     if lang == "en":
         css = css.replace('content: "Seite " counter(page) " / " counter(pages);', 'content: "Page " counter(page) " / " counter(pages);')
         css = css.replace("Praeklinische Hypothesenanalyse", "Preclinical Hypothesis Audit (v3)")
+        css = css.replace("Querformat-Datentabelle", "Landscape Data Table")
         css = css.replace("Charite-Fassung v3", "v3")
 
     full_html = f"""<!DOCTYPE html>

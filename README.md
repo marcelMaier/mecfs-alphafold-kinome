@@ -41,9 +41,11 @@ Mechanistic triangulation integrates:
 ```text
 mecfs-alphafold-kinome/
 ├── docs/
+│   ├── MECFS_AlphaFold_Kinome_Whitepaper_v3_EN.pdf         # Full Technical Whitepaper (English, v3)
+│   ├── MECFS_AlphaFold_Kinome_Whitepaper_v3_EN.md
 │   ├── MECFS_AlphaFold_Kinome_ExecutiveSummary_v3_EN.pdf   # 4-page English Executive Briefing + Figures
 │   ├── MECFS_AlphaFold_Kinome_ExecutiveSummary_v3_EN.md
-│   ├── MECFS_AlphaFold_Kinome_Whitepaper_v3_DE.pdf         # 27-page Technical Whitepaper (DE + EN Abstract)
+│   ├── MECFS_AlphaFold_Kinome_Whitepaper_v3_DE.pdf         # Full Technical Whitepaper (German + EN Abstract)
 │   └── MECFS_AlphaFold_Kinome_Whitepaper_v3_DE.md
 ├── figures/
 │   ├── Fig1_Kinase_Enrichment_Audit.png                    # 300 DPI
