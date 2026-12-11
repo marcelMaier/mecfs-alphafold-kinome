@@ -1,0 +1,24 @@
+Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0)
+==========================================================================
+
+All derived datasets, tables, figures, and technical reports in this repository
+incorporate predictions from the AlphaFold Protein Structure Database and
+AlphaFold Kinome (Google DeepMind / EMBL-EBI) and are therefore shared for
+non-commercial academic research use under CC BY-NC 4.0:
+https://creativecommons.org/licenses/by-nc/4.0/
+https://alphafold.ebi.ac.uk/terms
+
+Original Python analysis scripts in `scripts/` are licensed under the MIT License.
+
+Please also respect the upstream licenses of all public biomedical databases
+referenced in `licenses/`:
+- AlphaFold DB / AlphaFold Kinome: CC BY-NC 4.0 (https://alphafold.ebi.ac.uk/terms)
+- UniProtKB: CC BY 4.0 (https://www.uniprot.org/help/license)
+- EPSD: https://epsd.biocuckoo.cn/
+- STRING v12: CC BY 4.0 (https://string-db.org/cgi/access)
+- Reactome: CC0 1.0 / Citation terms (https://reactome.org/license)
+- Human Protein Atlas: CC BY-SA 3.0 (https://www.proteinatlas.org/about/licence)
+- OpenFDA: CC0 1.0 (https://open.fda.gov/license)
+- PubMed / NCBI: https://pubmed.ncbi.nlm.nih.gov/disclaimer/
+- Europe PMC: https://europepmc.org/
+- ClinicalTrials.gov: https://clinicaltrials.gov/

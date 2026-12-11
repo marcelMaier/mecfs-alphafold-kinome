@@ -1,0 +1,2 @@
+AlphaFold Database Fetch and Analyze User Notification recorded at 2026-12-11T00:12:00+01:00.
+User notified to check terms at https://alphafold.ebi.ac.uk/

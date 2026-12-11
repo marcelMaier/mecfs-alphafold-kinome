@@ -1,0 +1,4 @@
+openFDA Database User Notification recorded at 2026-12-11T00:05:00+01:00.
+User notified to check terms at:
+- https://open.fda.gov/apis/
+- https://open.fda.gov/license

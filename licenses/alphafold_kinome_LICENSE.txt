@@ -1,0 +1,5 @@
+AlphaFold Kinome User Notification recorded at 2026-12-10T23:59:00+01:00.
+User notified to check and accept the non-commercial research-use terms:
+- AlphaFold Database (CC BY-NC 4.0): https://alphafold.ebi.ac.uk/terms
+- UniProt: https://www.uniprot.org/help/license
+- EPSD: https://epsd.biocuckoo.cn/
