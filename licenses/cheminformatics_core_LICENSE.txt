@@ -1,0 +1,2 @@
+Cheminformatics-Core User Notification recorded at 2026-12-12T03:37:28+01:00.
+Tools/Sources: RDKit (BSD 3-Clause, https://www.rdkit.org/), PubChem PUG REST (https://pubchem.ncbi.nlm.nih.gov/docs/citation-guidelines), ChEMBL/EMBL-EBI (CC BY-SA 3.0, https://chembl.gitbook.io/chembl-interface-documentation).

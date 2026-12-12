@@ -1,0 +1,2 @@
+gnomAD User Notification recorded at 2026-12-12T03:37:28+01:00.
+User notified to check terms at https://gnomad.broadinstitute.org/policies and https://gnomad.broadinstitute.org/data#api (ODbL / CC BY 4.0 for gnomAD v4 aggregate data; citation required).

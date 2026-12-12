@@ -1,0 +1,31 @@
+Creative Commons Attribution-ShareAlike 3.0 Unported (CC BY-SA 3.0)
+===================================================================
+
+Scope of This Directory (`results/v4_cc_by_sa_chembl/`)
+-------------------------------------------------------
+All tabular files in this segregated directory (`results/v4_cc_by_sa_chembl/`)
+contain derived bioactivity records, compound identifiers, canonical SMILES,
+and calculated RDKit physicochemical / structural-alert profiles derived from
+the **ChEMBL** database (European Bioinformatics Institute, EMBL-EBI).
+
+Because ChEMBL data are distributed under **Creative Commons Attribution-ShareAlike
+3.0 Unported (CC BY-SA 3.0)** (https://chembl.gitbook.io/chembl-interface-documentation/about#data-licensing),
+which is legally incompatible for direct merging with CC BY-NC 4.0 datasets,
+these ChEMBL-derived tables are strictly isolated in this folder and licensed
+under **CC BY-SA 3.0**:
+https://creativecommons.org/licenses/by-sa/3.0/
+
+Important Boundary Notice:
+- Files in this directory do NOT contain AlphaFold DB/Kinome predictions or
+  AlphaGenome outputs (which reside separately under `results/` and `results/v4/`
+  under CC BY-NC 4.0 + AlphaGenome Terms Addendum).
+- Upstream citations:
+  * ChEMBL Database: Zdrazil B. et al., Nucleic Acids Research (2024),
+    doi:10.1093/nar/gkad1004; https://www.ebi.ac.uk/chembl/
+  * RDKit: Open-Source Cheminformatics Software (BSD 3-Clause License),
+    https://www.rdkit.org/
+
+Disclaimer (Non-Medical / Non-Legal):
+These preclinical cheminformatics analyses are for academic and personal
+non-commercial research only and do not constitute medical, pharmaceutical,
+or legal advice.

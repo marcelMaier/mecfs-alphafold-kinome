@@ -1,0 +1,2 @@
+NCBI dbSNP User Notification recorded at 2026-12-12T03:37:28+01:00.
+User notified to check terms at https://www.ncbi.nlm.nih.gov/snp/ (US Govt Public Domain / NCBI policies).

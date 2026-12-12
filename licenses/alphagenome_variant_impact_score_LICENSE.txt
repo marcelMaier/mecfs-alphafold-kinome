@@ -1,0 +1,2 @@
+AlphaGenome Variant Impact (AVI) / Atlas User Notification recorded at 2026-12-12T03:37:28+01:00.
+User notified to check terms at https://deepmind.google.com/science/alphagenome/ (Non-commercial research use only; no clinical/medical use; no ML model training/distillation on outputs).

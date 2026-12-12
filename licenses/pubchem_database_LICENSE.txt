@@ -1,0 +1,2 @@
+PubChem User Notification recorded at 2026-12-12T03:37:28+01:00.
+User notified to check terms at https://pubchem.ncbi.nlm.nih.gov/docs/citation-guidelines and https://pubchem.ncbi.nlm.nih.gov/docs/pug-rest (US Govt Public Domain / NCBI citation guidelines).

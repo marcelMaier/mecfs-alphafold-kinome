@@ -1,0 +1,2 @@
+RDKit-General User Notification recorded at 2026-12-12T03:37:28+01:00.
+Tools/Sources: RDKit (BSD 3-Clause), OPSIN (Apache 2.0, https://opsin.ch.cam.ac.uk), PubChem PUG REST.

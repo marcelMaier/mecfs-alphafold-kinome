@@ -1,19 +1,19 @@
-# Core numerical & statistical dependencies
-numpy>=1.26.0
-pandas>=2.2.0
-scipy>=1.12.0
-statsmodels>=0.14.0
+# Core v3 & v4 scientific analysis & visualization dependencies
+numpy>=1.26
+pandas>=2.1
+scipy>=1.11
+matplotlib>=3.8
+Pillow>=10.0
+requests>=2.31
+python-dotenv>=1.0
 
-# APIs & web data retrieval
-requests>=2.31.0
+# Structural biology & cheminformatics (Track D)
+biopython>=1.83
+rdkit>=2024.3
 
-# Publication-grade figures & PDF rendering
-matplotlib>=3.8.0
-seaborn>=0.13.0
-markdown-it-py>=3.0.0
-weasyprint>=62.0
-pypdfium2>=4.28.0
-Pillow>=10.2.0
+# Regulatory genomics API client (Track B1; requires personal ALPHAGENOME_API_KEY in ~/.env)
+alphagenome>=2.0
 
-# Optional cheminformatics (v4 medicinal chemistry modules)
-rdkit>=2024.3.1
+# PDF monograph & plain-language guide rendering (Chrome headless + visual checks)
+markdown-it-py>=3.0
+pypdfium2>=4.25

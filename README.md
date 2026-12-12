@@ -1,78 +1,71 @@
-# `mecfs-alphafold-kinome` — Statistically Audited Preclinical Ser/Thr Kinome & Drug-Repurposing Analysis for ME/CFS (v3)
+# `mecfs-alphafold-kinome` — Multi-Modal Preclinical Root-Cause, Endotype, Drug Design & Supplement Safety Audit for ME/CFS (v4.0)
 
-> **Important Research Disclaimer:** This repository contains a **preclinical, computational, and statistically audited hypothesis-generation study** for academic ME/CFS and post-infectious illness research. It is **not** medical advice or a clinical treatment recommendation. All drugs discussed—including EMA/FDA-approved medicines—are **unapproved for ME/CFS** and require *ex vivo* validation and regulated clinical trials prior to any clinical use.
-
----
-
-## Overview
-
-We applied **AlphaFold Kinome (AFK)**—3D structure-based Ser/Thr kinase–substrate prediction—across **56 AFK-scored human ME/CFS core proteins** spanning **8 mechanistic disease pillars** (1,438 scored phosphosites), controlled against both an unfiltered human phosphoprotein background (`CTRL127`, `n = 127`) and an **exact 2:1 compartment-, kinase-, and sequence-length-matched human control panel (`CTRL_Matched`, `n = 112`, 2,587 scored sites)** using **5,000× protein-cluster permutations + Benjamini-Hochberg FDR**.
-
-Mechanistic triangulation integrates:
-- **Non-circular proteome-wide reverse-scan Reactome enrichment** (`GRK5` `FDR = 2.00e-15`; `CSNK1D` `FDR = 6.36e-5`)
-- **STRING v12 (`TaxID 9606`)** physical/functional interaction network (65 mapped nodes, 343 edges `≥ 0.400`, 152 high-confidence `≥ 0.700`)
-- **AlphaFold DB v6 per-residue `pLDDT`** structural accessibility coordinates across 34 prioritized phosphosites
-- **Five published human ME/CFS omics datasets** (Chacko et al. 2016 NK kinome `PMC5003121`, Sweetman 2020 PBMC SWATH-MS, Germain 2025 & Glass/Giloteaux 2025 PEM proteomics, and 2026 serum phosphoproteomics `PMC13173925`)
-- **Live OpenFDA FAERS/label, unbound PK (`Cmax_u` vs. `IC50`/`Kd`), and ME/CFS co-medication DDI auditing** (ivabradine, β-blockers, LDN, pyridostigmine, fludrocortisone, midodrine) plus **ClinicalTrials.gov** gap verification (including preliminary negative results of the completed RECLAIM Long COVID RCT `NCT05513560`, `N = 460`).
+> **Important Non-Medical & Non-Legal Disclaimer (EN):** This repository is a **strictly non-commercial, independent open-science research project** on Myalgic Encephalomyelitis / Chronic Fatigue Syndrome (ME/CFS). It presents **preclinical computational hypotheses and published trial audits ONLY**—it is **NOT** medical advice, clinical diagnosis, treatment guidance, or legal advice. No investigational drug discussed is approved for ME/CFS. Patients must consult qualified physicians before starting, stopping, or combining any medications or supplements.
+>
+> **Wichtiger Hinweis (DE):** Dieses Repository ist ein rein **nicht-kommerzielles, privates Open-Science-Forschungsprojekt** zu ME/CFS. Es stellt ausdrücklich **keine medizinische Beratung, Diagnose, Therapieempfehlung oder verbindliche Rechtsberatung** dar. Bitte klären Sie jede Einnahme oder Änderung von Medikamenten und Nahrungsergänzungsmitteln ärztlich ab.
 
 ---
 
-## Key Verified Findings
+## Plain-Language Guides for Patients, Families & Clinicians (Start Here!)
 
-1. **Statistical Honesty:** **Zero individual kinases survive kinome-wide `BH-FDR < 0.05`** after removing paralog double-counting and within-protein pseudoreplication. Against `CTRL_Matched`, exactly **three collapsed kinase families** remain nominally enriched (`p_clust < 0.05`): **`CAMKL`** (`p = 0.0042`, protective `PRKAA1`/AMPKα1 — preserve!), **`GRK`** (`p = 0.0120`, `ADRBK1`/`ADRBK2`/`GRK5`, with **`BDKRB2 T372`** ranking `#1` proteome-wide for `GRK5` alongside `ADRB2`/`AGTR1`/`EDNRA` and novel `WASF3 S230`), and **`CK1`** (`p = 0.0306`, `CSNK1D` across 7/8 pillars including `PER2`, `NFE2L2`/NRF2 `S344/S347`, `CD22`, `ATG13`, `SQSTM1`, and `STOML2 S332`). Promiscuous background kinases (`ATM`, `ATR`, `PLK1`, `STK3/4`, global `CSNK2A1`) are cleanly rejected.
-2. **DDI- & PK-Gated Repurposing Leads (`0` Registered ME/CFS Trials):**
-   - **#1 Immediate EU/US IIT Feasibility:** **Dimethyl fumarate** / **Diroximel fumarate** (NRF2 activation + GAPDH modulation; zero CYP/P-gp DDIs with standard ME/CFS/POTS co-medications, negative thorough-QT).
-   - **#2 Dual-Axis Candidate (Strictly Gated by *Ex Vivo* Assay B):** **Fostamatinib (`R406`)** — clinical unbound `Cmax_u ≈ 20–30 nM` engages both **`SYK` (`Kd 19–30 nM`)** and **`TBK1` (`Kd ≈ 22 nM`)**, gated against paradoxical TAK1 activation.
-   - **#3–#6 Stratified / Preclinical Probes:** **Amlexanox** (`TBK1/IKKε` + `PDE4B` + sub-IC50 `GRK5`), **Ruboxistaurin** (`PKCβ → eNOS T495`), **`PF-05251749`/`PF-670462`** (`CK1δ/ε`), **4-PBA** (ER stress/WASF3), and **Neflamapimod/Losmapimod** (`p38`).
-   - **Downgraded / Excluded:** **Pentoxifylline & Ibudilast** (RECLAIM RCT `NCT05513560`), **Paroxetine** (strong CYP2D6/β-blocker hazard), **Trazodone** (QT prolongation w/ ivabradine + syncope), and **`SGC-CK2-2`** (strictly bidirectional preclinical probe for `TRPM3 S1620`).
+- **Deutsch (leicht verständlich):** [ME/CFS-Forschung einfach erklärt (Markdown)](docs/plain-language/MECFS_Forschung_Einfach_Erklaert_DE.md) · [**PDF herunterladen**](docs/plain-language/MECFS_Forschung_Einfach_Erklaert_DE.pdf)
+- **English (plain language):** [ME/CFS Research Explained in Plain Language (Markdown)](docs/plain-language/MECFS_Research_Plain_Language_Guide_EN.md) · [**Download PDF**](docs/plain-language/MECFS_Research_Plain_Language_Guide_EN.pdf)
+
+## Full Technical Monographs (v4.0 & v3.1)
+
+- **v4.0 English Technical Monograph:** [Markdown](docs/MECFS_v4_MultiModal_RootCause_Endotypes_DrugDesign_EN.md) · [**PDF**](docs/MECFS_v4_MultiModal_RootCause_Endotypes_DrugDesign_EN.pdf)
+- **v4.0 German Technical Monograph:** [Markdown](docs/MECFS_v4_MultiModal_Ursachen_Endotypen_Wirkstoffdesign_DE.md) · [**PDF**](docs/MECFS_v4_MultiModal_Ursachen_Endotypen_Wirkstoffdesign_DE.pdf)
+- **v3.1 Kinome Whitepapers & Executive Summaries:** [EN Whitepaper (PDF)](docs/MECFS_AlphaFold_Kinome_Whitepaper_v3_EN.pdf) · [DE Whitepaper (PDF)](docs/MECFS_AlphaFold_Kinome_Whitepaper_v3_DE.pdf) · [EN Summary (PDF)](docs/MECFS_AlphaFold_Kinome_ExecutiveSummary_v3_EN.pdf) · [DE Summary (PDF)](docs/MECFS_AlphaFold_Kinome_ExecutiveSummary_v3_DE.pdf)
 
 ---
 
-## Key Figures
+## What's New in Release v4.0 (Building on v3.1 Kinome Foundation)
 
-| Figure 1 — Matched-Control Enrichment Audit | Figure 2 — 8-Pillar Convergence & Chacko 2016 NK Kinome | Figure 3 — Translational DDI & OpenFDA Scorecard |
+1. **Track A — Strict Legal & License Segregation:** Segregates **ChEMBL (`CC BY-SA 3.0`)** bioactivity tables into [`results/v4_cc_by_sa_chembl/`](results/v4_cc_by_sa_chembl/) (with dedicated [`LICENSE_CC_BY_SA_3.0.txt`](results/v4_cc_by_sa_chembl/LICENSE_CC_BY_SA_3.0.txt)) to maintain strict legal compatibility with **AlphaFold DB/Kinome & AlphaGenome (`CC BY-NC 4.0` + AlphaGenome Terms Addendum)**. All 29 upstream database license notices in `licenses/` are clean UTF-8 (0 BOMs), with zero paywalled PDFs/XMLs or API keys committed.
+2. **Track B1 — DecodeME GWAS × AlphaGenome (v1 & v2) Multi-Modal Triangulation:** Audits all 10 DecodeME genome-wide significant lead variants with `|raw_score|`-ranked AlphaGenome 1 differential tracks, AlphaGenome 2 CD14+ blood monocytes (`UBERON:0000178_CL:0001054`), UCSC hg38 ENCODE cCREs, Open Targets v4 (including all 4 indels), exact multiallelic gnomAD v4 frequencies, explicit allele polarity, and clickable [AlphaGenome Atlas](https://deepmind.google.com/science/alphagenome/atlas) deep-links:
+   - **Tier A (`rs7165327`, `CCPG1`):** De novo left lung (`+0.7851`) and myocardial (`+0.5147`) `DNASE` chromatin opening (72 tracks `|raw|≥0.1`, 0 ENCODE cCREs within ±2.5 kb).
+   - **Tier A (`rs58282262`, `SUDS3/TAOK3`, GWAS-2 `OR=1.111`):** 1,010 AlphaGenome 1 tracks `|raw|≥0.1` (`ZNF362 -0.5891`, spleen `POLR2AphosphoS5 +0.4413`, **`TAOK3` `SPLICE_JUNCTIONS +0.2030, q=+0.9969`**), 430 AlphaGenome 2 CD14+ monocyte tracks (`ZFX +0.5530`), and 8 Open Targets QTLs (incl. `TAOK3` single-cell eQTL).
+   - **Upgraded Tier B (`rs35306732`, `OLFM4`, GWAS-Inf `OR=1.100`):** 41 AlphaGenome 1 tracks `|raw|≥0.1` led by myeloid/vascular **`MAX` E-box gain** (`K562 +0.3944`, `NB4 +0.3595`, `HUVEC +0.3200`) + AlphaGenome 2 CD14+ monocyte `METHYLATION +0.2155` & `DNASE +0.1464`.
+3. **Track B2 — Foldseek Strict Human-Virus 3D Mimicry Audit:** Enforcing strict human-virus taxonomy (excluding `Murid HV-4` & `Cercopithecine HV-5`) proves **0 significant Human EBV (HHV-4) 3D GPCR homologs across all 7 proteins** (EBV autoimmunity operates via linear poly-R peptides, `PMID:41050647`), while **`AGTR1` (234 hits, `+5.21` log10 vs. `CTRL_RHO`; HCMV US28 PDB `4XT1/4XT3/7RKN` & KSHV vGPCR `E=7.2e-13`)** and **`EDNRA` (233 hits, `+2.81` log10)** show genuine 3D viral GPCR structural mimicry (`ADRB2` 75 & `CHRM3` 26 fall below `CTRL_RHO` 210; `WASF3` WHD = 0).
+4. **Track C — 7-Endotype Atlas & ClinicalTrials.gov Gap Audit (`N=289`):** Integrates 14 verified PubMed studies (explicitly flagging that EpiSwitch `PMID:41057909` `n=47 vs 61` lacks disease controls) alongside all **289 interventional ME/CFS trials** (mutually exclusive phases summing to 289; 18 truly stopped excluding mislabeled `NCT07573709`; only **25/289 = 8.65%** results posted overall and **`0/38 = 0.0%`** for dietary supplements; active ME/CFS NAC Ph2 `NCT04542161` `N=95`; Long COVID `BC 007` `NCT05911009` and `Rintatolimod` `NCT05592418` **COMPLETED & FAILED** primary endpoints).
+5. **Track D — 9-PDB 3D Selectivity Blueprints & Segregated ChEMBL/RDKit Audit:** Maps all 9 co-crystals (`6RCG`, `9SIX`, `4HNI`, `4EUU`, `4IM0`, `4TND`, `8UAP`, `3V5W`, `5UKL`) and identifies alert-free, same-document matched biochemical scaffolds (`CHEMBL4855324` 654× `CSNK1D`, `CHEMBL2069623`/`PF-4800567` 22× `CSNK1E` CNS MPO 5.34, `CHEMBL3915353` 12× `TBK1` CNS MPO 4.10, `CHEMBL3093260` 14× reversible `GRK5`, `CHEMBL4742990` 750× `GRK2` CNS MPO 5.41) while catching 26 Brenk structural alerts (e.g., `Michael_acceptor_1` on `CHEMBL6159900`/`6162554`).
+6. **Track E — 16-Supplement Evidence, Bioavailability & DDI Audit:** Covers 16 key ME/CFS supplements including **Sulforaphane** (NRF2/DMF parallel) and **TUDCA** (ER-stress/4-PBA/WASF3 parallel, sobered by ALS Ph3 PHOENIX failure), proving **PreVitaCOV B1/B6/B12 (`p=0.85`)** and **NR (`p=0.59`)** NULL in DB-RCTs, auditing **CoQ10+NADH** duplicate-cohort/within-group & **Vitamin D** unblinded exercise confounders, and flagging critical hazards: **Quercetin + Ivabradine (`CYP3A4`/`P-gp`)**, **chronic Vitamin B6 neuropathy**, and **NAC MCAS histamine flares**.
+
+---
+
+## Key Figures (v4.0 & v3.1, 300 DPI)
+
+| Figure 4 — DecodeME × AlphaGenome (v1 & v2) Tracks | Figure 5 — Foldseek Strict Human-Virus 3D Mimicry |
+| :---: | :---: |
+| ![Fig 4](figures/Fig4_DecodeME_AlphaGenome_Tracks.png) | ![Fig 5](figures/Fig5_Foldseek_HumanVirus_3D_Mimicry.png) |
+
+| Figure 6 — 7-Endotype Atlas & ClinicalTrials.gov Gaps | Figure 7 — 9-PDB Selectivity & RDKit 2D Scaffolds | Figure 8 — 16-Supplement Evidence vs. DDI Risk |
 | :---: | :---: | :---: |
-| ![Fig 1](figures/Fig1_Kinase_Enrichment_Audit.png) | ![Fig 2](figures/Fig2_Kinase_x_MECFS_Pillar_Heatmap.png) | ![Fig 3](figures/Fig3_Drug_Feasibility_Pharmacovigilance_Matrix.png) |
+| ![Fig 6](figures/Fig6_MECFS_Endotypes_and_Trial_Gaps.png) | ![Fig 7](figures/Fig7_Isoform_Selectivity_Medicinal_Chemistry.png) | ![Fig 8](figures/Fig8_Supplements_Evidence_vs_Risk_Matrix.png) |
+
+*(v3.1 Kinome Foundation Figures: [Fig 1](figures/Fig1_Kinase_Enrichment_Audit.png) · [Fig 2](figures/Fig2_Kinase_x_MECFS_Pillar_Heatmap.png) · [Fig 3](figures/Fig3_Drug_Feasibility_Pharmacovigilance_Matrix.png))*
 
 ---
 
-## Repository Structure
+## Automated Integrity Verification
 
-```text
-mecfs-alphafold-kinome/
-├── CITATION.cff                                            # Machine-readable academic citation metadata
-├── CONTRIBUTING.md                                         # Scientific standards & collaboration guide
-├── requirements.txt                                        # Python dependencies
-├── docs/
-│   ├── MECFS_AlphaFold_Kinome_Whitepaper_v3_EN.pdf         # Full Technical Whitepaper (English, v3)
-│   ├── MECFS_AlphaFold_Kinome_Whitepaper_v3_EN.md
-│   ├── MECFS_AlphaFold_Kinome_ExecutiveSummary_v3_EN.pdf   # 4-page English Executive Briefing + Figures
-│   ├── MECFS_AlphaFold_Kinome_ExecutiveSummary_v3_EN.md
-│   ├── MECFS_AlphaFold_Kinome_Whitepaper_v3_DE.pdf         # Full Technical Whitepaper (German + EN Abstract)
-│   ├── MECFS_AlphaFold_Kinome_Whitepaper_v3_DE.md
-│   ├── MECFS_AlphaFold_Kinome_ExecutiveSummary_v3_DE.pdf   # 2-page German Executive Summary (neutral)
-│   └── MECFS_AlphaFold_Kinome_ExecutiveSummary_v3_DE.md
-├── figures/
-│   ├── Fig1_Kinase_Enrichment_Audit.png                    # 300 DPI
-│   ├── Fig2_Kinase_x_MECFS_Pillar_Heatmap.png              # 300 DPI
-│   └── Fig3_Drug_Feasibility_Pharmacovigilance_Matrix.png  # 300 DPI
-├── results/
-│   ├── MECFS_v3_Matched_ClusterPerm_Stats.csv              # 117 kinases, CTRL127 & CTRL_Matched 5,000x perm
-│   ├── MECFS_v3_Site_Directionality_pLDDT_Table.csv        # 34 sites, UniProt PTMs & AFDB v6 pLDDT
-│   ├── MECFS_v3_Drug_Safety_DDI_Matrix.csv                 # 14 drugs, OpenFDA FAERS & ME/CFS DDIs
-│   └── MECFS_v3_STRING_Edges_9606.csv                      # 343 STRING v12 human edges (65 nodes)
-├── scripts/
-│   ├── 01_profile_and_sample_controls.py
-│   ├── ...
-│   ├── 11_render_pdfs.py
-│   └── verify_results.py                                   # Automated CSV & hygiene integrity verification
-└── licenses/                                               # Upstream database license records
+Run the zero-dependency automated verification suite covering BOTH v3 and v4 invariants, license segregation, UTF-8 BOM checks, and security/path hygiene:
+
+```bash
+python scripts/verify_results.py
 ```
 
 ---
 
-## Licenses & Attribution
+## Multi-License Structure & Mandatory Citations
 
-- **Analysis scripts (`scripts/`):** MIT License (non-commercial research alignment recommended when redistributing derived AlphaFold outputs).
-- **Derived data, figures & reports (`results/`, `figures/`, `docs/`):** **`CC BY-NC 4.0`** (non-commercial research use, honoring upstream **AlphaFold Database / AlphaFold Kinome** terms at https://alphafold.ebi.ac.uk/terms).
-- **Upstream Databases Cited:** AlphaFold DB / AlphaFold Kinome (`CC BY-NC 4.0`), UniProtKB (`CC BY 4.0`, https://www.uniprot.org/help/license), EPSD (https://epsd.biocuckoo.cn/), STRING v12 (`CC BY 4.0`, https://string-db.org/cgi/access), Reactome (https://reactome.org/license), Human Protein Atlas (`CC BY-SA 3.0`, https://www.proteinatlas.org/about/licence), OpenFDA (`CC0 1.0`, https://open.fda.gov/license), PubMed (https://pubmed.ncbi.nlm.nih.gov/disclaimer/), Europe PMC (https://europepmc.org/), ClinicalTrials.gov (https://clinicaltrials.gov/).
+- **Original scripts (`scripts/`):** **MIT License**.
+- **Derived v3 & v4 tables, figures & reports (`results/`, `results/v4/`, `figures/`, `docs/`):** **`CC BY-NC 4.0` + AlphaGenome Terms of Service Addendum** (non-commercial research ONLY; no ML training/distillation on AlphaGenome outputs; no clinical/medical advice; no bulk Atlas dumps — see [`LICENSE`](LICENSE)).
+- **Segregated ChEMBL cheminformatics table (`results/v4_cc_by_sa_chembl/`):** **`CC BY-SA 3.0`** ([`LICENSE_CC_BY_SA_3.0.txt`](results/v4_cc_by_sa_chembl/LICENSE_CC_BY_SA_3.0.txt)), strictly isolated from `CC BY-NC 4.0` files.
+- **Mandatory Upstream Citations:**
+  - **AlphaGenome 1:** Avsec Ž. et al. (2026), *Nature*, `doi:10.1038/s41586-025-10014-0`
+  - **AlphaGenome Atlas:** Cheng J. et al. (2026), *medRxiv*, `doi:10.64898/2026.09.16.26363192`
+  - **AlphaGenome 2:** Gayoso A. et al. (2026), *bioRxiv*, `doi:10.64898/2026.11.11.765857`
+  - **GENCODE v46:** © 2024 EMBL-EBI (`https://www.gencodegenes.org/`)
+  - **DecodeME GWAS:** Bretherick A.D. / Ponting C.P. et al. (2025), *medRxiv*, `doi:10.1101/2025.08.06.25333109` (`CC BY 4.0`)
+  - **AlphaFold DB / Kinome** (`CC BY-NC 4.0`), **ChEMBL** (`CC BY-SA 3.0`), **RDKit** (BSD-3), **Foldseek/BFVD/PDB**, **Open Targets**, **GTEx**, **UCSC/ENCODE**, **gnomAD**, **STRING v12**, **Reactome**, **OpenFDA**, **ClinicalTrials.gov**, **PubMed/PubChem** (all 29 upstream notices in [`licenses/`](licenses/)).

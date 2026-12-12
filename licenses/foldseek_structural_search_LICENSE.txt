@@ -1,0 +1,2 @@
+Foldseek User Notification recorded at 2026-12-12T03:37:28+01:00.
+User notified to check terms at https://search.foldseek.com/search and https://github.com/steineggerlab/foldseek (Software GPL-3.0; BFVD CC BY 4.0).

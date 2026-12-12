@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 message: "If you use this open-science dataset, pipeline, or preclinical analysis in your research, please cite it as below."
-title: "mecfs-alphafold-kinome: Statistically Audited Preclinical Ser/Thr Kinome, Structural, and Drug-Repurposing Analysis for ME/CFS"
+title: "mecfs-alphafold-kinome: Multi-Modal Preclinical Kinome, AlphaGenome, Foldseek Viral Mimicry, Endotype, Isoform-Selective Drug Design & Supplement Safety Audit for ME/CFS (v4.0)"
 type: dataset
 authors:
   - given-names: Marcel
@@ -8,21 +8,28 @@ authors:
 repository-code: "https://github.com/marcelMaier/mecfs-alphafold-kinome"
 url: "https://github.com/marcelMaier/mecfs-alphafold-kinome"
 license: CC-BY-NC-4.0
-version: "3.1.0"
+version: "4.0.0"
 date-released: "2026-12-12"
 keywords:
   - ME/CFS
   - Myalgic Encephalomyelitis
   - Chronic Fatigue Syndrome
   - AlphaFold Kinome
-  - AlphaFold
+  - AlphaGenome
+  - DecodeME
+  - Foldseek
+  - Endotypes
   - Drug Repurposing
-  - Phosphoproteomics
-  - Open Science
+  - Medicinal Chemistry
   - Pharmacovigilance
+  - Open Science
 abstract: >-
-  A fully reproducible, compartment- and length-matched preclinical Ser/Thr kinome,
-  multi-omics, structural accessibility (AlphaFold DB v6 pLDDT), STRING v12,
-  non-circular reverse-scan Reactome, and OpenFDA FAERS/co-medication DDI audit
-  for Myalgic Encephalomyelitis / Chronic Fatigue Syndrome (ME/CFS). Preclinical
-  hypothesis generation only; not medical advice.
+  A fully reproducible, strictly non-commercial multi-modal preclinical audit for
+  Myalgic Encephalomyelitis / Chronic Fatigue Syndrome (ME/CFS), combining v3
+  compartment- and length-matched Ser/Thr kinome enrichment (AlphaFold Kinome,
+  STRING v12, OpenFDA FAERS/DDIs) with v4 DecodeME GWAS x AlphaGenome (v1 & v2)
+  regulatory/splicing triangulation, strict human-virus Foldseek 3D mimicry
+  analysis, a 7-endotype & 289-trial ClinicalTrials.gov gap audit, 9-PDB 3D
+  isoform selectivity blueprints with segregated CC BY-SA 3.0 ChEMBL/RDKit
+  profiling, and a 16-supplement clinical evidence, bioavailability, and
+  co-medication DDI audit. Preclinical hypothesis generation only; not medical advice.

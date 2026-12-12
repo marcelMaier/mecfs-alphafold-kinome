@@ -1,0 +1,3 @@
+UCSC Genome Browser REST API User Notification recorded at 2026-12-12T04:00:00+01:00.
+Source: https://api.genome.ucsc.edu/ (hg38 encodeCcreCombined track, ENCODE Registry of cCREs).
+Terms & Citation: https://genome.ucsc.edu/cite.html and https://genome.ucsc.edu/conditions.html
