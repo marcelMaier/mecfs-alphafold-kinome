@@ -1,0 +1,61 @@
+{
+  "title": "mecfs-open-discovery (v5.0): Multi-Modal Preclinical Kinome, LD-Verified AlphaGenome Fine-Mapping, Tyrosine Kinome, GPCR Epitope Mimicry Clean Negative, PyMOL 3D Co-Folding Blueprints & Overlooked 0-Trial Drug Repurposing Atlas for ME/CFS",
+  "description": "Strictly non-commercial, fully reproducible open-science research platform for Myalgic Encephalomyelitis / Chronic Fatigue Syndrome (ME/CFS), expanding the mecfs-alphafold-kinome v3/v4 foundation into v5.0: (A1) 1000G Phase 3 GBR LD-verified DecodeME SuSiE x AlphaGenome v1/v2 fine-mapping and TAOK3 Intron 11 splicing + segregated ChEMBL/RDKit audit; (A2) Tyrosine Kinome (JAK/TYK2/SYK/BTK) STRING v12 dual-threshold bridging and OpenFDA/ClinicalTrials.gov safety matrix; (A3) controlled GPCR ECL1/ECL2 linear short-epitope mimicry audit across 5 human viruses (honest clean negative); (A4) 21 experimental PDB mmCIFs (incl. human PDE4B 4KP6), ray-traced PyMOL 3D selectivity pocket renders, and 11 portable AlphaFold 3 / Boltz-2 co-folding input bundles covering 9 primary complexes + 2 structural/isotope controls; (A5) expanded FDA-approved 0-trial drug-repurposing atlas (Nerandomilast, Elamipretide, Deucravacitinib, Remibrutinib, Seladelpar, Anifrolumab, Avacopan) with honest clinical setback benchmarks; and (B) self-contained bilingual DE/EN GitHub Pages interactive web app (docs/index.html) and plain-language PDFs. Preclinical research hypotheses only; not medical advice.",
+  "upload_type": "dataset",
+  "version": "5.0.0",
+  "publication_date": "2026-12-12",
+  "access_right": "open",
+  "license": "cc-by-nc-4.0",
+  "creators": [
+    {
+      "name": "Maier, Marcel",
+      "affiliation": "Independent Open-Science Researcher"
+    }
+  ],
+  "keywords": [
+    "ME/CFS",
+    "Myalgic Encephalomyelitis",
+    "Chronic Fatigue Syndrome",
+    "AlphaFold Kinome",
+    "AlphaGenome",
+    "DecodeME",
+    "TAOK3",
+    "Tyrosine Kinome",
+    "PDE4B",
+    "Nerandomilast",
+    "Foldseek",
+    "PyMOL",
+    "Boltz-2",
+    "Drug Repurposing",
+    "Pharmacovigilance",
+    "Open Science"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/marcelMaier/mecfs-alphafold-kinome",
+      "relation": "isSupplementTo",
+      "scheme": "url"
+    },
+    {
+      "identifier": "10.1101/2025.08.06.25333109",
+      "relation": "cites",
+      "scheme": "doi"
+    },
+    {
+      "identifier": "10.1038/s41586-025-10014-0",
+      "relation": "cites",
+      "scheme": "doi"
+    },
+    {
+      "identifier": "10.64898/2026.09.16.26363192",
+      "relation": "cites",
+      "scheme": "doi"
+    },
+    {
+      "identifier": "10.64898/2026.11.11.765857",
+      "relation": "cites",
+      "scheme": "doi"
+    }
+  ],
+  "notes": "Multi-license notice: Reports, interactive web app, and non-ChEMBL datasets/figures (Fig1-Fig6, Fig8-Fig11) are licensed under CC BY-NC 4.0 + Google DeepMind AlphaGenome Terms of Service Addendum (non-commercial research only; no ML training/distillation on AlphaGenome outputs). Segregated ChEMBL-derived tables (results/v4_cc_by_sa_chembl/, results/v5_cc_by_sa_chembl/) and experimental PDB/ChEMBL figures (Fig7, Fig12) are licensed separately under CC BY-SA 3.0. Original scripts (scripts/) are licensed under the MIT License."
+}

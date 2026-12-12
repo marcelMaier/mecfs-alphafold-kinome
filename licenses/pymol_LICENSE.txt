@@ -1,0 +1,2 @@
+PyMOL Open-Source User Notification recorded at 2026-12-12T12:00:00+01:00.
+User notified to check the PyMOL license and terms at https://www.pymol.org/ (PyMOL Open-Source / Schrodinger custom permissive open-source license via pymol-open-source-whl).

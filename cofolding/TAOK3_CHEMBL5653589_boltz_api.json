@@ -1,0 +1,25 @@
+{
+  "entities": [
+    {
+      "type": "protein",
+      "value": "MRKGVLKDPEIADLFYKDDPEELFIGLHEIGHGSFGAVYFATNAHTSEVVAIKKMSYSGKQTHEKWQDILKEVKFLRQLKHPNTIEYKGCYLKEHTAWLVMEYCLGSASDLLEVHKKPLQEVEIAAITHGALHGLAYLHSHALIHRDIKAGNILLTEPGQVKLADFGSASMASPANSFVGTPYWMAPEVILAMDEGQYDGKVDIWSLGITCIELAERKPPLFNMNAMSALYHIAQNDSPTLQSNEWTDSFRRFVDYCLQKIPQERPTSAELLRHDFVRRDRPLRVLIDLIQRTKDAVRELDNLQYRKMKKILFQETRNG",
+      "chain_ids": [
+        "A"
+      ],
+      "msa": {
+        "type": "empty"
+      }
+    },
+    {
+      "type": "ligand_smiles",
+      "value": "Cc1ccc(C(=O)Nc2cccc(C(F)(F)F)c2)cc1Nc1nc(-c2cccnc2)nc2nn(C)cc12",
+      "chain_ids": [
+        "L"
+      ]
+    }
+  ],
+  "binding": {
+    "type": "ligand_protein_binding",
+    "binder_chain_id": "L"
+  }
+}

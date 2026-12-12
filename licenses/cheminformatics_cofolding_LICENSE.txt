@@ -1,0 +1,6 @@
+Cheminformatics-Cofolding User Notification recorded at 2026-12-12T12:00:00+01:00.
+User notified to check upstream terms for co-folding input formats and downstream runtime engines:
+- Boltz-2 (MIT License, https://github.com/jwohlwend/boltz)
+- AlphaFold 3 (Google DeepMind AlphaFold 3 Model Parameters Terms of Use — non-commercial academic research only, https://github.com/google-deepmind/alphafold3)
+- RCSB PDB (CC0 1.0, https://www.rcsb.org/pages/usage-policy) & UniProtKB (CC BY 4.0, https://www.uniprot.org/help/license).
+No AlphaFold 3 model weights or predicted coordinates are redistributed; only structured input specifications (JSON/YAML) are provided.

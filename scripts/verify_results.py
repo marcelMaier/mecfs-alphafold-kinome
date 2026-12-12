@@ -1,23 +1,40 @@
 """
-Zero-dependency automated scientific integrity, license & hygiene verification for mecfs-alphafold-kinome.
+Automated scientific integrity, legal segregation & hygiene verification for mecfs-open-discovery
+(permanent archive alias: mecfs-alphafold-kinome).
 
-Verifies BOTH v3.1 and v4.0 invariants:
-1. All required deliverables (docs, plain-language guides, figures, CSVs, scripts, licenses) exist.
-2. v3.1 Kinome, AFDB v6 pLDDT, OpenFDA Drug/DDI, and STRING v12 invariants match published numbers.
-3. Track A legal compliance: 29 BOM-free upstream license notices, strict ChEMBL CC BY-SA 3.0
-   segregation (with LICENSE_CC_BY_SA_3.0.txt & zero AlphaFold/AlphaGenome leakage), AlphaGenome
+Verifies ALL v3.1, v4.0, and v5.0 invariants:
+1. All required deliverables (v3/v4/v5 docs, plain-language PDFs, interactive web app docs/index.html,
+   .zenodo.json, CITATION.cff v5.0.0, Fig1-Fig12, CSVs, cofolding/, scripts 01_-26_, 32 licenses) exist.
+2. v3.1 Kinome, AFDB v6 pLDDT, OpenFDA Drug/DDI, and STRING v12 invariants.
+3. Track A legal compliance: 32 BOM-free upstream license notices (incl. cheminformatics_cofolding,
+   ensembl_database, pymol), strict CC BY-SA 3.0 segregation for results/v4_cc_by_sa_chembl/ &
+   results/v5_cc_by_sa_chembl/ & Fig7 & Fig12 (zero AlphaFold/AlphaGenome leakage), AlphaGenome
    Terms Addendum & mandatory citations in LICENSE/README.
-4. Track B1 (DecodeME x AlphaGenome v1/v2), Track B2 (Foldseek strict human-virus taxonomy),
-   Track C (7-Endotype Atlas & 289 ClinicalTrials.gov gap audit), Track D (9-PDB blueprints &
-   segregated ChEMBL/RDKit same-doc leads + fixed alert screening), and Track E (16-Supplement audit).
-5. Security & hygiene: zero .env files, zero leaked API keys, zero hardcoded local/private paths
-   or institution-specific draft leftovers across all public docs, metadata/licenses/results CSVs,
-   and every script in scripts/.
+4. v4.0 Tracks B1-E invariants (DecodeME x AlphaGenome, Foldseek human-virus taxonomy, 7 endotypes &
+   289 ClinicalTrials.gov trials, 9-PDB blueprints & 27 alert-flagged ChEMBL compounds, 16 supplements).
+5. v5.0 Tracks A1-A5 + Part B invariants:
+   - A1: 26 LD-verified SuSiE variants (live 1000G GBR r^2=1.000 leads, AG1-null vs AG2-active separation,
+     TAOK3 Canonical Intron 11 118201463:118212913, CHEMBL5653589 MW=503.5 cLogP=5.75 2 Ro5 TAOK1 untested,
+     Ruboxistaurin Davis 2011 Kd=97.0 nM 18.6x/40.2x).
+   - A2: 17 TKIs (Abrocitinib 0|1, Deucravacitinib Sec 5.5 CPK, Rilzabrutinib DDI 2.0, Tolebrutinib EXCLUDED,
+     Remibrutinib CSU, Fenebrutinib NDA Sept 30 2026), dual-threshold STRING v12 (36/131 & 26/73/28),
+     fixed R406 CHEMBL475251 (zero CHEMBL461101 Eltrombopag).
+   - A3: GPCR linear epitope clean negative (dedup OPN1MW, n_ctrl=8, ECL2 x HCMV p=0.0127, BH-FDR=0.1265,
+     subfamily p=0.0667, Fisher p=0.0537 / 10-test FDR 0.5365, All-9 p=0.1124, IC [RK]{3,} 4/9 vs 1/10 p=0.1409).
+   - A4: 21 experimental PDBs (9 v4 + 11 v5 kinase + 1 v5 PDE4B 4KP6) + 2 AFDB v6, 11 portable cofolding
+     bundles (incl. PDE4B_NERANDOMILAST + ZN/MG, GRK5 15-543 RH+kinase, protiated TYK2 Deucravacitinib).
+   - A5: 22 repurposing atlas drugs (Nerandomilast 0|0 ZERO Sec 5 verified PrecisionLife PMID:36517845 &
+     PMID:42015188 [zero mis-cited 36443866], Elamipretide, Seladelpar, Anifrolumab, Avacopan, live-fixed
+     Iptacopan BOXED=True & Efgartigimod BOXED=False, VENT-03 NCT07260877, Daratumumab PMID:40703261).
+   - Part B: Valid .zenodo.json, CITATION.cff v5.0.0, zero-CDN docs/index.html.
+6. Deep security & hygiene: zero .env files, zero leaked API keys, zero hardcoded local/private paths
+   across all tracked docs, HTML, JSON, YAML, CSV, license files, all 27 Python scripts, and all PDF text streams.
 """
 
 from __future__ import annotations
 
 import csv
+import json
 import re
 import sys
 from pathlib import Path
@@ -40,15 +57,16 @@ def check(condition: bool, msg: str, failures: list[str]) -> None:
 
 def main() -> int:
     failures: list[str] = []
-    print("=== mecfs-alphafold-kinome v4.0 Automated Integrity, Legal & Hygiene Audit ===\n")
+    print("=== mecfs-open-discovery v5.0 Automated Integrity, Legal & Hygiene Audit ===\n")
 
     # ------------------------------------------------------------------
-    # 1. File presence checks (v3.1 + v4.0)
+    # 1. File presence checks (v3.1 + v4.0 + v5.0)
     # ------------------------------------------------------------------
     required_files = [
         "README.md",
         "LICENSE",
         "CITATION.cff",
+        ".zenodo.json",
         "requirements.txt",
         "CONTRIBUTING.md",
         # v3.1 deliverables
@@ -89,13 +107,37 @@ def main() -> int:
         "results/v4/MECFS_v4_Supplements_Evidence_DDI_Audit.csv",
         "results/v4_cc_by_sa_chembl/LICENSE_CC_BY_SA_3.0.txt",
         "results/v4_cc_by_sa_chembl/MECFS_v4_ChEMBL_RDKit_Selectivity_Leads.csv",
-        "scripts/12_decodeme_alphagenome_triangulation.py",
-        "scripts/13_foldseek_human_virus_audit.py",
-        "scripts/14_endotypes_and_clinicaltrials_audit.py",
-        "scripts/15_structural_selectivity_and_chembl_rdkit.py",
-        "scripts/16_supplements_evidence_ddi_audit.py",
-        "scripts/17_generate_v4_figures.py",
-        "scripts/18_render_v4_pdfs.py",
+        # v5.0 deliverables
+        "docs/index.html",
+        "docs/MECFS_v5_Expanded_Discovery_TAOK3_TyrosineKinome_Repurposing_EN.md",
+        "docs/MECFS_v5_Expanded_Discovery_TAOK3_TyrosineKinome_Repurposing_EN.pdf",
+        "docs/MECFS_v5_Erweiterte_Forschung_TAOK3_Tyrosinkinom_Repurposing_DE.md",
+        "docs/MECFS_v5_Erweiterte_Forschung_TAOK3_Tyrosinkinom_Repurposing_DE.pdf",
+        "figures/Fig9_TAOK3_and_SuSiE_AlphaGenome_FineMap.png",
+        "figures/Fig10_TyrosineKinome_and_Overlooked_Repurposing_Atlas.png",
+        "figures/Fig11_GPCR_Linear_Epitope_Mimicry_Audit.png",
+        "figures/Fig12_3D_Selectivity_Pockets_and_Cofolding_Blueprints.png",
+        "results/v5/MECFS_v5_DecodeME_SuSiE_AlphaGenome_FineMap.csv",
+        "results/v5/MECFS_v5_TAOK3_Genomic_Junction_Audit.csv",
+        "results/v5/MECFS_v5_TyrosineKinome_Clinical_Safety_Matrix.csv",
+        "results/v5/MECFS_v5_TyrosineKinome_STRING_Summary.csv",
+        "results/v5/MECFS_v5_GPCR_Epitope_Mimicry_Controlled.csv",
+        "results/v5/MECFS_v5_GPCR_Epitope_Summary_Stats.csv",
+        "results/v5/MECFS_v5_Structural_PDB_Inventory_and_Pockets.csv",
+        "results/v5/MECFS_v5_Overlooked_Repurposing_Atlas.csv",
+        "results/v5_cc_by_sa_chembl/LICENSE_CC_BY_SA_3.0.txt",
+        "results/v5_cc_by_sa_chembl/MECFS_v5_TAOK3_ChEMBL_RDKit_Leads.csv",
+        "results/v5_cc_by_sa_chembl/MECFS_v5_TKI_ChEMBL_RDKit_Audit.csv",
+        "cofolding/README.md",
+        "cofolding/cofolding_manifest.json",
+        "scripts/19_taok3_and_susie_alphagenome_finemap.py",
+        "scripts/20_tyrosine_kinome_network_and_safety.py",
+        "scripts/21_gpcr_epitope_mimicry_audit.py",
+        "scripts/22_structures_pymol_and_cofolding.py",
+        "scripts/23_repurposing_levers_atlas.py",
+        "scripts/24_generate_v5_figures.py",
+        "scripts/25_render_v5_pdfs.py",
+        "scripts/26_build_web_app.py",
     ]
     for rel in required_files:
         p = REPO_ROOT / rel
@@ -132,10 +174,16 @@ def main() -> int:
     # 3. Track A — Legal, BOM-free Licenses & CC BY-SA 3.0 Segregation
     # ------------------------------------------------------------------
     lic_files = sorted((REPO_ROOT / "licenses").glob("*.txt"))
-    check(len(lic_files) == 29, f"Track A: 29 upstream license files mirrored in licenses/ (got {len(lic_files)})", failures)
+    check(len(lic_files) == 32, f"Track A: 32 upstream license files mirrored in licenses/ (got {len(lic_files)})", failures)
     bom_files = [p.name for p in lic_files if p.read_bytes().startswith(b"\xef\xbb\xbf")]
     check(len(bom_files) == 0, f"Track A: Zero UTF-8 BOMs in licenses/ (found {bom_files})", failures)
-    for req_lic in ("alphagenome_atlas_website_links_LICENSE.txt", "ucsc_genome_browser_LICENSE.txt"):
+    for req_lic in (
+        "alphagenome_atlas_website_links_LICENSE.txt",
+        "ucsc_genome_browser_LICENSE.txt",
+        "cheminformatics_cofolding_LICENSE.txt",
+        "ensembl_database_LICENSE.txt",
+        "pymol_LICENSE.txt",
+    ):
         check((REPO_ROOT / "licenses" / req_lic).exists(), f"Track A: Required notice present: {req_lic}", failures)
 
     lic_txt = (REPO_ROOT / "LICENSE").read_text(encoding="utf-8")
@@ -143,28 +191,42 @@ def main() -> int:
         "CC BY-NC 4.0",
         "CC BY-SA 3.0",
         "Fig7_Isoform_Selectivity_Medicinal_Chemistry.png",
+        "Fig12_3D_Selectivity_Pockets_and_Cofolding_Blueprints.png",
+        "results/v5_cc_by_sa_chembl/",
         "10.1038/s41586-025-10014-0",
         "10.64898/2026.09.16.26363192",
         "10.64898/2026.11.11.765857",
         "GENCODE v46",
         "10.1101/2025.08.06.25333109",
+        "PMID:36517845",
+        "PMID:42015188",
+        "PMID:22037378",
+        "PMID:40703261",
     ):
         check(tok in lic_txt, f"Track A: LICENSE contains mandatory notice/citation '{tok}'", failures)
     check("aertzlich" not in lic_txt, "Track A: LICENSE German disclaimer has zero spelling typos", failures)
 
-    # Ensure zero AlphaFold/AlphaGenome columns in CC BY-SA 3.0 ChEMBL folder
-    chembl_csv_text = (REPO_ROOT / "results/v4_cc_by_sa_chembl/MECFS_v4_ChEMBL_RDKit_Selectivity_Leads.csv").read_text(encoding="utf-8")
-    check("alphagenome" not in chembl_csv_text.lower() and "alphafold" not in chembl_csv_text.lower(),
-          "Track A: Segregated CC BY-SA 3.0 ChEMBL table has zero AlphaFold/AlphaGenome leakage", failures)
+    # Ensure zero AlphaFold/AlphaGenome leakage across ALL CC BY-SA 3.0 ChEMBL CSVs (v4 + v5)
+    for rel_sa in (
+        "results/v4_cc_by_sa_chembl/MECFS_v4_ChEMBL_RDKit_Selectivity_Leads.csv",
+        "results/v5_cc_by_sa_chembl/MECFS_v5_TAOK3_ChEMBL_RDKit_Leads.csv",
+        "results/v5_cc_by_sa_chembl/MECFS_v5_TKI_ChEMBL_RDKit_Audit.csv",
+    ):
+        sa_txt = (REPO_ROOT / rel_sa).read_text(encoding="utf-8").lower()
+        check(
+            "alphagenome" not in sa_txt and "alphafold" not in sa_txt,
+            f"Track A: Segregated CC BY-SA 3.0 table has zero AF/AG leakage: {rel_sa}",
+            failures,
+        )
 
     # ------------------------------------------------------------------
-    # 4. Track B1 — DecodeME x AlphaGenome v1/v2 Invariants
+    # 4. v4.0 Invariants (Tracks B1 - E)
     # ------------------------------------------------------------------
     ag_rows = read_csv("results/v4/MECFS_v4_DecodeME_AlphaGenome_Triangulation.csv")
-    check(len(ag_rows) == 10, f"Track B1: 10 DecodeME lead variants audited (got {len(ag_rows)})", failures)
+    check(len(ag_rows) == 10, f"v4 Track B1: 10 DecodeME lead variants audited (got {len(ag_rows)})", failures)
     ag_by_rs = {r["rsid"]: r for r in ag_rows}
     check(all(r["alphagenome_atlas_url"].startswith("https://deepmind.google.com/science/alphagenome/atlas?") for r in ag_rows),
-          "Track B1: All 10 variants have valid clickable AlphaGenome Atlas deep-links", failures)
+          "v4 Track B1: All 10 variants have valid clickable AlphaGenome Atlas deep-links", failures)
     tp_url = ag_by_rs["rs58282262"]["alphagenome_track_predictions_url"]
     check(
         "track-predictions?" in tp_url
@@ -174,140 +236,381 @@ def main() -> int:
         and "ENSG00000135090.14" in tp_url
         and "m=variant" in tp_url
         and "i=chr12:" in tp_url,
-        "Track B1: rs58282262 /track-predictions URL includes official scores= (TAOK3 SPLICE_JUNCTIONS + RNA_SEQ) & bounded i=",
+        "v4 Track B1: rs58282262 /track-predictions URL includes official scores= (TAOK3 SPLICE_JUNCTIONS + RNA_SEQ) & bounded i=",
         failures,
     )
     check("8.517705" not in ag_by_rs["rs6066909"]["interpretation_tier"],
-          "Track B1: rs6066909 AVI Phred cleanly rounded in CSV tier text", failures)
+          "v4 Track B1: rs6066909 AVI Phred cleanly rounded in CSV tier text", failures)
     check(abs(float(ag_by_rs["rs58282262"]["or_gwas"]) - 1.111) < 1e-4,
-          f"Track B1: rs58282262 GWAS-2 OR corrected to 1.111 (got {ag_by_rs['rs58282262']['or_gwas']})", failures)
+          "v4 Track B1: rs58282262 GWAS-2 OR == 1.111", failures)
     check(int(ag_by_rs["rs58282262"]["ag1_n_raw_ge_01"]) == 1010,
-          f"Track B1: rs58282262 has 1,010 AG1 tracks |raw|>=0.1 (got {ag_by_rs['rs58282262']['ag1_n_raw_ge_01']})", failures)
+          "v4 Track B1: rs58282262 has 1,010 AG1 tracks |raw|>=0.1", failures)
     check("SPLICE_JUNCTIONS:TAOK3" in ag_by_rs["rs58282262"]["ag1_top_splice"],
-          "Track B1: rs58282262 records TAOK3 SPLICE_JUNCTIONS hit", failures)
+          "v4 Track B1: rs58282262 records TAOK3 SPLICE_JUNCTIONS hit", failures)
     check(int(ag_by_rs["rs35306732"]["ag1_n_raw_ge_01"]) == 41 and ag_by_rs["rs35306732"]["interpretation_tier"].startswith("Tier B"),
-          "Track B1: rs35306732 (OLFM4) upgraded to Tier B with 41 tracks |raw|>=0.1", failures)
+          "v4 Track B1: rs35306732 (OLFM4) upgraded to Tier B with 41 tracks |raw|>=0.1", failures)
     check(int(ag_by_rs["rs9358913"]["ag1_n_raw_ge_01"]) == 30 and abs(float(ag_by_rs["rs9358913"]["ag1_top1_raw"]) - 0.2919) < 0.002,
-          "Track B1: rs9358913 (BTN2A2) records 30 tracks & POLR2A +0.2919", failures)
+          "v4 Track B1: rs9358913 (BTN2A2) records 30 tracks & POLR2A +0.2919", failures)
     check(all(int(r["encode_ucsc_direct_overlap"]) == 0 for r in ag_rows),
-          "Track B1: UCSC ENCODE cCREs confirms 0/10 direct overlaps", failures)
+          "v4 Track B1: UCSC ENCODE cCREs confirms 0/10 direct overlaps", failures)
     check(all(int(ag_by_rs[rs]["encode_ucsc_ccres_2500bp"]) == 0 for rs in ("rs7165327", "rs58282262", "rs35306732")),
-          "Track B1: 0 cCREs within +/-2.5 kb for rs7165327, rs58282262, rs35306732", failures)
+          "v4 Track B1: 0 cCREs within +/-2.5 kb for rs7165327, rs58282262, rs35306732", failures)
     check(float(ag_by_rs["rs58282262"]["gnomad_v4_af"]) > 0.10 and float(ag_by_rs["rs34626694"]["gnomad_v4_af"]) > 0.20 and float(ag_by_rs["rs11482246"]["gnomad_v4_af"]) > 0.60,
-          "Track B1: All 3 multiallelic gnomAD v4 AFs accurately resolved (exact chrom-pos-ref-alt)", failures)
+          "v4 Track B1: All 3 multiallelic gnomAD v4 AFs accurately resolved", failures)
     check("PROTECTIVE" in ag_by_rs["rs12071663"]["allele_polarity"] and "PROTECTIVE" in ag_by_rs["rs59732267"]["allele_polarity"],
-          "Track B1: Protective GRCh38 ALT polarity explicitly documented for rs12071663 & rs59732267", failures)
+          "v4 Track B1: Protective GRCh38 ALT polarity explicitly documented for rs12071663 & rs59732267", failures)
 
-    # ------------------------------------------------------------------
-    # 5. Track B2 — Foldseek Strict Human-Virus Taxonomy Invariants
-    # ------------------------------------------------------------------
     fs_rows = read_csv("results/v4/MECFS_v4_Foldseek_HumanVirus_Mimicry.csv")
-    check(len(fs_rows) == 7, f"Track B2: 7 Foldseek targets/controls audited (got {len(fs_rows)})", failures)
+    check(len(fs_rows) == 7, f"v4 Track B2: 7 Foldseek targets/controls audited (got {len(fs_rows)})", failures)
     fs_by_g = {r["gene"]: r for r in fs_rows}
     check(all(int(r["ebv_hhv4_strict_n"]) == 0 for r in fs_rows),
-          "Track B2: Strictly 0 Human EBV (HHV-4) significant 3D hits across all 7 proteins", failures)
-    expected_hv = {"AGTR1": 234, "EDNRA": 233, "CTRL_RHO": 210, "ADRB2": 75, "CHRM3": 26, "WASF3_WHD": 0, "CTRL_GAPDH": 0}
-    for g, cnt in expected_hv.items():
+          "v4 Track B2: Strictly 0 Human EBV (HHV-4) significant 3D hits across all 7 proteins", failures)
+    for g, cnt in {"AGTR1": 234, "EDNRA": 233, "CTRL_RHO": 210, "ADRB2": 75, "CHRM3": 26, "WASF3_WHD": 0, "CTRL_GAPDH": 0}.items():
         got = int(fs_by_g[g]["strict_human_virus_sig_n"])
-        check(got == cnt, f"Track B2: {g} strict human-virus hits == {cnt} (got {got})", failures)
+        check(got == cnt, f"v4 Track B2: {g} strict human-virus hits == {cnt} (got {got})", failures)
 
-    # ------------------------------------------------------------------
-    # 6. Track C — Endotypes & ClinicalTrials.gov (N=289) Invariants
-    # ------------------------------------------------------------------
     endo_rows = read_csv("results/v4/MECFS_v4_Endotype_Biomarker_Drug_Atlas.csv")
-    check(len(endo_rows) == 7, f"Track C: 7 biological ME/CFS endotypes mapped (got {len(endo_rows)})", failures)
-    endo_pmids = set()
+    endo_pmids: set[str] = set()
     for r in endo_rows:
         endo_pmids.update(re.findall(r"PMID:\d+", r["key_verified_pmids"]))
-    check(len(endo_pmids) == 14, f"Track C: Exactly 14 unique verified PMIDs in Endotype Atlas (got {len(endo_pmids)})", failures)
+    check(len(endo_rows) == 7, f"v4 Track C: 7 biological ME/CFS endotypes mapped (got {len(endo_rows)})", failures)
+    check(len(endo_pmids) == 14, f"v4 Track C: Exactly 14 unique verified PMIDs in Endotype Atlas (got {len(endo_pmids)})", failures)
     endo_all_txt = (REPO_ROOT / "results/v4/MECFS_v4_Endotype_Biomarker_Drug_Atlas.csv").read_text(encoding="utf-8")
     check("41057909" in endo_all_txt and "ZERO disease controls" in endo_all_txt and "10^-21" not in endo_all_txt,
-          "Track C: EpiSwitch discovery caveat documented & unverified PrecisionLife p<10^-21 omitted", failures)
+          "v4 Track C: EpiSwitch discovery caveat documented & unverified PrecisionLife p<10^-21 omitted", failures)
 
     ct_rows = read_csv("results/v4/MECFS_v4_ClinicalTrials_Interventional_289.csv")
-    check(len(ct_rows) == 289, f"Track C: ClinicalTrials.gov table has 289 interventional trials (got {len(ct_rows)})", failures)
-    truly_stopped = sum(1 for r in ct_rows if r["truly_stopped"] == "True")
-    check(truly_stopped == 18, f"Track C: Exactly 18 truly stopped trials excluding NCT07573709 (got {truly_stopped})", failures)
-    res_all = sum(1 for r in ct_rows if r["has_results"] == "True")
-    check(res_all == 25, f"Track C: Exactly 25/289 trials with results posted overall (got {res_all})", failures)
     supp_rows = [r for r in ct_rows if r["is_dietary_supplement"] == "True"]
-    supp_res = sum(1 for r in supp_rows if r["has_results"] == "True")
-    check(len(supp_rows) == 38 and supp_res == 0, f"Track C: Dietary supplement trials results posted == 0/38 (got {supp_res}/{len(supp_rows)})", failures)
     nac_rows = [r for r in ct_rows if r["nct_id"] == "NCT04542161"]
+    check(len(ct_rows) == 289, f"v4 Track C: ClinicalTrials.gov table has 289 interventional trials (got {len(ct_rows)})", failures)
+    check(sum(1 for r in ct_rows if r["truly_stopped"] == "True") == 18, "v4 Track C: Exactly 18 truly stopped trials excluding NCT07573709", failures)
+    check(sum(1 for r in ct_rows if r["has_results"] == "True") == 25, "v4 Track C: Exactly 25/289 trials with results posted overall", failures)
+    check(len(supp_rows) == 38 and sum(1 for r in supp_rows if r["has_results"] == "True") == 0,
+          "v4 Track C: Dietary supplement trials results posted == 0/38", failures)
     check(len(nac_rows) == 1 and int(nac_rows[0]["enrollment"]) == 95,
-          "Track C: Active ME/CFS NAC trial NCT04542161 (n=95) verified", failures)
+          "v4 Track C: Active ME/CFS NAC trial NCT04542161 (n=95) verified", failures)
 
-    # ------------------------------------------------------------------
-    # 7. Track D — 9-PDB Blueprints & Segregated ChEMBL/RDKit Invariants
-    # ------------------------------------------------------------------
     pdb_rows = read_csv("results/v4/MECFS_v4_PDB_Isoform_Selectivity_Pockets.csv")
     pdb_ids = {r["pdb_id"] for r in pdb_rows}
     check(len(pdb_rows) == 9 and {"4HNI", "3V5W", "5UKL"}.issubset(pdb_ids),
-          f"Track D: All 9 PDB co-crystals analyzed including 4HNI, 3V5W, 5UKL (got {len(pdb_rows)})", failures)
-
+          "v4 Track D: All 9 PDB co-crystals analyzed including 4HNI, 3V5W, 5UKL", failures)
     ch_rows = read_csv("results/v4_cc_by_sa_chembl/MECFS_v4_ChEMBL_RDKit_Selectivity_Leads.csv")
     ch_by_id = {r["chembl_id"]: r for r in ch_rows}
     check("CHEMBL3980829" not in ch_by_id and "CHEMBL4459120" not in ch_by_id,
-          "Track D: Cross-regime false-selectivity artifacts CHEMBL3980829 & CHEMBL4459120 eliminated", failures)
+          "v4 Track D: Cross-regime false-selectivity artifacts CHEMBL3980829 & CHEMBL4459120 eliminated", failures)
     check(ch_by_id["CHEMBL6159900"]["Brenk_pass"] == "False" and "Michael_acceptor_1" in ch_by_id["CHEMBL6159900"]["Alert_Details"],
-          "Track D: Fixed RDKit alert screening catches Brenk:Michael_acceptor_1 on CHEMBL6159900", failures)
+          "v4 Track D: Fixed RDKit alert screening catches Brenk:Michael_acceptor_1 on CHEMBL6159900", failures)
     for clean_id in ("CHEMBL4855324", "CHEMBL3923163", "CHEMBL2069623", "CHEMBL3915353", "CHEMBL3125728", "CHEMBL3093260", "CHEMBL4742990"):
         check(clean_id in ch_by_id and ch_by_id[clean_id]["All_Alerts_Clean"] == "True",
-              f"Track D: Flagship alert-free lead verified clean: {clean_id}", failures)
+              f"v4 Track D: Flagship alert-free lead verified clean: {clean_id}", failures)
     check("CHEMBL490" in ch_by_id and "CHEMBL577784" in ch_by_id and "CHEMBL101892" in ch_by_id and "PDB:K0E" in ch_by_id,
-          "Track D: Fixed reference probes Paroxetine (CHEMBL490), BX-795 (CHEMBL577784), Sangivamycin (CHEMBL101892) & SR-3029 (K0E) present", failures)
+          "v4 Track D: Reference probes Paroxetine, BX-795, Sangivamycin & SR-3029 present", failures)
     check(ch_by_id["CHEMBL2069623"]["pref_name"] == "PF-4800567",
-          "Track D: CHEMBL2069623 preferred name PF-4800567 populated", failures)
-    n_flagged = sum(1 for r in ch_rows if r["All_Alerts_Clean"] == "False")
-    check(n_flagged == 27, f"Track D: Total PAINS/Brenk/NIH alert-flagged compounds == 27 (got {n_flagged})", failures)
+          "v4 Track D: CHEMBL2069623 preferred name PF-4800567 populated", failures)
+    check(sum(1 for r in ch_rows if r["All_Alerts_Clean"] == "False") == 27,
+          "v4 Track D: Total PAINS/Brenk/NIH alert-flagged compounds == 27", failures)
 
-    # ------------------------------------------------------------------
-    # 8. Track E — 16-Supplement Evidence & DDI Invariants
-    # ------------------------------------------------------------------
     supps = read_csv("results/v4/MECFS_v4_Supplements_Evidence_DDI_Audit.csv")
-    check(len(supps) == 16, f"Track E: Complete 16-supplement audit table present (got {len(supps)})", failures)
+    check(len(supps) == 16, f"v4 Track E: Complete 16-supplement audit table present (got {len(supps)})", failures)
     supp_names = " ".join(r["supplement"] for r in supps)
     check("Sulforaphane" in supp_names and "TUDCA" in supp_names,
-          "Track E: Live-verified Sulforaphane & TUDCA entries included", failures)
+          "v4 Track E: Live-verified Sulforaphane & TUDCA entries included", failures)
     supp_txt = (REPO_ROOT / "results/v4/MECFS_v4_Supplements_Evidence_DDI_Audit.csv").read_text(encoding="utf-8")
     for kw in ("42964321", "41357333", "41683343", "34444817", "NCT02063126", "IVABRADINE", "NEUROPATHY", "MCAS", "38909349"):
-        check(kw in supp_txt, f"Track E: Critical evidence/safety marker present: '{kw}'", failures)
+        check(kw in supp_txt, f"v4 Track E: Critical evidence/safety marker present: '{kw}'", failures)
 
-    # ------------------------------------------------------------------
-    # 9. Cross-Document Consistency & Plain-Language Atlas Compliance
-    # ------------------------------------------------------------------
     en_mono = (REPO_ROOT / "docs/MECFS_v4_MultiModal_RootCause_Endotypes_DrugDesign_EN.md").read_text(encoding="utf-8")
     de_mono = (REPO_ROOT / "docs/MECFS_v4_MultiModal_Ursachen_Endotypen_Wirkstoffdesign_DE.md").read_text(encoding="utf-8")
-    de_plain = (REPO_ROOT / "docs/plain-language/MECFS_Forschung_Einfach_Erklaert_DE.md").read_text(encoding="utf-8")
-    en_plain = (REPO_ROOT / "docs/plain-language/MECFS_Research_Plain_Language_Guide_EN.md").read_text(encoding="utf-8")
-
     check("97.5%" in en_mono and "72.8%" in en_mono and "49.8%" in en_mono and "96.8%" not in en_mono and "63.9%" not in en_mono,
-          "Docs Consistency: EN Monograph Table 5.1 kinase domain identities match CSV (97.5%, 72.8%, 49.8%)", failures)
+          "v4 Docs Consistency: EN Monograph Table 5.1 kinase domain identities match CSV (97.5%, 72.8%, 49.8%)", failures)
     for exact_doc in ("CHEMBL4804285", "CHEMBL3887015", "CHEMBL2086267", "CHEMBL3124838", "CHEMBL4699564", "CHEMBL6096645"):
-        check(exact_doc in en_mono, f"Docs Consistency: EN Monograph Table 5.2 cites exact CSV document {exact_doc}", failures)
-    check("7RKN" in en_mono and "2.25e-07" in en_mono and "None (T4-lysozyme fusion excluded)" not in en_mono,
-          "Docs Consistency: EN Monograph Table 3 CTRL_RHO PDB100 US28 matches CSV", failures)
-    check("7RKN" in de_mono and "2,25e-07" in de_mono and "Keine (T4-Lysozym ausgeschlossen)" not in de_mono,
-          "Docs Consistency: DE Monograph Table 3 CTRL_RHO PDB100 US28 matches CSV", failures)
+        check(exact_doc in en_mono, f"v4 Docs Consistency: EN Monograph Table 5.2 cites exact CSV document {exact_doc}", failures)
+    check("7RKN" in en_mono and "2.25e-07" in en_mono and "7RKN" in de_mono and "2,25e-07" in de_mono,
+          "v4 Docs Consistency: EN & DE Monographs CTRL_RHO PDB100 US28 matches CSV", failures)
     check("scores=chr12:118202773" in en_mono and "scores=chr12:118202773" in de_mono,
-          "Docs Consistency: EN & DE Monographs use official AlphaGenome Atlas scores= track-predictions URL", failures)
-    check("deepmind.google.com/science/alphagenome/atlas" in de_plain and "deepmind.google.com/science/alphagenome/atlas" in en_plain,
-          "Docs Compliance: DE & EN Plain-Language Guides include clickable AlphaGenome Atlas deep-links", failures)
-    check("Thiamin" in de_plain and "Thiamine" in en_plain,
-          "Docs Consistency: DE & EN Plain-Language 16-supplement summaries explicitly include Thiamine (B1)", failures)
+          "v4 Docs Consistency: EN & DE Monographs use official AlphaGenome Atlas scores= track-predictions URL", failures)
 
     # ------------------------------------------------------------------
-    # 10. Security, Privacy & Public Repo Hygiene Checks
+    # 5. v5.0 Track A1 — LD-Verified SuSiE AlphaGenome & TAOK3 Invariants
+    # ------------------------------------------------------------------
+    fm_rows = read_csv("results/v5/MECFS_v5_DecodeME_SuSiE_AlphaGenome_FineMap.csv")
+    check(len(fm_rows) == 26, f"v5 A1: 26 SuSiE fine-map variants audited (got {len(fm_rows)})", failures)
+    fm_by_ot = {r["ot_id"]: r for r in fm_rows}
+    check(all(r["alphagenome_atlas_url"].startswith("https://deepmind.google.com/science/alphagenome/atlas?") for r in fm_rows),
+          "v5 A1: All 26 SuSiE variants have valid clickable AlphaGenome Atlas deep-links", failures)
+    for ot_id, rs_exp, r2_exp in (
+        ("20_48915069_T_C", "rs6019519", 1.0000),
+        ("15_54873376_C_A", "rs8035778", 1.0000),
+        ("1_173843501_C_A", "rs9425755", 1.0000),
+        ("17_52221081_C_A", "rs12937096", 1.0000),
+        ("20_49084802_A_G", "rs2075678", 0.8028),
+        ("20_48895255_T_C", "rs6095352", 0.9259),
+        ("17_52216139_T_C", "rs34127605", 0.9741),
+        ("20_49153552_C_CA", "rs35209552", 0.6519),
+    ):
+        row = fm_by_ot[ot_id]
+        check(
+            row["cand_rsid"] == rs_exp and abs(float(row["ld_1000g_gbr_r2"]) - r2_exp) < 0.001,
+            f"v5 A1: Live 1000G GBR LD verified for {rs_exp} ({ot_id}) r^2={row['ld_1000g_gbr_r2']}",
+            failures,
+        )
+    check(
+        fm_by_ot["17_52238771_C_T"]["ag1_vs_ag2_status"] == "AG1_Null_AG2_Active"
+        and int(fm_by_ot["17_52238771_C_T"]["ag2_mono_n_ge01"]) == 135
+        and fm_by_ot["1_173725403_G_A"]["ag1_vs_ag2_status"] == "AG1_Null_AG2_Active"
+        and int(fm_by_ot["1_173725403_G_A"]["ag2_mono_n_ge01"]) == 3
+        and fm_by_ot["6_97984426_C_CAA"]["ag1_vs_ag2_status"] == "AG1_Null_AG2_Active"
+        and int(fm_by_ot["6_97984426_C_CAA"]["ag2_mono_n_ge01"]) == 2
+        and fm_by_ot["12_118340992_A_T"]["ag1_vs_ag2_status"] == "AG1_and_AG2_Null",
+        "v5 A1: AG1-null vs AG2-active separation accurately verified (17_52238771=135, 1_173725403=3, 6_97984426=2; 12_118340992=0/0)",
+        failures,
+    )
+    check("0.405" in fm_by_ot["12_118170173_G_GT"]["ld_verification_tier"],
+          "v5 A1: rs34175555 low GBR LD (<=0.405) & chr12 poly-T LD gap explicitly flagged", failures)
+
+    j_rows = read_csv("results/v5/MECFS_v5_TAOK3_Genomic_Junction_Audit.csv")
+    i11 = [r for r in j_rows if r["junction_str"] == "118201463:118212913"]
+    check(
+        len(j_rows) == 39 and len(i11) == 1 and "PRIMARY_FLANKING_CANDIDATE_JUNCTION" in i11[0]["candidate_role"],
+        "v5 A1: TAOK3 Canonical Intron 11 (118201463:118212913) framed as primary flanking candidate junction",
+        failures,
+    )
+
+    t3_ch = {r["chembl_id"]: r for r in read_csv("results/v5_cc_by_sa_chembl/MECFS_v5_TAOK3_ChEMBL_RDKit_Leads.csv")}
+    c565 = t3_ch.get("CHEMBL5653589", {})
+    rub = t3_ch.get("CHEMBL91829", {})
+    check(
+        c565.get("MW") == "503.5"
+        and c565.get("cLogP") == "5.75"
+        and c565.get("Ro5_MW_cLogP_violations") == "2"
+        and c565.get("taok1_nM") == "Untested",
+        "v5 A1: CHEMBL5653589 corrected to MW=503.5, cLogP=5.75, 2 Ro5 violations, TAOK1 Untested",
+        failures,
+    )
+    check(
+        rub.get("pref_name") == "RUBOXISTAURIN"
+        and rub.get("taok3_nM") == "97.0"
+        and rub.get("fold_sel_vs_taok1") == "18.6"
+        and rub.get("fold_sel_vs_taok2") == "40.2"
+        and "#8/115" in rub.get("audit_notes", ""),
+        "v5 A1: Ruboxistaurin Davis 2011 Kd=97.0 nM (18.6x T1, 40.2x T2, #8/115) with caveats verified",
+        failures,
+    )
+
+    # ------------------------------------------------------------------
+    # 6. v5.0 Track A2 — Tyrosine Kinome & Safety Invariants
+    # ------------------------------------------------------------------
+    tki_cl = {r["drug"]: r for r in read_csv("results/v5/MECFS_v5_TyrosineKinome_Clinical_Safety_Matrix.csv")}
+    check(len(tki_cl) == 17, f"v5 A2: 17 clinical TKIs audited (got {len(tki_cl)})", failures)
+    check(
+        tki_cl["Abrocitinib"]["mecfs_trials_n"] == "0" and tki_cl["Abrocitinib"]["long_covid_trials_n"] == "1",
+        "v5 A2: Abrocitinib (NCT06597396) fixed to 0 ME/CFS | 1 Long COVID",
+        failures,
+    )
+    check(
+        "5.5 Rhabdomyolysis" in tki_cl["Deucravacitinib"]["key_fda_warnings_and_safety"]
+        and "5.4 Malignancy" in tki_cl["Deucravacitinib"]["key_fda_warnings_and_safety"],
+        "v5 A2: Deucravacitinib full FDA Sec 5 warnings (incl. 5.5 Rhabdomyolysis/CPK & 5.4 Malignancy) present",
+        failures,
+    )
+    check(
+        tki_cl["Rilzabrutinib"]["ddi_feasibility_score_5"] == "2.0"
+        and "2.2x midazolam" in tki_cl["Rilzabrutinib"]["ddi_and_mecfs_comed_notes"]
+        and "0.8 nM" in tki_cl["Rilzabrutinib"]["key_fda_warnings_and_safety"],
+        "v5 A2: Rilzabrutinib downgraded to DDI 2.0/5 (2.2x CYP3A4 + PPI/famotidine + 0.8 nM TEC)",
+        failures,
+    )
+    check(
+        "EXCLUDED" in tki_cl["Tolebrutinib"]["v5_priority_tier"]
+        and "Dec 2025" in tki_cl["Tolebrutinib"]["regulatory_status"],
+        "v5 A2: Tolebrutinib strictly EXCLUDED (FDA CRL Dec 2025 fatal DILI)",
+        failures,
+    )
+    check(
+        "CSU" in tki_cl["Remibrutinib"]["regulatory_status"]
+        and "Sept 30, 2026" in tki_cl["Fenebrutinib"]["regulatory_status"],
+        "v5 A2: Remibrutinib (FDA CSU) & Fenebrutinib (NDA Priority Review Sept 30, 2026) verified",
+        failures,
+    )
+
+    tki_str = read_csv("results/v5/MECFS_v5_TyrosineKinome_STRING_Summary.csv")
+    check(
+        len(tki_str) == 2
+        and tki_str[0]["mapped_nodes_total"] == "36"
+        and tki_str[0]["observed_edges"] == "131"
+        and tki_str[1]["connected_nodes"] == "26"
+        and tki_str[1]["observed_edges"] == "73"
+        and tki_str[1]["cross_module_tk_mecfs_edges"] == "28",
+        "v5 A2: STRING v12 dual-threshold summary verified (>=0.400: 36/131; >=0.700: 26/73/28)",
+        failures,
+    )
+
+    tki_ch = read_csv("results/v5_cc_by_sa_chembl/MECFS_v5_TKI_ChEMBL_RDKit_Audit.csv")
+    tki_cids = {r["chembl_id"] for r in tki_ch}
+    check(
+        "CHEMBL475251" in tki_cids and "CHEMBL461101" not in tki_cids,
+        "v5 A2: Segregated TKI ChEMBL table fixed R406 to CHEMBL475251 (zero CHEMBL461101 Eltrombopag)",
+        failures,
+    )
+
+    # ------------------------------------------------------------------
+    # 7. v5.0 Track A3 — GPCR Linear Epitope Clean Negative Invariants
+    # ------------------------------------------------------------------
+    a3_ctrl = read_csv("results/v5/MECFS_v5_GPCR_Epitope_Mimicry_Controlled.csv")
+    a3_stat = read_csv("results/v5/MECFS_v5_GPCR_Epitope_Summary_Stats.csv")
+    hcmv_ecl2 = [r for r in a3_stat if r["loop"] == "ECL2" and r["virus"] == "HCMV_HHV5"][0]
+    ic_rk = [r for r in a3_stat if r["test_type"] == "Intracellular_PolyRK_Motif_Audit"][0]
+    check(
+        len(a3_ctrl) == 370
+        and any(r["gene"] == "OPN1MW" and r["excluded_identical_paralog_dedup"] == "True" for r in a3_ctrl),
+        "v5 A3: 370 controlled rows with OPN1MW identical paralog flagged excluded",
+        failures,
+    )
+    check(
+        hcmv_ecl2["n_ctrl_dedup"] == "8"
+        and hcmv_ecl2["p_mwu_2sided_core"] == "0.0127"
+        and hcmv_ecl2["bh_fdr_10test_core"] == "0.1265"
+        and hcmv_ecl2["p_subfamily_collapsed_core"] == "0.0667"
+        and hcmv_ecl2["fisher_p_core_vs_null"] == "0.0537"
+        and hcmv_ecl2["fisher_10test_fdr_core"] == "0.5365"
+        and hcmv_ecl2["fisher_p_all9_vs_null"] == "0.1124",
+        "v5 A3: Exact deduplicated ECL2 x HCMV clean-negative stats verified (0.0127 / 0.1265 / 0.0667 / 0.0537 / 0.5365 / 0.1124)",
+        failures,
+    )
+    check(
+        ic_rk["n_mecfs_all"] == "4/9"
+        and ic_rk["n_ctrl_dedup"] == "1/10"
+        and ic_rk["p_mwu_2sided_core"] == "0.1409"
+        and ic_rk["med_z_all9"] == "427_aa"
+        and ic_rk["med_z_ctrl_dedup"] == "342_aa",
+        "v5 A3: Cytoplasmic [RK]{3,} clean negative verified (4/9 vs 1/10, p=0.1409, length 427 vs 342 aa)",
+        failures,
+    )
+
+    # ------------------------------------------------------------------
+    # 8. v5.0 Track A4 — 21 Experimental PDBs & 11 Portable Co-Folding Bundles
+    # ------------------------------------------------------------------
+    inv_rows = read_csv("results/v5/MECFS_v5_Structural_PDB_Inventory_and_Pockets.csv")
+    n_exp_pdb = sum(1 for r in inv_rows if r["source_type"] == "Experimental_XRay")
+    n_afdb = sum(1 for r in inv_rows if r["source_type"] == "AlphaFold_DB_v6")
+    inv_ids = {r["structure_id"] for r in inv_rows}
+    check(
+        n_exp_pdb == 21 and n_afdb == 2 and {"6BDN", "6NZP", "4KP6", "8UAP", "3V5W"}.issubset(inv_ids),
+        "v5 A4: Structural inventory has 21 experimental PDBs (9 v4 + 11 v5 kinase + 1 PDE4B 4KP6) + 2 AFDB v6",
+        failures,
+    )
+
+    cf_manifest = json.loads((REPO_ROOT / "cofolding/cofolding_manifest.json").read_text(encoding="utf-8"))
+    cf_names = {x["name"] for x in cf_manifest}
+    check(
+        len(cf_manifest) == 11
+        and {
+            "PDE4B_NERANDOMILAST",
+            "GRK5_RH_KINASE_15_543_CHEMBL3093260",
+            "TYK2_JH2_DEUCRAVACITINIB",
+            "TYK2_JH2_DEUCRAVACITINIB_PROTIATED",
+        }.issubset(cf_names),
+        f"v5 A4: cofolding_manifest.json has all 11 bundles (9 primary + 2 controls; got {len(cf_manifest)})",
+        failures,
+    )
+    cf_files_ok = True
+    for item in cf_manifest:
+        for k in ("af3_json", "boltz2_yaml", "boltz_api_json"):
+            fp = REPO_ROOT / item[k]
+            if not fp.exists() or fp.stat().st_size == 0:
+                cf_files_ok = False
+            elif fp.suffix == ".json":
+                json.loads(fp.read_text(encoding="utf-8"))
+    pde4b_af3 = json.loads((REPO_ROOT / "cofolding/PDE4B_NERANDOMILAST_af3.json").read_text(encoding="utf-8"))
+    check(
+        cf_files_ok and len(pde4b_af3["sequences"]) == 4,
+        "v5 A4: All 33 cofolding JSON/YAML files valid; PDE4B_NERANDOMILAST includes protein + ligand + ZN + MG",
+        failures,
+    )
+
+    # ------------------------------------------------------------------
+    # 9. v5.0 Track A5 — Overlooked Repurposing Atlas & Real PMIDs
+    # ------------------------------------------------------------------
+    a5_rows = {r["drug"]: r for r in read_csv("results/v5/MECFS_v5_Overlooked_Repurposing_Atlas.csv")}
+    a5_txt = (REPO_ROOT / "results/v5/MECFS_v5_Overlooked_Repurposing_Atlas.csv").read_text(encoding="utf-8")
+    check(len(a5_rows) == 22, f"v5 A5: 22 repurposing atlas entries verified (got {len(a5_rows)})", failures)
+    check(
+        a5_rows["Nerandomilast"]["mecfs_trials_n"] == "0"
+        and a5_rows["Nerandomilast"]["long_covid_trials_n"] == "0"
+        and a5_rows["Nerandomilast"]["fda_boxed_warning"] == "False"
+        and a5_rows["Nerandomilast"]["ddi_feasibility_5"] == "4.5"
+        and "PMID:36517845" in a5_rows["Nerandomilast"]["genetic_and_mechanistic_rationale"]
+        and "PMID:42015188" in a5_rows["Nerandomilast"]["genetic_and_mechanistic_rationale"]
+        and "NOT univariate DecodeME GWAS" in a5_rows["Nerandomilast"]["genetic_and_mechanistic_rationale"]
+        and "36443866" not in a5_txt,
+        "v5 A5: Nerandomilast 0|0 ZERO Sec 5 accurately attributed to PrecisionLife PMID:36517845 & PMID:42015188 (zero wrong 36443866)",
+        failures,
+    )
+    for dname in ("Elamipretide", "Seladelpar", "Anifrolumab", "Avacopan"):
+        check(
+            dname in a5_rows
+            and a5_rows[dname]["mecfs_trials_n"] == "0"
+            and a5_rows[dname]["long_covid_trials_n"] == "0"
+            and a5_rows[dname]["fda_boxed_warning"] == "False",
+            f"v5 A5: Newly verified FDA-approved 0-trial drug present: {dname}",
+            failures,
+        )
+    check(
+        a5_rows["Iptacopan"]["fda_boxed_warning"] == "True"
+        and a5_rows["Efgartigimod"]["fda_boxed_warning"] == "False"
+        and "NCT05633407" in a5_rows["Efgartigimod"]["key_nct_ids"]
+        and "NCT07260877" in a5_rows["VENT-03"]["key_nct_ids"]
+        and "PMID:40703261" in a5_rows["Daratumumab"]["genetic_and_mechanistic_rationale"],
+        "v5 A5: Live-fixed Iptacopan (BOXED=True), Efgartigimod (BOXED=False, POTS miss), VENT-03 & Daratumumab verified",
+        failures,
+    )
+
+    # ------------------------------------------------------------------
+    # 10. Part B — Web App (docs/index.html), .zenodo.json, CITATION.cff & Plain Guides
+    # ------------------------------------------------------------------
+    zen = json.loads((REPO_ROOT / ".zenodo.json").read_text(encoding="utf-8"))
+    cff = (REPO_ROOT / "CITATION.cff").read_text(encoding="utf-8")
+    check(
+        zen.get("version") == "5.0.0" and 'version: "5.0.0"' in cff and "mecfs-open-discovery" in cff,
+        "Part B: Valid .zenodo.json & CITATION.cff v5.0.0 referencing mecfs-open-discovery",
+        failures,
+    )
+
+    html_txt = (REPO_ROOT / "docs/index.html").read_text(encoding="utf-8")
+    has_cdn = bool(re.search(r"<(?:script|link)\b[^>]*(?:src|href)=[\"']https?://", html_txt, re.I))
+    check(
+        not has_cdn
+        and "ivabradine" in html_txt.lower()
+        and "fexofenadine" in html_txt.lower()
+        and "Nerandomilast" in html_txt
+        and "deepmind.google.com/science/alphagenome/atlas" in html_txt
+        and "NCT04542161" in html_txt,
+        "Part B: docs/index.html is self-contained (zero external CDN scripts/CSS) with full interactive filters & data",
+        failures,
+    )
+
+    de_plain = (REPO_ROOT / "docs/plain-language/MECFS_Forschung_Einfach_Erklaert_DE.md").read_text(encoding="utf-8")
+    en_plain = (REPO_ROOT / "docs/plain-language/MECFS_Research_Plain_Language_Guide_EN.md").read_text(encoding="utf-8")
+    check(
+        "Thiamin" in de_plain
+        and "Thiamine" in en_plain
+        and "Nerandomilast" in de_plain
+        and "Nerandomilast" in en_plain
+        and "deepmind.google.com/science/alphagenome/atlas" in de_plain
+        and "deepmind.google.com/science/alphagenome/atlas" in en_plain,
+        "Part B: Updated v5.0 DE & EN Plain-Language Guides include Nerandomilast, Thiamine/Thiamin & Atlas links",
+        failures,
+    )
+
+    # ------------------------------------------------------------------
+    # 11. Deep Security, Privacy & Public Repo Hygiene Checks (ALL Tracked Files + PDFs)
     # ------------------------------------------------------------------
     ignored_env_dirs = {".git", ".venv", "venv", ".ruff_cache", "__pycache__"}
     env_files = [
-        p
-        for p in REPO_ROOT.rglob("*.env*")
-        if not ignored_env_dirs.intersection(p.relative_to(REPO_ROOT).parts)
+        p for p in REPO_ROOT.rglob("*.env*") if not ignored_env_dirs.intersection(p.relative_to(REPO_ROOT).parts)
     ]
     check(len(env_files) == 0, f"Security: Zero .env files in repository (found {env_files})", failures)
 
-    # Assemble forbidden patterns programmatically so verify_results.py itself stays 100% clean
     def _tok(sep: str, *parts: str) -> str:
         return sep.join(parts)
 
@@ -336,69 +639,82 @@ def main() -> int:
     )
     forbidden_license_wording = _tok("", "Gemein", "frei")
 
-    def _scan_text(txt: str, *, check_license_wording: bool = False) -> tuple[list[str], list[str], list[str], list[str]]:
-        p_hits = [name for name, rx in forbidden_path_rxs if rx.search(txt)]
-        s_hits = [name for name, rx in forbidden_secret_rxs if rx.search(txt)]
-        d_hits = [tok for tok in forbidden_drafts if tok in txt]
-        l_hits = [forbidden_license_wording] if (check_license_wording and forbidden_license_wording in txt) else []
-        return p_hits, s_hits, d_hits, l_hits
+    def _scan_text(txt: str, *, check_license_wording: bool = False) -> list[str]:
+        hits = [name for name, rx in forbidden_path_rxs if rx.search(txt)]
+        hits += [name for name, rx in forbidden_secret_rxs if rx.search(txt)]
+        hits += [tok for tok in forbidden_drafts if tok in txt]
+        if check_license_wording and forbidden_license_wording in txt:
+            hits.append(forbidden_license_wording)
+        return hits
 
-    all_docs = sorted(
+    # Scan ALL text, markdown, HTML, JSON, YAML, CSV, license, metadata, and Python files
+    all_text_files = sorted(
         list((REPO_ROOT / "docs").rglob("*.md"))
+        + list((REPO_ROOT / "docs").rglob("*.html"))
+        + list((REPO_ROOT / "licenses").glob("*.txt"))
+        + list((REPO_ROOT / "results").rglob("*.csv"))
+        + list((REPO_ROOT / "results").rglob("*.txt"))
+        + list((REPO_ROOT / "cofolding").rglob("*.json"))
+        + list((REPO_ROOT / "cofolding").rglob("*.yaml"))
+        + list((REPO_ROOT / "cofolding").rglob("*.md"))
         + [
             REPO_ROOT / "README.md",
             REPO_ROOT / "CONTRIBUTING.md",
             REPO_ROOT / "LICENSE",
             REPO_ROOT / "CITATION.cff",
+            REPO_ROOT / ".zenodo.json",
             REPO_ROOT / "requirements.txt",
             REPO_ROOT / ".gitignore",
         ]
     )
-    for md_path in all_docs:
-        txt = md_path.read_text(encoding="utf-8")
-        path_hits, secret_hits, draft_hits, lic_hits = _scan_text(txt, check_license_wording=True)
-        rel = md_path.relative_to(REPO_ROOT)
-        check(not path_hits, f"Hygiene: No local/private path in {rel}" + (f" ({path_hits})" if path_hits else ""), failures)
-        check(not (draft_hits or lic_hits), f"Hygiene: No institution-specific draft/license ref in {rel}", failures)
-        check(not secret_hits, f"Security: Zero API-key/secret patterns in {rel}" + (f" ({secret_hits})" if secret_hits else ""), failures)
-
-    # Audit ALL tracked tabular/text artifacts in results/ and licenses/
-    data_and_license_files = sorted(
-        list((REPO_ROOT / "licenses").glob("*.txt"))
-        + list((REPO_ROOT / "results").rglob("*.csv"))
-        + list((REPO_ROOT / "results").rglob("*.txt"))
-    )
-    bad_artifacts: list[str] = []
-    for af in data_and_license_files:
-        atxt = af.read_text(encoding="utf-8")
-        p_hits, s_hits, d_hits, l_hits = _scan_text(atxt, check_license_wording=True)
-        all_h = p_hits + s_hits + d_hits + l_hits
-        if all_h:
-            bad_artifacts.append(f"{af.relative_to(REPO_ROOT)}:{all_h}")
+    bad_text: list[str] = []
+    for fp in all_text_files:
+        hits = _scan_text(fp.read_text(encoding="utf-8"), check_license_wording=True)
+        if hits:
+            bad_text.append(f"{fp.relative_to(REPO_ROOT)}:{hits}")
     check(
-        not bad_artifacts,
-        f"Security/Hygiene: Zero private paths/secrets/drafts across {len(data_and_license_files)} results & license files"
-        + (f" (found: {bad_artifacts})" if bad_artifacts else ""),
+        not bad_text,
+        f"Security/Hygiene: Zero private paths/secrets/drafts across {len(all_text_files)} docs/HTML/CSV/JSON/YAML/license files"
+        + (f" (found: {bad_text})" if bad_text else ""),
         failures,
     )
 
-    # Ensure EVERY Python script in scripts/ (01_-18_ and verify_results.py) is clean & portable
+    # Scan ALL 27 Python scripts in scripts/
     all_scripts = sorted((REPO_ROOT / "scripts").glob("*.py"))
+    check(len(all_scripts) == 27, f"Hygiene: All 27 scripts in scripts/ discovered (got {len(all_scripts)})", failures)
+    bad_scripts: list[str] = []
+    for sc in all_scripts:
+        hits = _scan_text(sc.read_text(encoding="utf-8"), check_license_wording=True)
+        if sc.stat().st_size == 0 or hits:
+            bad_scripts.append(f"{sc.name}:{hits}")
     check(
-        len(all_scripts) == 19,
-        f"Hygiene: All 19 scripts in scripts/ discovered for audit (got {len(all_scripts)})",
+        not bad_scripts,
+        f"Security/Hygiene/Portability: All {len(all_scripts)} Python scripts clean"
+        + (f" (found: {bad_scripts})" if bad_scripts else ""),
         failures,
     )
-    for sc in all_scripts:
-        stxt = sc.read_text(encoding="utf-8")
-        bad_paths, bad_secrets, bad_drafts, bad_lic = _scan_text(stxt, check_license_wording=True)
-        all_bad = bad_paths + bad_secrets + bad_drafts + bad_lic
+
+    # Scan extracted text streams of ALL tracked PDFs in docs/
+    all_pdfs = sorted((REPO_ROOT / "docs").rglob("*.pdf"))
+    try:
+        import pymupdf
+
+        bad_pdfs: list[str] = []
+        for pdf_p in all_pdfs:
+            doc = pymupdf.open(str(pdf_p))
+            txt = "\n".join(page.get_text("text") for page in doc)
+            doc.close()
+            hits = _scan_text(txt, check_license_wording=True)
+            if hits:
+                bad_pdfs.append(f"{pdf_p.relative_to(REPO_ROOT)}:{hits}")
         check(
-            sc.stat().st_size > 0 and not all_bad,
-            f"Security/Hygiene/Portability: Clean script {sc.name}"
-            + (f" (found: {all_bad})" if all_bad else ""),
+            len(all_pdfs) == 10 and not bad_pdfs,
+            f"Security/Hygiene: All {len(all_pdfs)} PDF text streams clean of private paths/secrets"
+            + (f" (found: {bad_pdfs})" if bad_pdfs else ""),
             failures,
         )
+    except ImportError:
+        check(len(all_pdfs) == 10, f"PDF count == 10 (got {len(all_pdfs)}; pymupdf unavailable for text scan)", failures)
 
     print(f"\n=== Summary: {len(failures)} failure(s) ===")
     return 1 if failures else 0

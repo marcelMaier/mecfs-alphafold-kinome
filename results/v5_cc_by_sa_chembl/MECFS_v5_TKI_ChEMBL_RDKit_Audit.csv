@@ -1,0 +1,18 @@
+query,chembl_id,pref_name,max_phase,MW,cLogP,TPSA,HBD,QED,SA_Score,CNS_MPO,PAINS_pass,Brenk_pass,NIH_pass,alerts,smiles
+deucravacitinib,CHEMBL4435170,DEUCRAVACITINIB,4.0,425.5,1.73,135.9,3,0.521,3.73,3.7,True,True,True,Clean,[2H]C([2H])([2H])NC(=O)c1nnc(NC(=O)C2CC2)cc1Nc1cccc(-c2ncn(C)n2)c1OC
+zasocitinib,CHEMBL5314423,ZASOCITINIB,3.0,460.5,1.97,127.5,3,0.382,3.74,3.45,True,True,True,Clean,CNc1cc(Nc2cccn(-c3ccccn3)c2=O)nc2c(C(=O)N[C@@H]3CC[C@H]3OC)cnn12
+brepocitinib,CHEMBL4297477,BREPOCITINIB,3.0,389.4,1.79,79.2,1,0.859,4.64,5.62,True,True,True,Clean,Cn1cc(Nc2nccc(N3C[C@H]4CC[C@@H](C3)N4C(=O)[C@@H]3CC3(F)F)n2)cn1
+baricitinib,CHEMBL2105759,BARICITINIB,4.0,371.4,1.1,120.6,1,0.717,3.25,4.75,True,True,True,Clean,CCS(=O)(=O)N1CC(CC#N)(n2cc(-c3ncnc4[nH]ccc34)cn2)C1
+upadacitinib,CHEMBL3622821,UPADACITINIB,4.0,380.4,2.91,78.3,2,0.733,3.97,4.9,True,True,True,Clean,CC[C@@H]1CN(C(=O)NCC(F)(F)F)C[C@@H]1c1cnc2cnc3[nH]ccc3n12
+abrocitinib,CHEMBL3655081,ABROCITINIB,4.0,323.4,1.25,91.0,2,0.835,2.94,5.47,True,True,True,Clean,CCCS(=O)(=O)N[C@H]1C[C@@H](N(C)c2ncnc3[nH]ccc23)C1
+tofacitinib,CHEMBL221959,TOFACITINIB,4.0,312.4,1.54,88.9,1,0.928,3.67,5.83,True,True,True,Clean,C[C@@H]1CCN(C(=O)CC#N)C[C@@H]1N(C)c1ncnc2[nH]ccc12
+ruxolitinib,CHEMBL1789941,RUXOLITINIB,4.0,306.4,3.47,83.2,1,0.8,3.4,4.87,True,True,True,Clean,N#CC[C@H](C1CCCC1)n1cc(-c2ncnc3[nH]ccc23)cn1
+fostamatinib,CHEMBL2103830,FOSTAMATINIB,4.0,580.5,3.09,186.7,4,0.256,3.18,2.41,True,False,False,Brenk:phosphor; NIH:non_ring_CH2O_acetal,COc1cc(Nc2ncc(F)c(Nc3ccc4c(n3)N(COP(=O)(O)O)C(=O)C(C)(C)O4)n2)cc(OC)c1OC
+R406,CHEMBL475251,TAMATINIB (R-406),2.0,470.46,3.63,128.75,3,0.471,3.14,2.25,True,True,True,Clean,COc1cc(Nc2ncc(F)c(Nc3ccc4c(n3)NC(=O)C(C)(C)O4)n2)cc(OC)c1OC
+remibrutinib,CHEMBL4483575,REMIBRUTINIB,3.0,507.5,4.47,110.4,2,0.414,3.0,2.09,True,False,False,Brenk:Michael_acceptor_1; NIH:acrylate; NIH:halo_acrylate,C=CC(=O)N(C)CCOc1c(N)ncnc1-c1cc(F)cc(NC(=O)c2ccc(C3CC3)cc2F)c1C
+rilzabrutinib,CHEMBL3702854,RILZABRUTINIB,3.0,665.8,4.42,138.7,1,0.213,3.94,2.22,True,False,False,Brenk:conjugated_nitrile_group; Brenk:Michael_acceptor_1; NIH:trisub_bis_act_olefin,CC(C)(/C=C(\C#N)C(=O)N1CCC[C@@H](n2nc(-c3ccc(Oc4ccccc4)cc3F)c3c(N)ncnc32)C1)N1CCN(C2COC2)CC1
+fenebrutinib,CHEMBL4065122,FENEBRUTINIB,3.0,664.8,3.57,121.0,2,0.306,4.22,2.46,True,True,True,Clean,C[C@H]1CN(C2COC2)CCN1c1ccc(Nc2cc(-c3ccnc(N4CCn5c(cc6c5CC(C)(C)C6)C4=O)c3CO)cn(C)c2=O)nc1
+tolebrutinib,CHEMBL4650323,TOLEBRUTINIB,3.0,455.5,3.91,95.4,1,0.461,3.14,3.56,True,False,False,Brenk:Michael_acceptor_1; NIH:acrylate; NIH:halo_acrylate,C=CC(=O)N1CCC[C@@H](n2c(=O)n(-c3ccc(Oc4ccccc4)cc3)c3c(N)nccc32)C1
+acalabrutinib,CHEMBL3707348,ACALABRUTINIB,4.0,465.5,3.31,118.5,2,0.447,3.35,2.98,True,False,False,Brenk:triple_bond; NIH:activated_acetylene,CC#CC(=O)N1CCC[C@H]1c1nc(-c2ccc(C(=O)Nc3ccccn3)cc2)c2c(N)nccn12
+zanubrutinib,CHEMBL3936761,ZANUBRUTINIB,4.0,471.6,4.22,102.5,2,0.524,3.34,2.68,True,False,False,Brenk:Michael_acceptor_1; NIH:acrylate; NIH:halo_acrylate,C=CC(=O)N1CCC([C@@H]2CCNc3c(C(N)=O)c(-c4ccc(Oc5ccccc5)cc4)nn32)CC1
+ibrutinib,CHEMBL1873475,IBRUTINIB,4.0,440.5,4.22,99.2,1,0.467,3.02,3.34,True,False,False,Brenk:Michael_acceptor_1; NIH:acrylate; NIH:halo_acrylate,C=CC(=O)N1CCC[C@@H](n2nc(-c3ccc(Oc4ccccc4)cc3)c3c(N)ncnc32)C1

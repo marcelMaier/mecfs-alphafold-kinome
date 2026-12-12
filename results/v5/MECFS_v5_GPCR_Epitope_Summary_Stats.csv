@@ -1,0 +1,12 @@
+test_type,loop,virus,n_mecfs_core,n_mecfs_all,n_ctrl_dedup,med_z_core,med_z_all9,med_z_ctrl_dedup,p_mwu_2sided_core,bh_fdr_10test_core,p_mwu_2sided_all9,bh_fdr_10test_all9,p_subfamily_collapsed_core,fisher_p_core_vs_null,fisher_10test_fdr_core,fisher_p_all9_vs_null,verdict
+Loop_x_Virus_Dedup_Audit,ECL1,CoxsackievirusB_EVB,6,9,9,-0.655,-0.580,0.110,0.3277,0.4595,0.3519,0.4399,0.4286,0.9422,0.9929,0.9514,CLEAN_NEGATIVE
+Loop_x_Virus_Dedup_Audit,ECL1,EBV_HHV4,6,9,9,-0.780,-0.510,0.180,0.1906,0.4595,0.5617,0.6232,0.3290,0.9929,0.9929,0.8945,CLEAN_NEGATIVE
+Loop_x_Virus_Dedup_Audit,ECL1,HCMV_HHV5,6,9,9,-0.070,-0.080,-0.420,0.3884,0.4595,0.3401,0.4399,0.4286,0.2764,0.7342,0.3160,CLEAN_NEGATIVE
+Loop_x_Virus_Dedup_Audit,ECL1,HHV6AB,6,9,9,0.030,0.150,-0.370,0.3884,0.4595,0.1903,0.4399,0.3290,0.2937,0.7342,0.2006,CLEAN_NEGATIVE
+Loop_x_Virus_Dedup_Audit,ECL1,SARS_CoV_2,6,9,9,0.235,0.190,0.710,0.5471,0.5471,0.2481,0.4399,0.9307,0.2741,0.7342,0.4314,CLEAN_NEGATIVE
+Loop_x_Virus_Dedup_Audit,ECL2,CoxsackievirusB_EVB,6,9,8,-0.050,0.060,0.705,0.3277,0.4595,0.2653,0.4399,0.4762,0.5432,0.9054,0.5458,CLEAN_NEGATIVE
+Loop_x_Virus_Dedup_Audit,ECL2,EBV_HHV4,6,9,8,-0.225,-0.600,-0.875,0.0813,0.4063,0.2359,0.4399,0.3524,0.8429,0.9929,0.9738,CLEAN_NEGATIVE
+Loop_x_Virus_Dedup_Audit,ECL2,HCMV_HHV5,6,9,8,1.030,0.280,-0.805,0.0127,0.1265,0.1742,0.4399,0.0667,0.0537,0.5365,0.1124,CLEAN_NEGATIVE (nominal_p=0.0127_fails_BH_FDR=0.1265_and_subfamily_p=0.0667)
+Loop_x_Virus_Dedup_Audit,ECL2,HHV6AB,6,9,8,0.355,0.300,-0.540,0.2414,0.4595,0.2460,0.4399,0.6095,0.4411,0.8823,0.1759,CLEAN_NEGATIVE
+Loop_x_Virus_Dedup_Audit,ECL2,SARS_CoV_2,6,9,8,-0.260,-0.330,-0.500,0.4136,0.4595,0.6232,0.6232,0.7619,0.6994,0.9929,0.8728,CLEAN_NEGATIVE
+Intracellular_PolyRK_Motif_Audit,Cytoplasmic_ICL_CT,EBV_polyR_hypothesis,6,4/9,1/10,427_aa,427_aa,342_aa,0.1409,NA,0.1409,NA,NA,0.1409,NA,0.1409,"CLEAN_NEGATIVE (strict IC [RK]{3,} 4/9 vs 1/10, Fisher p=0.1409; length-confounded: ME/CFS median 427 aa vs CTRL 342 aa; 0/9 vs 0/10 extracellular)"

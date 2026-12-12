@@ -1,6 +1,6 @@
 cff-version: 1.2.0
-message: "If you use this open-science dataset, pipeline, or preclinical analysis in your research, please cite it as below."
-title: "mecfs-alphafold-kinome: Multi-Modal Preclinical Kinome, AlphaGenome, Foldseek Viral Mimicry, Endotype, Isoform-Selective Drug Design & Supplement Safety Audit for ME/CFS (v4.0)"
+message: "If you use this open-science dataset, co-folding blueprint, web app, or preclinical analysis in your research, please cite it as below."
+title: "mecfs-open-discovery (v5.0): Multi-Modal Preclinical Kinome, LD-Verified AlphaGenome Fine-Mapping, TAOK3, Tyrosine Kinome, GPCR Epitope Mimicry Clean Negative, PyMOL 3D Co-Folding Blueprints & Overlooked 0-Trial Drug Repurposing Atlas for ME/CFS"
 type: dataset
 authors:
   - given-names: Marcel
@@ -8,28 +8,38 @@ authors:
 repository-code: "https://github.com/marcelMaier/mecfs-alphafold-kinome"
 url: "https://github.com/marcelMaier/mecfs-alphafold-kinome"
 license: CC-BY-NC-4.0
-version: "4.0.0"
+version: "5.0.0"
 date-released: "2026-12-12"
 keywords:
   - ME/CFS
   - Myalgic Encephalomyelitis
   - Chronic Fatigue Syndrome
+  - mecfs-open-discovery
   - AlphaFold Kinome
   - AlphaGenome
   - DecodeME
+  - TAOK3
+  - Tyrosine Kinome
+  - PDE4B
   - Foldseek
+  - PyMOL
+  - Boltz-2
   - Endotypes
   - Drug Repurposing
-  - Medicinal Chemistry
   - Pharmacovigilance
   - Open Science
 abstract: >-
-  A fully reproducible, strictly non-commercial multi-modal preclinical audit for
-  Myalgic Encephalomyelitis / Chronic Fatigue Syndrome (ME/CFS), combining v3
-  compartment- and length-matched Ser/Thr kinome enrichment (AlphaFold Kinome,
-  STRING v12, OpenFDA FAERS/DDIs) with v4 DecodeME GWAS x AlphaGenome (v1 & v2)
-  regulatory/splicing triangulation, strict human-virus Foldseek 3D mimicry
-  analysis, a 7-endotype & 289-trial ClinicalTrials.gov gap audit, 9-PDB 3D
-  isoform selectivity blueprints with segregated CC BY-SA 3.0 ChEMBL/RDKit
-  profiling, and a 16-supplement clinical evidence, bioavailability, and
-  co-medication DDI audit. Preclinical hypothesis generation only; not medical advice.
+  A fully reproducible, strictly non-commercial open-science discovery platform
+  for Myalgic Encephalomyelitis / Chronic Fatigue Syndrome (ME/CFS), expanded
+  under mecfs-open-discovery while permanently maintaining all links at
+  mecfs-alphafold-kinome. Integrates v3 matched Ser/Thr kinome enrichment and v4
+  DecodeME x AlphaGenome, Foldseek 3D mimicry, 7-endotype/289-trial, 9-PDB
+  selectivity, and 16-supplement DDI audits with v5 live 1000G Phase 3 GBR
+  LD-verified SuSiE fine-mapping, TAOK3 Intron 11 splicing and segregated
+  ChEMBL/RDKit analysis, Tyrosine Kinome (JAK/TYK2/SYK/BTK) STRING v12 and
+  OpenFDA safety audits, a controlled GPCR linear epitope mimicry clean negative
+  across 5 viruses, 21 experimental PDB mmCIFs with ray-traced PyMOL 3D pockets
+  and 11 AF3/Boltz-2 co-folding input bundles (incl. PDE4B_NERANDOMILAST), an
+  overlooked FDA-approved 0-trial drug-repurposing atlas, and a zero-tracker
+  bilingual DE/EN interactive web explorer (docs/index.html). Preclinical
+  hypothesis generation only; not medical advice.

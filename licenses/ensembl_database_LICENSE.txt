@@ -1,0 +1,2 @@
+Ensembl Database & REST API User Notification recorded at 2026-12-12T12:00:00+01:00.
+User notified to check Ensembl terms and data policy at https://www.ensembl.org/info/about/legal/index.html and Ensembl REST API documentation at https://rest.ensembl.org/ (including 1000 Genomes Project Phase 3 GBR LD reference data).
