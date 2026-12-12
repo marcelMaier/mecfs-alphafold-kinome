@@ -10,23 +10,30 @@
    - 56 ME/CFS vs CTRL127 (unfiltered background control)
    - 56 ME/CFS vs CTRL_Matched (strict compartment-, kinase-, and length-matched control)
 3. Audits within-protein pseudoreplication & paralog double-counting transparently.
-4. Outputs C:\\forschung\\MECFS_v3_Matched_ClusterPerm_Stats.csv and JSON audit logs.
+4. Outputs results/MECFS_v3_Matched_ClusterPerm_Stats.csv and JSON audit logs.
 """
 import csv
 import json
 import math
 import os
 import random
+import shutil
 import subprocess
+import sys
 from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
-AFK = r"C:\Users\maier\.gemini\config\plugins\structural-biology\skills\alphafold_kinome\scripts\af_kinome_cli.py"
-UV_PY = ["uv", "run", "--python", r"C:\Python314\python.exe"]
-
-DATA = Path(r"C:\forschung\data")
+REPO_ROOT = Path(__file__).resolve().parent.parent
+DATA = Path(os.environ.get("MECFS_DATA_DIR", str(REPO_ROOT / "data")))
 V3 = DATA / "v3"
+RESULTS_DIR = Path(os.environ.get("MECFS_RESULTS_DIR", str(REPO_ROOT / "results")))
+RESULTS_DIR.mkdir(parents=True, exist_ok=True)
+
+PYTHON_EXE = os.environ.get("MECFS_PYTHON", sys.executable)
+UV_PY = ["uv", "run", "--python", PYTHON_EXE] if shutil.which("uv") else [PYTHON_EXE]
+AFK = os.environ.get("AFK_CLI") or shutil.which("af_kinome_cli.py") or "af_kinome_cli.py"
+
 AFK_MECFS = DATA / "afk"
 AFK_CTRL29 = DATA / "afk_ctrl"
 AFK_BG = V3 / "afk_ctrl_bg"
@@ -43,21 +50,27 @@ def fetch_one(gene, acc, outdir):
         try:
             d = json.loads(outfile.read_text(encoding="utf-8"))
             return (gene, acc, "cached_ok" if d.get("sites") else "cached_empty")
-        except Exception:
-            pass
+        except (json.JSONDecodeError, OSError):
+            outfile.unlink(missing_ok=True)
+    if not (Path(AFK).exists() or shutil.which(AFK)):
+        raise FileNotFoundError(
+            f"AFK_CLI not found ({AFK!r}). Set AFK_CLI to af_kinome_cli.py."
+        )
     cmd = [*UV_PY, AFK, "protein", "--uniprot", acc, "--top-k", "10", "-o", str(outfile)]
-    p = subprocess.run(cmd, capture_output=True, text=True, env=ENV)
+    p = subprocess.run(cmd, check=False, capture_output=True, text=True, env=ENV)
     if p.returncode != 0 or not outfile.exists():
         return (gene, acc, "missing")
     try:
         d = json.loads(outfile.read_text(encoding="utf-8"))
         return (gene, acc, "fetched_ok" if d.get("sites") else "fetched_empty")
-    except Exception:
+    except (json.JSONDecodeError, OSError):
         return (gene, acc, "err")
 
 # Load candidates
-matched_cands = list(csv.DictReader(open(V3 / "ctrl_matched_candidates.csv", encoding="utf-8")))
-bg_cands = list(csv.DictReader(open(V3 / "ctrl_bg_candidates.csv", encoding="utf-8")))
+with open(V3 / "ctrl_matched_candidates.csv", encoding="utf-8") as fh:
+    matched_cands = list(csv.DictReader(fh))
+with open(V3 / "ctrl_bg_candidates.csv", encoding="utf-8") as fh:
+    bg_cands = list(csv.DictReader(fh))
 
 print(f"Fetching AFK predictions for {len(matched_cands)} matched and {len(bg_cands)} background candidates...")
 jobs = [(r["gene"], r["acc"], AFK_MATCHED) for r in matched_cands] + [(r["gene"], r["acc"], AFK_BG) for r in bg_cands]
@@ -210,7 +223,7 @@ def run_cluster_perm(mecfs_prots, ctrl_prots, key_field="k_counts", n_perm=5000,
     N = n1 + n2
     combined = mecfs_prots + ctrl_prots
     # Collect all features present in ME/CFS or CTRL
-    feats = sorted({k for p in combined for k in p[key_field].keys()})
+    feats = sorted({k for p in combined for k in p[key_field]})
     # Build integer array per feature of length N
     feat_vecs = {f: [p[key_field].get(f, 0) for p in combined] for f in feats}
     obs_sum1 = {f: sum(v[:n1]) for f, v in feat_vecs.items()}
@@ -337,7 +350,7 @@ for kg in sorted(kd_m.keys()):
     })
 
 rows.sort(key=lambda x: (x["CTRLMatched_ClusterPerm_p"], -x["CTRLMatched_OR"], -x["Pillars_of_8"]))
-out_csv = Path(r"C:\forschung\MECFS_v3_Matched_ClusterPerm_Stats.csv")
+out_csv = RESULTS_DIR / "MECFS_v3_Matched_ClusterPerm_Stats.csv"
 with open(out_csv, "w", newline="", encoding="utf-8") as fh:
     w = csv.DictWriter(fh, fieldnames=list(rows[0].keys()))
     w.writeheader()

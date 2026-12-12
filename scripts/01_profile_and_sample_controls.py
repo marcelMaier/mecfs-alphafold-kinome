@@ -8,14 +8,21 @@ Deterministic random seed (42) for full reproducibility.
 """
 import csv
 import json
+import os
 import random
+import shutil
 import subprocess
+import sys
 from pathlib import Path
 
-UNIPROT = r"C:\Users\maier\.gemini\config\plugins\structural-biology\skills\uniprot_database\scripts\uniprot_tools.py"
-DATA = Path(r"C:\forschung\data")
+REPO_ROOT = Path(__file__).resolve().parent.parent
+DATA = Path(os.environ.get("MECFS_DATA_DIR", str(REPO_ROOT / "data")))
 V3 = DATA / "v3"
 V3.mkdir(parents=True, exist_ok=True)
+
+PYTHON_EXE = os.environ.get("MECFS_PYTHON", sys.executable)
+UV_PY = ["uv", "run", "--python", PYTHON_EXE] if shutil.which("uv") else [PYTHON_EXE]
+UNIPROT = os.environ.get("UNIPROT_CLI") or shutil.which("uniprot_tools.py") or "uniprot_tools.py"
 
 PILLAR_MAP = {
     "RABGAP1L": "1_DecodeME", "BTN2A2": "1_DecodeME", "FBXL4": "1_DecodeME", "ARFGEF2": "1_DecodeME",
@@ -64,21 +71,22 @@ for f in sorted((DATA / "afk_ctrl").glob("*.json")):
 print(f"Existing scored CTRL29: {len(scored_ctrl29)}")
 
 def run_uniprot_search(query, outpath, limit=300):
+    if not (Path(UNIPROT).exists() or shutil.which(UNIPROT)):
+        raise FileNotFoundError(
+            f"UNIPROT_CLI not found ({UNIPROT!r}). Set UNIPROT_CLI to uniprot_tools.py."
+        )
     cmd = [
-        "uv", "run", UNIPROT, "search", query,
+        *UV_PY, UNIPROT, "search", query,
         "--format", "tsv",
         "--fields", "accession,gene_primary,length,cc_subcellular_location,keyword,protein_families",
         "--limit", str(limit),
         "-o", str(outpath),
     ]
-    p = subprocess.run(cmd, capture_output=True, text=True)
+    p = subprocess.run(cmd, check=False, capture_output=True, text=True)
     if p.returncode != 0:
         raise RuntimeError(f"UniProt search failed: {p.stderr}")
-    rows = []
     with open(outpath, encoding="utf-8") as fh:
-        for r in csv.DictReader(fh, delimiter="\t"):
-            rows.append(r)
-    return rows
+        return list(csv.DictReader(fh, delimiter="\t"))
 
 # Fetch UniProt metadata for the 56 ME/CFS proteins
 accs_q = " OR ".join(f"accession:{acc}" for _, _, acc, _ in scored_mecfs)
@@ -89,7 +97,6 @@ def classify_protein(row):
     kw = (row.get("Keywords") or "").lower()
     sub = (row.get("Subcellular location [CC]") or "").lower()
     fam = (row.get("Protein families") or "").lower()
-    is_kinase = ("kinase" in kw and ("serine/threonine-protein kinase" in kw or "tyrosine-protein kinase" in kw or "protein kinase" in fam or "kinase" in kw)) and not ("phosphofructokinase" in fam or "pyruvate kinase" in fam)
     # Precise kinase check: UniProt keyword "Kinase" + protein kinase family or Ser/Thr/Tyr kinase
     is_pkin = ("serine/threonine-protein kinase" in kw) or ("tyrosine-protein kinase" in kw) or ("protein kinase superfamily" in fam) or ("alpha-type protein kinase" in fam)
     is_mito = ("mitochondrion" in kw) or ("mitochondrion" in sub)
@@ -205,7 +212,7 @@ matched_targets = {}
 for st in ["Kinase", "Mitochondrion", "CellMembrane", "CytoNucOther"]:
     st_lens = [x["length"] for x in mecfs_profile if x["stratum"] == st]
     # Aim for ~2.4x oversample so after ~85% AFK coverage we have ~2.0x exact matched (112-120 scored)
-    n_want = max(12, int(round(len(st_lens) * 2.4)))
+    n_want = max(12, round(len(st_lens) * 2.4))
     picks = sample_length_matched(pools[st], st_lens, n_want, used_g, used_a)
     matched_targets[st] = picks
     print(f"Sampled {st}: ME/CFS={len(st_lens)} -> sampled {len(picks)} candidates (median len ME/CFS={sorted(st_lens)[len(st_lens)//2]} vs sample={sorted(p[2] for p in picks)[len(picks)//2]})")

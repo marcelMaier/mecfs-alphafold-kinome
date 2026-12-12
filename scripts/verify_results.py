@@ -10,8 +10,8 @@ Verifies BOTH v3.1 and v4.0 invariants:
 4. Track B1 (DecodeME x AlphaGenome v1/v2), Track B2 (Foldseek strict human-virus taxonomy),
    Track C (7-Endotype Atlas & 289 ClinicalTrials.gov gap audit), Track D (9-PDB blueprints &
    segregated ChEMBL/RDKit same-doc leads + fixed alert screening), and Track E (16-Supplement audit).
-5. Security & hygiene: zero .env files, zero leaked API keys, zero C:\\forschung paths or
-   institution-specific draft leftovers in public docs.
+5. Security & hygiene: zero .env files, zero leaked API keys, zero hardcoded local/private paths
+   or institution-specific draft leftovers across all public docs and every script in scripts/.
 """
 
 from __future__ import annotations
@@ -301,28 +301,75 @@ def main() -> int:
     env_files = list(REPO_ROOT.rglob("*.env*"))
     check(len(env_files) == 0, f"Security: Zero .env files in repository (found {env_files})", failures)
 
-    all_docs = list((REPO_ROOT / "docs").rglob("*.md")) + [REPO_ROOT / "README.md"]
-    for md_path in sorted(all_docs):
-        txt = md_path.read_text(encoding="utf-8")
-        check("C:\\forschung" not in txt and "C:\\Users\\" not in txt and ".gemini" not in txt,
-              f"Hygiene: No local/private path in {md_path.relative_to(REPO_ROOT)}", failures)
-        check("Charite_DoorOpener" not in txt and "Charite_CoverLetter" not in txt,
-              f"Hygiene: No institution-specific draft ref in {md_path.relative_to(REPO_ROOT)}", failures)
-        check("ALPHAGENOME_API_KEY=" not in txt and "AIza" not in txt,
-              f"Security: Zero API-key patterns in {md_path.relative_to(REPO_ROOT)}", failures)
+    # Assemble forbidden tokens programmatically so verify_results.py itself stays 100% clean
+    def _tok(sep: str, *parts: str) -> str:
+        return sep.join(parts)
 
-    # Ensure every v4 script has zero private paths, zero API keys, and accurate license wording
-    for sc in sorted((REPO_ROOT / "scripts").glob("1[2-8]_*.py")):
+    forbidden_paths = (
+        _tok("\\", "C:", "forschung"),
+        _tok("\\\\", "C:", "forschung"),
+        _tok("/", "C:", "forschung"),
+        _tok("\\", "C:", "Users", ""),
+        _tok("\\\\", "C:", "Users", ""),
+        _tok("/", "C:", "Users", ""),
+        _tok("\\", "Users", "maier"),
+        _tok("\\\\", "Users", "maier"),
+        _tok("/", "Users", "maier"),
+        _tok(".", "", "gemini"),
+        _tok("\\", "C:", "Python"),
+        _tok("\\\\", "C:", "Python"),
+        _tok("/", "C:", "Python"),
+        _tok(":///", "file", "C:"),
+    )
+    forbidden_paths_lc = tuple(tok.lower() for tok in forbidden_paths)
+    forbidden_secrets = (
+        _tok("", "AI", "za"),
+        _tok("=", "ALPHAGENOME_API_KEY", ""),
+        _tok("_", "ghp", ""),
+        _tok(" ", "BEGIN", "PRIVATE", "KEY"),
+    )
+    forbidden_drafts = (
+        _tok("_", "Charite", "DoorOpener"),
+        _tok("_", "Charite", "CoverLetter"),
+        _tok("-", "Charite", "Fassung"),
+        _tok("_", "Charite", "MECFS"),
+    )
+    forbidden_license_wording = _tok("", "Gemein", "frei")
+
+    all_docs = sorted(
+        list((REPO_ROOT / "docs").rglob("*.md"))
+        + [REPO_ROOT / "README.md", REPO_ROOT / "CONTRIBUTING.md", REPO_ROOT / "LICENSE"]
+    )
+    for md_path in all_docs:
+        txt = md_path.read_text(encoding="utf-8")
+        low = txt.lower()
+        path_hits = [tok for tok in forbidden_paths_lc if tok in low]
+        draft_hits = [tok for tok in forbidden_drafts if tok in txt]
+        secret_hits = [tok for tok in forbidden_secrets if tok in txt]
+        rel = md_path.relative_to(REPO_ROOT)
+        check(not path_hits, f"Hygiene: No local/private path in {rel}", failures)
+        check(not draft_hits, f"Hygiene: No institution-specific draft ref in {rel}", failures)
+        check(not secret_hits, f"Security: Zero API-key/secret patterns in {rel}", failures)
+
+    # Ensure EVERY Python script in scripts/ (01_-18_ and verify_results.py) is clean & portable
+    all_scripts = sorted((REPO_ROOT / "scripts").glob("*.py"))
+    check(
+        len(all_scripts) == 19,
+        f"Hygiene: All 19 scripts in scripts/ discovered for audit (got {len(all_scripts)})",
+        failures,
+    )
+    for sc in all_scripts:
         stxt = sc.read_text(encoding="utf-8")
+        slow = stxt.lower()
+        bad_paths = [tok for tok in forbidden_paths_lc if tok in slow]
+        bad_secrets = [tok for tok in forbidden_secrets if tok in stxt]
+        bad_drafts = [tok for tok in forbidden_drafts if tok in stxt]
+        bad_lic = [forbidden_license_wording] if forbidden_license_wording in stxt else []
+        all_bad = bad_paths + bad_secrets + bad_drafts + bad_lic
         check(
-            "AIza" not in stxt
-            and "ALPHAGENOME_API_KEY=" not in stxt
-            and "Charite-Fassung" not in stxt
-            and "C:\\Users\\" not in stxt
-            and ".gemini" not in stxt
-            and "C:\\forschung" not in stxt
-            and "Gemeinfrei" not in stxt,
-            f"Security/Hygiene/Portability: Clean v4 script {sc.name}",
+            not all_bad,
+            f"Security/Hygiene/Portability: Clean script {sc.name}"
+            + (f" (found: {all_bad})" if all_bad else ""),
             failures,
         )
 

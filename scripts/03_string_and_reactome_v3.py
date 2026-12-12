@@ -2,7 +2,7 @@
 03_string_and_reactome_v3.py
 1. Complete STRING (TaxID 9606) mapping & network retrieval via official string_cli.py,
    explicitly including SYK, AKT1, CDK9, MAPKAPK2 alongside all prioritized kinases & substrates.
-   Saves full edges to C:\\forschung\\MECFS_v3_STRING_Edges_9606.csv.
+   Saves full edges to results/MECFS_v3_STRING_Edges_9606.csv.
 2. Non-circular Reactome Pathway Enrichment via official reactome_analysis.py:
    - Substrates-only check (proving v2 circularity)
    - Unbiased GRK5 reverse-scan substrates (n=59)
@@ -12,18 +12,35 @@
 """
 import csv
 import json
+import os
+import shutil
 import subprocess
+import sys
 from pathlib import Path
 
-STRING_CLI = r"C:\Users\maier\.gemini\config\plugins\structural-biology\skills\string_database\scripts\string_cli.py"
-REACT_CLI = r"C:\Users\maier\.gemini\config\plugins\structural-biology\skills\reactome_database\scripts\reactome_analysis.py"
-
-DATA = Path(r"C:\forschung\data")
+REPO_ROOT = Path(__file__).resolve().parent.parent
+DATA = Path(os.environ.get("MECFS_DATA_DIR", str(REPO_ROOT / "data")))
 V3 = DATA / "v3"
+RESULTS_DIR = Path(os.environ.get("MECFS_RESULTS_DIR", str(REPO_ROOT / "results")))
+RESULTS_DIR.mkdir(parents=True, exist_ok=True)
+
+PYTHON_EXE = os.environ.get("MECFS_PYTHON", sys.executable)
+UV_PY = ["uv", "run", "--python", PYTHON_EXE] if shutil.which("uv") else [PYTHON_EXE]
+STRING_CLI = os.environ.get("STRING_CLI") or shutil.which("string_cli.py") or "string_cli.py"
+REACT_CLI = os.environ.get("REACTOME_CLI") or shutil.which("reactome_analysis.py") or "reactome_analysis.py"
+
 S_DIR = V3 / "string"
 R_DIR = V3 / "reactome"
 S_DIR.mkdir(parents=True, exist_ok=True)
 R_DIR.mkdir(parents=True, exist_ok=True)
+
+
+def _require_cli(cli_path: str, env_var: str, script_name: str) -> str:
+    if not (Path(cli_path).exists() or shutil.which(cli_path)):
+        raise FileNotFoundError(
+            f"{env_var} not found ({cli_path!r}). Set {env_var} to {script_name}."
+        )
+    return cli_path
 
 # 1. STRING TaxID 9606 Network
 NODES = [
@@ -42,9 +59,10 @@ NODES = [
 ]
 
 map_out = S_DIR / "string_map_9606.tsv"
+_require_cli(STRING_CLI, "STRING_CLI", "string_cli.py")
 p1 = subprocess.run(
-    ["uv", "run", "--python", r"C:\Python314\python.exe", STRING_CLI, "map", "--identifiers", *NODES, "--species", "9606", "--output", str(map_out)],
-    capture_output=True, text=True
+    [*UV_PY, STRING_CLI, "map", "--identifiers", *NODES, "--species", "9606", "--output", str(map_out)],
+    check=False, capture_output=True, text=True,
 )
 print("STRING map rc:", p1.returncode, p1.stdout.strip()[:200], p1.stderr.strip()[:200])
 
@@ -64,10 +82,10 @@ for req in ["SYK", "AKT1", "CDK9", "MAPKAPK2"]:
 
 net_out = S_DIR / "string_network_9606.tsv"
 p2 = subprocess.run(
-    ["uv", "run", "--python", r"C:\Python314\python.exe", STRING_CLI, "network", "--identifiers", *mapped_ids,
+    [*UV_PY, STRING_CLI, "network", "--identifiers", *mapped_ids,
      "--species", "9606", "--required_score", "400", "--network_type", "functional",
      "--output", str(net_out)],
-    capture_output=True, text=True
+    check=False, capture_output=True, text=True,
 )
 print("STRING network rc:", p2.returncode, p2.stdout.strip()[:200], p2.stderr.strip()[:200])
 
@@ -95,7 +113,7 @@ with open(net_out, encoding="utf-8") as fh:
             }
 
 sorted_edges = sorted(edges.values(), key=lambda x: (-x["combined_score"], x["node_A"], x["node_B"]))
-csv_out = Path(r"C:\forschung\MECFS_v3_STRING_Edges_9606.csv")
+csv_out = RESULTS_DIR / "MECFS_v3_STRING_Edges_9606.csv"
 with open(csv_out, "w", newline="", encoding="utf-8") as fh:
     w = csv.DictWriter(fh, fieldnames=list(sorted_edges[0].keys()))
     w.writeheader()
@@ -126,9 +144,10 @@ for a, b in key_pairs:
 def run_reactome(label, id_list):
     outf = R_DIR / f"reactome_{label}.json"
     data_str = ",".join(sorted(set(id_list)))
+    _require_cli(REACT_CLI, "REACTOME_CLI", "reactome_analysis.py")
     p = subprocess.run(
-        ["uv", "run", "--python", r"C:\Python314\python.exe", REACT_CLI, "analyze", "--data", data_str, "--fdr", "0.05", "--limit", "30", "--output", str(outf)],
-        capture_output=True, text=True
+        [*UV_PY, REACT_CLI, "analyze", "--data", data_str, "--fdr", "0.05", "--limit", "30", "--output", str(outf)],
+        check=False, capture_output=True, text=True,
     )
     if p.returncode != 0 or not outf.exists():
         print(f"Reactome {label} failed: {p.stderr[:200]}")

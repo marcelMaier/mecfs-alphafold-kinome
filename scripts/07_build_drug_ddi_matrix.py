@@ -5,13 +5,18 @@ FDA label DDI/QT/warning audits, ClinicalTrials.gov RECLAIM (NCT05513560) status
 target engagement (unbound Cmax_u vs IC50/Kd), ME/CFS co-medication DDI safety
 (ivabradine, beta-blockers, LDN, pyridostigmine, fludrocortisone, midodrine),
 and clearly separated community anecdotal reports into:
-  C:\\forschung\\MECFS_v3_Drug_Safety_DDI_Matrix.csv
+  results/MECFS_v3_Drug_Safety_DDI_Matrix.csv
 """
 import csv
 import json
+import os
 from pathlib import Path
 
-V3 = Path(r"C:\forschung\data\v3")
+REPO_ROOT = Path(__file__).resolve().parent.parent
+DATA = Path(os.environ.get("MECFS_DATA_DIR", str(REPO_ROOT / "data")))
+V3 = DATA / "v3"
+RESULTS_DIR = Path(os.environ.get("MECFS_RESULTS_DIR", str(REPO_ROOT / "results")))
+RESULTS_DIR.mkdir(parents=True, exist_ok=True)
 FDA = json.loads((V3 / "openfda" / "openfda_v3_summary.json").read_text(encoding="utf-8"))
 
 def get_faers(slug):
@@ -274,7 +279,7 @@ ROWS = [
     },
 ]
 
-out_csv = Path(r"C:\forschung\MECFS_v3_Drug_Safety_DDI_Matrix.csv")
+out_csv = RESULTS_DIR / "MECFS_v3_Drug_Safety_DDI_Matrix.csv"
 with open(out_csv, "w", newline="", encoding="utf-8") as fh:
     w = csv.DictWriter(fh, fieldnames=list(ROWS[0].keys()))
     w.writeheader()

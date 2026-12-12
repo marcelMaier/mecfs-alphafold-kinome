@@ -3,25 +3,40 @@
 Retrieves exact AlphaFold DB v6 per-residue pLDDT coordinates (from mmCIF B-factor column)
 and UniProt PTM/region/domain annotations via official skill CLI wrappers for all prioritized
 ME/CFS phosphosites, verifies AFK exact scores, and generates:
-  C:\\forschung\\MECFS_v3_Site_Directionality_pLDDT_Table.csv
+  results/MECFS_v3_Site_Directionality_pLDDT_Table.csv
 """
 import csv
 import json
 import os
+import shutil
 import subprocess
+import sys
 from pathlib import Path
 
-AFDB_FETCH = r"C:\Users\maier\.gemini\config\plugins\structural-biology\skills\alphafold_database_fetch_and_analyze\scripts\fetch_structure.py"
-UNIPROT = r"C:\Users\maier\.gemini\config\plugins\structural-biology\skills\uniprot_database\scripts\uniprot_tools.py"
-AFK = r"C:\Users\maier\.gemini\config\plugins\structural-biology\skills\alphafold_kinome\scripts\af_kinome_cli.py"
-UV_PY = ["uv", "run", "--python", r"C:\Python314\python.exe"]
-
-DATA = Path(r"C:\forschung\data")
+REPO_ROOT = Path(__file__).resolve().parent.parent
+DATA = Path(os.environ.get("MECFS_DATA_DIR", str(REPO_ROOT / "data")))
 V3 = DATA / "v3"
+RESULTS_DIR = Path(os.environ.get("MECFS_RESULTS_DIR", str(REPO_ROOT / "results")))
+RESULTS_DIR.mkdir(parents=True, exist_ok=True)
+
+PYTHON_EXE = os.environ.get("MECFS_PYTHON", sys.executable)
+UV_PY = ["uv", "run", "--python", PYTHON_EXE] if shutil.which("uv") else [PYTHON_EXE]
+AFDB_FETCH = os.environ.get("AFDB_FETCH_CLI") or shutil.which("fetch_structure.py") or "fetch_structure.py"
+UNIPROT = os.environ.get("UNIPROT_CLI") or shutil.which("uniprot_tools.py") or "uniprot_tools.py"
+AFK = os.environ.get("AFK_CLI") or shutil.which("af_kinome_cli.py") or "af_kinome_cli.py"
+
 AFDB_DIR = V3 / "afdb"
 UP_DIR = V3 / "uniprot"
 AFDB_DIR.mkdir(parents=True, exist_ok=True)
 UP_DIR.mkdir(parents=True, exist_ok=True)
+
+
+def _require_cli(cli_path: str, env_var: str, script_name: str) -> str:
+    if not (Path(cli_path).exists() or shutil.which(cli_path)):
+        raise FileNotFoundError(
+            f"{env_var} not found ({cli_path!r}). Set {env_var} to {script_name}."
+        )
+    return cli_path
 
 ENV = os.environ.copy()
 ENV["POLITE_HTTP_USER_AGENT"] = "AntigravityScienceResearch/1.0 (https://alphafold.ebi.ac.uk; academic-research)"
@@ -118,7 +133,8 @@ for g, u in uniq_prots:
     # 1. AFDB v6 structure
     existing_cifs = list(AFDB_DIR.glob(f"AF-{u}-F1-model_*.cif"))
     if not existing_cifs:
-        p = subprocess.run([*UV_PY, AFDB_FETCH, "-o", str(AFDB_DIR), u], capture_output=True, text=True, env=ENV)
+        _require_cli(AFDB_FETCH, "AFDB_FETCH_CLI", "fetch_structure.py")
+        p = subprocess.run([*UV_PY, AFDB_FETCH, "-o", str(AFDB_DIR), u], check=False, capture_output=True, text=True, env=ENV)
         existing_cifs = list(AFDB_DIR.glob(f"AF-{u}-F1-model_*.cif"))
     if existing_cifs:
         afdb_cif_map[u] = existing_cifs[0]
@@ -134,7 +150,8 @@ for g, u in uniq_prots:
     elif up_f.exists():
         up_json_map[u] = json.loads(up_f.read_text(encoding="utf-8"))
     else:
-        p = subprocess.run([*UV_PY, UNIPROT, "get", u, "--format", "json", "-o", str(up_f)], capture_output=True, text=True)
+        _require_cli(UNIPROT, "UNIPROT_CLI", "uniprot_tools.py")
+        p = subprocess.run([*UV_PY, UNIPROT, "get", u, "--format", "json", "-o", str(up_f)], check=False, capture_output=True, text=True)
         if up_f.exists():
             up_json_map[u] = json.loads(up_f.read_text(encoding="utf-8"))
 
@@ -154,18 +171,19 @@ def get_afk_site_info(gene, acc, pos):
     # Query AFK site directly for reverse-scan proteins (BDKRB2, STOML2) or missed sites
     out_s = V3 / f"afk_site_{gene}_{acc}_{pos}.json"
     if not out_s.exists():
+        _require_cli(AFK, "AFK_CLI", "af_kinome_cli.py")
         subprocess.run([*UV_PY, AFK, "site", "--uniprot", acc, "--site", str(pos), "--top-k", "5", "-o", str(out_s)],
-                       capture_output=True, text=True, env=ENV)
+                       check=False, capture_output=True, text=True, env=ENV)
     if out_s.exists():
         try:
             s = json.loads(out_s.read_text(encoding="utf-8"))
-            if "sites" in s and s["sites"]:
+            if s.get("sites"):
                 s = s["sites"][0]
             tks = s.get("top_kinases", [])
             top3 = "; ".join(f"{k['kinase_gene']}(P={k['prob']:.2f},r{k['rank_1idx']})" for k in tks[:3])
             return s.get("etd10"), s.get("confidence_tier"), tks[0]["kinase_gene"] if tks else "", tks[0]["prob"] if tks else 0.0, top3
-        except Exception:
-            pass
+        except (json.JSONDecodeError, OSError, KeyError, TypeError):
+            return None, "not_in_afk", "", 0.0, ""
     return None, "not_in_afk", "", 0.0, ""
 
 def get_uniprot_site_notes(acc, pos):
@@ -216,7 +234,7 @@ for gene, acc, pos, res, pillar, direction, val_status, pmids in SITES:
         "Key_PMIDs": pmids,
     })
 
-out_csv = Path(r"C:\forschung\MECFS_v3_Site_Directionality_pLDDT_Table.csv")
+out_csv = RESULTS_DIR / "MECFS_v3_Site_Directionality_pLDDT_Table.csv"
 with open(out_csv, "w", newline="", encoding="utf-8") as fh:
     w = csv.DictWriter(fh, fieldnames=list(rows[0].keys()))
     w.writeheader()
@@ -224,4 +242,4 @@ with open(out_csv, "w", newline="", encoding="utf-8") as fh:
 
 print(f"\nSaved {len(rows)} prioritized sites to {out_csv}")
 for r in rows:
-    print(f"  {r['Gene']:9s} {r['Site_1idx']:5s} | AFK={r['AFK_Top1_Kinase']:8s}({r['AFK_Top1_Prob']}) ETD={r['AFK_ETD10']} [{r['AFK_Confidence_Tier']:9s}] | pLDDT={str(r['Residue_pLDDT']):6s} ({r['AFDB_Version']}) | PTM={r['UniProt_PTM_Annotation'][:45]}")
+    print(f"  {r['Gene']:9s} {r['Site_1idx']:5s} | AFK={r['AFK_Top1_Kinase']:8s}({r['AFK_Top1_Prob']}) ETD={r['AFK_ETD10']} [{r['AFK_Confidence_Tier']:9s}] | pLDDT={r['Residue_pLDDT']!s:6s} ({r['AFDB_Version']}) | PTM={r['UniProt_PTM_Annotation'][:45]}")

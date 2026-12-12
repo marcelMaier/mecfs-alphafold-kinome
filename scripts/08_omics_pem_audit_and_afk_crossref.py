@@ -12,17 +12,22 @@ via official af_kinome_cli.py, and computes exact kinase cross-reference overlap
 """
 import os
 import re
+import shutil
+import sys
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
-UNIPROT = r"C:\Users\maier\.gemini\config\plugins\structural-biology\skills\uniprot_database\scripts\uniprot_tools.py"
-AFK = r"C:\Users\maier\.gemini\config\plugins\structural-biology\skills\alphafold_kinome\scripts\af_kinome_cli.py"
-UV_PY = ["uv", "run", "--python", r"C:\Python314\python.exe"]
-
-V3 = Path(r"C:\forschung\data\v3")
+REPO_ROOT = Path(__file__).resolve().parent.parent
+DATA = Path(os.environ.get("MECFS_DATA_DIR", str(REPO_ROOT / "data")))
+V3 = DATA / "v3"
 OMICS = V3 / "omics_pem"
 AFK_PEM = OMICS / "afk_pem"
 AFK_PEM.mkdir(parents=True, exist_ok=True)
+
+PYTHON_EXE = os.environ.get("MECFS_PYTHON", sys.executable)
+UV_PY = ["uv", "run", "--python", PYTHON_EXE] if shutil.which("uv") else [PYTHON_EXE]
+UNIPROT = os.environ.get("UNIPROT_CLI") or shutil.which("uniprot_tools.py") or "uniprot_tools.py"
+AFK = os.environ.get("AFK_CLI") or shutil.which("af_kinome_cli.py") or "af_kinome_cli.py"
 
 ENV = os.environ.copy()
 ENV["POLITE_HTTP_USER_AGENT"] = "AntigravityScienceResearch/1.0 (https://alphafold.ebi.ac.uk; academic-research)"
@@ -44,7 +49,7 @@ def xml_text(path):
                     rows.append(cells)
             tables.append({"caption": cap[:160], "n_rows": len(rows), "rows": rows})
         return txt, tables
-    except Exception as e:
+    except ET.ParseError:
         return raw, []
 
 # 1. Inspect Chacko et al. 2016 (PMC5003121)

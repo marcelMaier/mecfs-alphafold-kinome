@@ -1,17 +1,45 @@
+"""
+11_render_pdfs.py
+Render ME/CFS v3 Technical Whitepapers & Executive Summaries (DE & EN) to publication PDFs
+using markdown-it-py + headless Chrome/Chromium (@page CSS with landscape wide tables) +
+pypdfium2 PNG preview generation.
+"""
 import base64
+import os
 import re
+import shutil
 import subprocess
 from pathlib import Path
 
-from markdown_it import MarkdownIt
 import pypdfium2 as pdfium
+from markdown_it import MarkdownIt
 
-BASE = Path(r"C:\forschung")
-CHROME = r"C:\Program Files\Google\Chrome\Application\chrome.exe"
-TMP_HTML = BASE / "data" / "v3" / "pdf_build"
+REPO_ROOT = Path(__file__).resolve().parent.parent
+DOCS_DIR = REPO_ROOT / "docs"
+DATA = Path(os.environ.get("MECFS_DATA_DIR", str(REPO_ROOT / "data")))
+TMP_HTML = Path(os.environ.get("MECFS_PDF_BUILD_DIR", str(DATA / "v3" / "pdf_build")))
 PREVIEW_DIR = TMP_HTML / "previews"
-TMP_HTML.mkdir(parents=True, exist_ok=True)
-PREVIEW_DIR.mkdir(parents=True, exist_ok=True)
+
+
+def find_chrome_binary(override: str | None = None) -> str:
+    """Locate Chrome/Chromium across Windows, macOS, and Linux."""
+    candidates = [
+        override,
+        os.environ.get("CHROME_PATH"),
+        shutil.which("google-chrome"),
+        shutil.which("chromium"),
+        shutil.which("chromium-browser"),
+        shutil.which("chrome"),
+        r"C:\Program Files\Google\Chrome\Application\chrome.exe",
+        r"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe",
+        "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+    ]
+    for cand in candidates:
+        if cand and Path(cand).exists():
+            return str(cand)
+    raise FileNotFoundError(
+        "Chrome/Chromium binary not found. Set CHROME_PATH or install Chrome/Chromium."
+    )
 
 CSS_COMMON = """
 @page {
@@ -24,7 +52,7 @@ CSS_COMMON = """
         color: #64748b;
     }
     @bottom-left {
-        content: "AlphaFold Kinome x ME/CFS (Charite-Fassung v3) — Praeklinische Hypothesenanalyse";
+        content: "AlphaFold Kinome x ME/CFS (v3) — Praeklinische Hypothesenanalyse";
         font-family: "Segoe UI", Arial, sans-serif;
         font-size: 7.5pt;
         color: #64748b;
@@ -40,7 +68,7 @@ CSS_COMMON = """
         color: #64748b;
     }
     @bottom-left {
-        content: "AlphaFold Kinome x ME/CFS (Charite-Fassung v3) — Querformat-Datentabelle";
+        content: "AlphaFold Kinome x ME/CFS (v3) — Querformat-Datentabelle";
         font-family: "Segoe UI", Arial, sans-serif;
         font-size: 7.5pt;
         color: #64748b;
@@ -268,13 +296,13 @@ def wrap_wide_tables_with_headings(html: str) -> str:
     """Wrap wide tables (>= 7 columns) together with an immediately preceding <h3>/<h4> (+ at most one intro <p>) so no heading is orphaned."""
     pattern = re.compile(
         r'((?:<h[34][^>]*>(?:(?!</h[34]>).)*</h[34]>\s*(?:<p>(?:(?!</p>).)*</p>\s*)?)?)(<table>(?:(?!</table>).)*</table>)',
-        flags=re.S,
+        flags=re.DOTALL,
     )
 
     def repl(m: re.Match) -> str:
         lead = m.group(1)
         tbl = m.group(2)
-        thead_m = re.search(r"<thead>(.*?)</thead>", tbl, flags=re.S)
+        thead_m = re.search(r"<thead>(.*?)</thead>", tbl, flags=re.DOTALL)
         if thead_m:
             ncols = len(re.findall(r"<th\b", thead_m.group(1)))
             if ncols >= 7:
@@ -284,7 +312,18 @@ def wrap_wide_tables_with_headings(html: str) -> str:
     return pattern.sub(repl, html)
 
 
-def render_md_to_pdf(md_path: Path, pdf_path: Path, body_class: str = "", landscape_wide: bool = True, lang: str = "de") -> int:
+def render_md_to_pdf(
+    md_path: Path,
+    pdf_path: Path,
+    body_class: str = "",
+    landscape_wide: bool = True,
+    lang: str = "de",
+    chrome_path: str | None = None,
+) -> int:
+    TMP_HTML.mkdir(parents=True, exist_ok=True)
+    PREVIEW_DIR.mkdir(parents=True, exist_ok=True)
+    chrome_bin = find_chrome_binary(chrome_path)
+
     md_text = md_path.read_text(encoding="utf-8")
     md = MarkdownIt("commonmark", {"html": True, "typographer": True}).enable(["table", "strikethrough"])
     html_body = md.render(md_text)
@@ -296,9 +335,8 @@ def render_md_to_pdf(md_path: Path, pdf_path: Path, body_class: str = "", landsc
     css = CSS_COMMON
     if lang == "en":
         css = css.replace('content: "Seite " counter(page) " / " counter(pages);', 'content: "Page " counter(page) " / " counter(pages);')
-        css = css.replace("Praeklinische Hypothesenanalyse", "Preclinical Hypothesis Audit (v3)")
+        css = css.replace("Praeklinische Hypothesenanalyse", "Preclinical Hypothesis Audit")
         css = css.replace("Querformat-Datentabelle", "Landscape Data Table")
-        css = css.replace("Charite-Fassung v3", "v3")
 
     full_html = f"""<!DOCTYPE html>
 <html lang="{lang}">
@@ -316,7 +354,7 @@ def render_md_to_pdf(md_path: Path, pdf_path: Path, body_class: str = "", landsc
     html_file.write_text(full_html, encoding="utf-8")
 
     cmd = [
-        CHROME,
+        chrome_bin,
         "--headless=new",
         "--disable-gpu",
         "--no-sandbox",
@@ -326,7 +364,7 @@ def render_md_to_pdf(md_path: Path, pdf_path: Path, body_class: str = "", landsc
         f"--print-to-pdf={pdf_path}",
         html_file.as_uri(),
     ]
-    p = subprocess.run(cmd, capture_output=True, text=True)
+    p = subprocess.run(cmd, check=False, capture_output=True, text=True)
     if p.returncode != 0 or not pdf_path.exists():
         raise RuntimeError(f"Chrome PDF failed for {md_path.name}: {p.stderr}")
 
@@ -337,7 +375,7 @@ def render_md_to_pdf(md_path: Path, pdf_path: Path, body_class: str = "", landsc
 
     doc = pdfium.PdfDocument(str(pdf_path))
     n_pages = len(doc)
-    sample_pages = list(range(n_pages)) if n_pages <= 4 else sorted(set([0, 4, 7, 8, 9, 13, 14, n_pages - 1]))
+    sample_pages = list(range(n_pages)) if n_pages <= 4 else sorted({0, 4, 7, 8, 9, 13, 14, n_pages - 1})
     for idx in sample_pages:
         if 0 <= idx < n_pages:
             page = doc[idx]
@@ -350,22 +388,31 @@ def render_md_to_pdf(md_path: Path, pdf_path: Path, body_class: str = "", landsc
 
 if __name__ == "__main__":
     n1 = render_md_to_pdf(
-        BASE / "Charite_DoorOpener_ExecutiveSummary_DE.md",
-        BASE / "Charite_DoorOpener_ExecutiveSummary_DE.pdf",
+        DOCS_DIR / "MECFS_AlphaFold_Kinome_ExecutiveSummary_v3_DE.md",
+        DOCS_DIR / "MECFS_AlphaFold_Kinome_ExecutiveSummary_v3_DE.pdf",
         body_class="door-opener",
         landscape_wide=False,
+        lang="de",
     )
     n2 = render_md_to_pdf(
-        BASE / "Charite_MECFS_AlphaFold_Kinome_Whitepaper_v3_DE.md",
-        BASE / "Charite_MECFS_AlphaFold_Kinome_Whitepaper_v3_DE.pdf",
+        DOCS_DIR / "MECFS_AlphaFold_Kinome_Whitepaper_v3_DE.md",
+        DOCS_DIR / "MECFS_AlphaFold_Kinome_Whitepaper_v3_DE.pdf",
         body_class="whitepaper",
         landscape_wide=True,
+        lang="de",
     )
     n3 = render_md_to_pdf(
-        BASE / "MECFS_AlphaFold_Kinome_ExecutiveSummary_v3_EN.md",
-        BASE / "MECFS_AlphaFold_Kinome_ExecutiveSummary_v3_EN.pdf",
+        DOCS_DIR / "MECFS_AlphaFold_Kinome_ExecutiveSummary_v3_EN.md",
+        DOCS_DIR / "MECFS_AlphaFold_Kinome_ExecutiveSummary_v3_EN.pdf",
         body_class="door-opener",
         landscape_wide=False,
         lang="en",
     )
-    print(f"DONE: DoorOpener={n1} pages, Whitepaper={n2} pages, EnglishSummary={n3} pages")
+    n4 = render_md_to_pdf(
+        DOCS_DIR / "MECFS_AlphaFold_Kinome_Whitepaper_v3_EN.md",
+        DOCS_DIR / "MECFS_AlphaFold_Kinome_Whitepaper_v3_EN.pdf",
+        body_class="whitepaper",
+        landscape_wide=True,
+        lang="en",
+    )
+    print(f"DONE: SummaryDE={n1}p, WhitepaperDE={n2}p, SummaryEN={n3}p, WhitepaperEN={n4}p")

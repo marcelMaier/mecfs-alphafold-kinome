@@ -1,30 +1,33 @@
 """
 10_generate_v3_figures.py
-Generates three publication-grade (300 DPI) figures in C:\\forschung\\figures\\
+Generates three publication-grade (300 DPI) figures in figures/
 strictly from verified v3 data files:
   1. Fig1_Kinase_Enrichment_Audit.png
   2. Fig2_Kinase_x_MECFS_Pillar_Heatmap.png
   3. Fig3_Drug_Feasibility_Pharmacovigilance_Matrix.png
 Run with:
-  uv run --python C:\\Python314\\python.exe --with matplotlib --with numpy --with pandas C:\\forschung\\scripts\\10_generate_v3_figures.py
+  uv run --with matplotlib --with numpy --with pandas scripts/10_generate_v3_figures.py
 """
 import csv
 import json
 import math
+import os
 from collections import defaultdict
 from pathlib import Path
 
 import matplotlib
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt
-import matplotlib.patches as mpatches
-from matplotlib.colors import LinearSegmentedColormap
-import numpy as np
 
-ROOT = Path(r"C:\forschung")
-DATA = ROOT / "data"
+matplotlib.use("Agg")
+import matplotlib.patches as mpatches
+import matplotlib.pyplot as plt
+import numpy as np
+from matplotlib.colors import LinearSegmentedColormap
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+DATA = Path(os.environ.get("MECFS_DATA_DIR", str(REPO_ROOT / "data")))
 V3 = DATA / "v3"
-FIG_DIR = ROOT / "figures"
+RESULTS_DIR = Path(os.environ.get("MECFS_RESULTS_DIR", str(REPO_ROOT / "results")))
+FIG_DIR = Path(os.environ.get("MECFS_FIG_DIR", str(REPO_ROOT / "figures")))
 FIG_DIR.mkdir(parents=True, exist_ok=True)
 
 # Global clean publication typography
@@ -44,7 +47,8 @@ plt.rcParams.update({
 # FIGURE 1: Kinase Enrichment Audit (CTRL127 vs Compartment-Matched CTRL112)
 # ==============================================================================
 def make_fig1():
-    stats_rows = list(csv.DictReader(open(ROOT / "MECFS_v3_Matched_ClusterPerm_Stats.csv", encoding="utf-8")))
+    with open(RESULTS_DIR / "MECFS_v3_Matched_ClusterPerm_Stats.csv", encoding="utf-8") as fh:
+        stats_rows = list(csv.DictReader(fh))
     by_k = {r["Kinase_Gene"]: r for r in stats_rows}
     fam_data = json.loads((V3 / "family_cluster_perm_v3.json").read_text(encoding="utf-8"))
     by_fam = {r["Kinase_Family"]: r for r in fam_data}
@@ -186,7 +190,7 @@ def make_fig1():
         ax2.text(x_end, fy[i], note, va="center", ha="left", fontsize=7.8,
                  fontweight="bold" if cm["cluster_perm_p"] < 0.05 else "normal",
                  color="#005587" if cm["cluster_perm_p"] < 0.05 else "#444444",
-                 bbox=dict(facecolor="white", alpha=0.85, edgecolor="none", pad=1.2))
+                 bbox={"facecolor": "white", "alpha": 0.85, "edgecolor": "none", "pad": 1.2})
 
     ax2.set_xlim(0, 6.0)
     ax2.set_yticks(fy)
@@ -208,11 +212,10 @@ def make_fig1():
 # ==============================================================================
 def make_fig2():
     mecfs_profile = json.loads((V3 / "mecfs56_profile.json").read_text(encoding="utf-8"))
-    gene_to_pillar = {x["gene"]: x["pillar"] for x in mecfs_profile}
 
     # Load STRING edges >= 0.70
     string_hi = defaultdict(set)
-    with open(ROOT / "MECFS_v3_STRING_Edges_9606.csv", encoding="utf-8") as fh:
+    with open(RESULTS_DIR / "MECFS_v3_STRING_Edges_9606.csv", encoding="utf-8") as fh:
         for r in csv.DictReader(fh):
             if float(r["combined_score"]) >= 0.70:
                 a, b = r["node_A"], r["node_B"]
@@ -309,14 +312,12 @@ def make_fig2():
                 if kg not in kinases:
                     continue
                 prob = k.get("prob") or 0.0
-                if (tier in ("medium", "high", "very high") and prob >= 0.40) or (tier != "very low" and prob >= 0.50) or prob >= 0.60:
-                    if prob > seen_k_for_prot[kg]:
-                        seen_k_for_prot[kg] = prob
+                if ((tier in ("medium", "high", "very high") and prob >= 0.40) or (tier != "very low" and prob >= 0.50) or prob >= 0.60):
+                    seen_k_for_prot[kg] = max(seen_k_for_prot[kg], prob)
         for kg, mp in seen_k_for_prot.items():
             ki = kinases.index(kg)
             mat_nprot[pi, ki] += 1
-            if mp > mat_maxp[pi, ki]:
-                mat_maxp[pi, ki] = mp
+            mat_maxp[pi, ki] = max(mat_maxp[pi, ki], mp)
             if g in string_hi[kg]:
                 mat_str[pi, ki] = 1
 
@@ -521,7 +522,6 @@ def make_fig3():
         ax_sc.axhline(sep, color="#222222", linewidth=1.6)
 
     # Right Panel: OpenFDA FAERS volume bars + key pharmacovigilance & DDI takeaway
-    y_pv = np.arange(n_drugs)
     ax_pv.set_ylim(n_drugs - 0.5, -0.5)  # Match imshow orientation!
     ax_pv.set_xlim(0, 17.5)
 

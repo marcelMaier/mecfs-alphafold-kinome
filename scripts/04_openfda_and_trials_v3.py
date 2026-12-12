@@ -5,15 +5,22 @@ separately without double-counting) + FDA drug label DDI / boxed warnings / QTc 
 and verifies ClinicalTrials.gov RECLAIM (NCT05513560) & ME/CFS/Long COVID trial counts.
 """
 import json
+import os
+import shutil
 import subprocess
+import sys
 from pathlib import Path
 
-OPENFDA = r"C:\Users\maier\.gemini\config\plugins\scientific-literature\skills\openfda_database\scripts\openfda_query.py"
-CT_CLI = r"C:\Users\maier\.gemini\config\plugins\scientific-literature\skills\clinical_trials_database\scripts\clinical_trials_api.py"
-UV_PY = ["uv", "run", "--python", r"C:\Python314\python.exe"]
-V3 = Path(r"C:\forschung\data\v3")
+REPO_ROOT = Path(__file__).resolve().parent.parent
+DATA = Path(os.environ.get("MECFS_DATA_DIR", str(REPO_ROOT / "data")))
+V3 = DATA / "v3"
 FDA_DIR = V3 / "openfda"
 FDA_DIR.mkdir(parents=True, exist_ok=True)
+
+PYTHON_EXE = os.environ.get("MECFS_PYTHON", sys.executable)
+UV_PY = ["uv", "run", "--python", PYTHON_EXE] if shutil.which("uv") else [PYTHON_EXE]
+OPENFDA = os.environ.get("OPENFDA_CLI") or shutil.which("openfda_query.py") or "openfda_query.py"
+CT_CLI = os.environ.get("CT_CLI") or shutil.which("clinical_trials_api.py") or "clinical_trials_api.py"
 
 DRUGS = [
     ("dimethyl_fumarate", 'patient.drug.openfda.generic_name.exact:"DIMETHYL FUMARATE"', 'openfda.generic_name.exact:"DIMETHYL FUMARATE"'),
@@ -27,6 +34,11 @@ DRUGS = [
     ("trazodone", 'patient.drug.openfda.generic_name.exact:"TRAZODONE HYDROCHLORIDE"', 'openfda.generic_name.exact:"TRAZODONE HYDROCHLORIDE"'),
 ]
 
+if not (Path(OPENFDA).exists() or shutil.which(OPENFDA)):
+    raise FileNotFoundError(
+        f"OPENFDA_CLI not found ({OPENFDA!r}). Set OPENFDA_CLI to openfda_query.py."
+    )
+
 results = {}
 for slug, ev_q, lbl_q in DRUGS:
     # 1. Total FAERS reports (via search limit=1 -> total_matching)
@@ -34,28 +46,28 @@ for slug, ev_q, lbl_q in DRUGS:
     p1 = subprocess.run(
         [*UV_PY, OPENFDA, "search", "--category", "drug", "--endpoint", "event",
          "--search", ev_q, "--limit", "1", "--output", str(tot_f)],
-        capture_output=True, text=True
+        check=False, capture_output=True, text=True,
     )
     total_reports = 0
     if p1.returncode == 0:
         try:
             total_reports = int(json.loads(p1.stdout).get("total_matching") or 0)
-        except Exception:
-            pass
+        except (json.JSONDecodeError, ValueError, TypeError):
+            total_reports = 0
     # Fallback to medicinalproduct if generic_name.exact is 0
     if total_reports == 0:
         alt_q = f'patient.drug.medicinalproduct:"{slug.replace("_", " ").upper()}"'
         p1b = subprocess.run(
             [*UV_PY, OPENFDA, "search", "--category", "drug", "--endpoint", "event",
              "--search", alt_q, "--limit", "1", "--output", str(tot_f)],
-            capture_output=True, text=True
+            check=False, capture_output=True, text=True,
         )
         if p1b.returncode == 0:
             try:
                 total_reports = int(json.loads(p1b.stdout).get("total_matching") or 0)
                 ev_q = alt_q
-            except Exception:
-                pass
+            except (json.JSONDecodeError, ValueError, TypeError):
+                total_reports = 0
 
     # 2. Top 25 MedDRA PTs
     pt_f = FDA_DIR / f"{slug}_meddra.json"
@@ -63,7 +75,7 @@ for slug, ev_q, lbl_q in DRUGS:
         [*UV_PY, OPENFDA, "count", "--category", "drug", "--endpoint", "event",
          "--search", ev_q, "--count_field", "patient.reaction.reactionmeddrapt.exact",
          "--summary", "25", "--output", str(pt_f)],
-        capture_output=True, text=True
+        check=False, capture_output=True, text=True,
     )
     top_pts = []
     if pt_f.exists():
@@ -78,7 +90,7 @@ for slug, ev_q, lbl_q in DRUGS:
     p3 = subprocess.run(
         [*UV_PY, OPENFDA, "search", "--category", "drug", "--endpoint", "label",
          "--search", lbl_q, "--limit", "1", "--output", str(lbl_f)],
-        capture_output=True, text=True
+        check=False, capture_output=True, text=True,
     )
     label_snip = {}
     if lbl_f.exists():
@@ -102,13 +114,13 @@ for slug, ev_q, lbl_q in DRUGS:
 (FDA_DIR / "openfda_v3_summary.json").write_text(json.dumps(results, indent=2), encoding="utf-8")
 
 # 4. Check RECLAIM NCT05513560 on ClinicalTrials.gov
-if Path(CT_CLI).exists():
+if Path(CT_CLI).exists() or shutil.which(CT_CLI):
     ct_out = V3 / "ct_reclaim_NCT05513560.json"
     p4 = subprocess.run(
         [*UV_PY, CT_CLI, "get", "NCT05513560", "--output", str(ct_out)],
-        capture_output=True, text=True
+        check=False, capture_output=True, text=True,
     )
     print("CT.gov RECLAIM rc:", p4.returncode, p4.stdout[:200], p4.stderr[:200])
 else:
-    print("CT_CLI path check needed")
+    print("CT_CLI not configured; set CT_CLI to clinical_trials_api.py to query ClinicalTrials.gov.")
 print("DONE 04_openfda_and_trials_v3.py")
