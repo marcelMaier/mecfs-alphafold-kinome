@@ -22,16 +22,34 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-DATA = Path(os.environ.get("MECFS_DATA_DIR", str(REPO_ROOT / "data")))
+
+
+def _env_path(var: str, default: Path) -> Path:
+    val = (os.environ.get(var) or "").strip()
+    return Path(val) if val else default
+
+
+def _resolve_cli(env_var: str, script_name: str) -> str | None:
+    raw = (os.environ.get(env_var) or "").strip() or script_name
+    p = Path(raw)
+    if p.is_file():
+        return str(p)
+    found = shutil.which(raw)
+    if found and Path(found).is_file():
+        return found
+    return None
+
+
+DATA = _env_path("MECFS_DATA_DIR", REPO_ROOT / "data")
 V3 = DATA / "v3"
 OMICS = V3 / "omics_pem"
 AFK_PEM = OMICS / "afk_pem"
 AFK_PEM.mkdir(parents=True, exist_ok=True)
 
-PYTHON_EXE = os.environ.get("MECFS_PYTHON", sys.executable)
+PYTHON_EXE = (os.environ.get("MECFS_PYTHON") or "").strip() or sys.executable
 UV_PY = ["uv", "run", "--python", PYTHON_EXE] if shutil.which("uv") else [PYTHON_EXE]
-UNIPROT = os.environ.get("UNIPROT_CLI") or shutil.which("uniprot_tools.py") or "uniprot_tools.py"
-AFK = os.environ.get("AFK_CLI") or shutil.which("af_kinome_cli.py") or "af_kinome_cli.py"
+UNIPROT = _resolve_cli("UNIPROT_CLI", "uniprot_tools.py")
+AFK = _resolve_cli("AFK_CLI", "af_kinome_cli.py")
 
 ENV = os.environ.copy()
 ENV["POLITE_HTTP_USER_AGENT"] = "AntigravityScienceResearch/1.0 (https://alphafold.ebi.ac.uk; academic-research)"
@@ -74,15 +92,16 @@ for i in range(0, len(all_genes), 40):
     batch = all_genes[i:i+40]
     q = "organism_id:9606 AND reviewed:true AND (" + " OR ".join(f"gene_exact:{g}" for g in batch) + ")"
     out_tsv = OMICS / f"pem_uniprot_batch_{i}.tsv"
-    if Path(UNIPROT).exists() or shutil.which(UNIPROT):
+    if UNIPROT is not None:
         subprocess.run(
             [*UV_PY, UNIPROT, "search", q, "--format", "tsv",
              "--fields", "accession,gene_primary,length,protein_name", "--limit", "100", "-o", str(out_tsv)],
             check=False, capture_output=True, text=True,
         )
     elif not out_tsv.exists():
+        raw_up = (os.environ.get("UNIPROT_CLI") or "").strip() or "uniprot_tools.py"
         raise FileNotFoundError(
-            f"UNIPROT_CLI not found ({UNIPROT!r}) and no cached batch at {out_tsv}. Set UNIPROT_CLI to uniprot_tools.py."
+            f"UNIPROT_CLI not found ({raw_up!r}) and no cached batch at {out_tsv}. Set UNIPROT_CLI to uniprot_tools.py."
         )
     if out_tsv.exists():
         with open(out_tsv, encoding="utf-8") as fh:
@@ -99,9 +118,10 @@ def fetch_one(gene, acc):
     if outfile.exists():
         d = json.loads(outfile.read_text(encoding="utf-8"))
         return (gene, acc, "cached_ok" if d.get("sites") else "cached_empty")
-    if not (Path(AFK).exists() or shutil.which(AFK)):
+    if AFK is None:
+        raw_afk = (os.environ.get("AFK_CLI") or "").strip() or "af_kinome_cli.py"
         raise FileNotFoundError(
-            f"AFK_CLI not found ({AFK!r}). Set AFK_CLI to af_kinome_cli.py."
+            f"AFK_CLI not found ({raw_afk!r}). Set AFK_CLI to af_kinome_cli.py."
         )
     p = subprocess.run([*UV_PY, AFK, "protein", "--uniprot", acc, "--top-k", "10", "-o", str(outfile)],
                        check=False, capture_output=True, text=True, env=ENV)

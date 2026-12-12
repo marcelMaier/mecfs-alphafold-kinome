@@ -18,16 +18,23 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-DATA = Path(os.environ.get("MECFS_DATA_DIR", str(REPO_ROOT / "data")))
+
+
+def _env_path(var: str, default: Path) -> Path:
+    val = (os.environ.get(var) or "").strip()
+    return Path(val) if val else default
+
+
+DATA = _env_path("MECFS_DATA_DIR", REPO_ROOT / "data")
 V3 = DATA / "v3"
 OMICS = V3 / "omics_pem"
 AFK_PEM = OMICS / "afk_pem"
 AFK_PEM.mkdir(parents=True, exist_ok=True)
 
-PYTHON_EXE = os.environ.get("MECFS_PYTHON", sys.executable)
+PYTHON_EXE = (os.environ.get("MECFS_PYTHON") or "").strip() or sys.executable
 UV_PY = ["uv", "run", "--python", PYTHON_EXE] if shutil.which("uv") else [PYTHON_EXE]
-UNIPROT = os.environ.get("UNIPROT_CLI") or shutil.which("uniprot_tools.py") or "uniprot_tools.py"
-AFK = os.environ.get("AFK_CLI") or shutil.which("af_kinome_cli.py") or "af_kinome_cli.py"
+UNIPROT = (os.environ.get("UNIPROT_CLI") or "").strip() or shutil.which("uniprot_tools.py") or "uniprot_tools.py"
+AFK = (os.environ.get("AFK_CLI") or "").strip() or shutil.which("af_kinome_cli.py") or "af_kinome_cli.py"
 
 ENV = os.environ.copy()
 ENV["POLITE_HTTP_USER_AGENT"] = "AntigravityScienceResearch/1.0 (https://alphafold.ebi.ac.uk; academic-research)"

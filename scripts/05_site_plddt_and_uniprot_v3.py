@@ -14,29 +14,38 @@ import sys
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-DATA = Path(os.environ.get("MECFS_DATA_DIR", str(REPO_ROOT / "data")))
+
+
+def _env_path(var: str, default: Path) -> Path:
+    val = (os.environ.get(var) or "").strip()
+    return Path(val) if val else default
+
+
+def _require_cli(env_var: str, script_name: str) -> str:
+    raw = (os.environ.get(env_var) or "").strip() or script_name
+    p = Path(raw)
+    if p.is_file():
+        return str(p)
+    found = shutil.which(raw)
+    if found and Path(found).is_file():
+        return found
+    raise FileNotFoundError(
+        f"{env_var} not found ({raw!r}). Set {env_var} to {script_name}."
+    )
+
+
+DATA = _env_path("MECFS_DATA_DIR", REPO_ROOT / "data")
 V3 = DATA / "v3"
-RESULTS_DIR = Path(os.environ.get("MECFS_RESULTS_DIR", str(REPO_ROOT / "results")))
+RESULTS_DIR = _env_path("MECFS_RESULTS_DIR", REPO_ROOT / "results")
 RESULTS_DIR.mkdir(parents=True, exist_ok=True)
 
-PYTHON_EXE = os.environ.get("MECFS_PYTHON", sys.executable)
+PYTHON_EXE = (os.environ.get("MECFS_PYTHON") or "").strip() or sys.executable
 UV_PY = ["uv", "run", "--python", PYTHON_EXE] if shutil.which("uv") else [PYTHON_EXE]
-AFDB_FETCH = os.environ.get("AFDB_FETCH_CLI") or shutil.which("fetch_structure.py") or "fetch_structure.py"
-UNIPROT = os.environ.get("UNIPROT_CLI") or shutil.which("uniprot_tools.py") or "uniprot_tools.py"
-AFK = os.environ.get("AFK_CLI") or shutil.which("af_kinome_cli.py") or "af_kinome_cli.py"
 
 AFDB_DIR = V3 / "afdb"
 UP_DIR = V3 / "uniprot"
 AFDB_DIR.mkdir(parents=True, exist_ok=True)
 UP_DIR.mkdir(parents=True, exist_ok=True)
-
-
-def _require_cli(cli_path: str, env_var: str, script_name: str) -> str:
-    if not (Path(cli_path).exists() or shutil.which(cli_path)):
-        raise FileNotFoundError(
-            f"{env_var} not found ({cli_path!r}). Set {env_var} to {script_name}."
-        )
-    return cli_path
 
 ENV = os.environ.copy()
 ENV["POLITE_HTTP_USER_AGENT"] = "AntigravityScienceResearch/1.0 (https://alphafold.ebi.ac.uk; academic-research)"
@@ -133,8 +142,8 @@ for g, u in uniq_prots:
     # 1. AFDB v6 structure
     existing_cifs = list(AFDB_DIR.glob(f"AF-{u}-F1-model_*.cif"))
     if not existing_cifs:
-        _require_cli(AFDB_FETCH, "AFDB_FETCH_CLI", "fetch_structure.py")
-        p = subprocess.run([*UV_PY, AFDB_FETCH, "-o", str(AFDB_DIR), u], check=False, capture_output=True, text=True, env=ENV)
+        afdb_cli = _require_cli("AFDB_FETCH_CLI", "fetch_structure.py")
+        p = subprocess.run([*UV_PY, afdb_cli, "-o", str(AFDB_DIR), u], check=False, capture_output=True, text=True, env=ENV)
         existing_cifs = list(AFDB_DIR.glob(f"AF-{u}-F1-model_*.cif"))
     if existing_cifs:
         afdb_cif_map[u] = existing_cifs[0]
@@ -150,8 +159,8 @@ for g, u in uniq_prots:
     elif up_f.exists():
         up_json_map[u] = json.loads(up_f.read_text(encoding="utf-8"))
     else:
-        _require_cli(UNIPROT, "UNIPROT_CLI", "uniprot_tools.py")
-        p = subprocess.run([*UV_PY, UNIPROT, "get", u, "--format", "json", "-o", str(up_f)], check=False, capture_output=True, text=True)
+        uniprot_cli = _require_cli("UNIPROT_CLI", "uniprot_tools.py")
+        p = subprocess.run([*UV_PY, uniprot_cli, "get", u, "--format", "json", "-o", str(up_f)], check=False, capture_output=True, text=True)
         if up_f.exists():
             up_json_map[u] = json.loads(up_f.read_text(encoding="utf-8"))
 
@@ -171,8 +180,8 @@ def get_afk_site_info(gene, acc, pos):
     # Query AFK site directly for reverse-scan proteins (BDKRB2, STOML2) or missed sites
     out_s = V3 / f"afk_site_{gene}_{acc}_{pos}.json"
     if not out_s.exists():
-        _require_cli(AFK, "AFK_CLI", "af_kinome_cli.py")
-        subprocess.run([*UV_PY, AFK, "site", "--uniprot", acc, "--site", str(pos), "--top-k", "5", "-o", str(out_s)],
+        afk_cli = _require_cli("AFK_CLI", "af_kinome_cli.py")
+        subprocess.run([*UV_PY, afk_cli, "site", "--uniprot", acc, "--site", str(pos), "--top-k", "5", "-o", str(out_s)],
                        check=False, capture_output=True, text=True, env=ENV)
     if out_s.exists():
         try:

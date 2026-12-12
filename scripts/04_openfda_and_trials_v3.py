@@ -12,15 +12,31 @@ import sys
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-DATA = Path(os.environ.get("MECFS_DATA_DIR", str(REPO_ROOT / "data")))
+
+
+def _env_path(var: str, default: Path) -> Path:
+    val = (os.environ.get(var) or "").strip()
+    return Path(val) if val else default
+
+
+def _resolve_cli(env_var: str, script_name: str) -> str | None:
+    raw = (os.environ.get(env_var) or "").strip() or script_name
+    p = Path(raw)
+    if p.is_file():
+        return str(p)
+    found = shutil.which(raw)
+    if found and Path(found).is_file():
+        return found
+    return None
+
+
+DATA = _env_path("MECFS_DATA_DIR", REPO_ROOT / "data")
 V3 = DATA / "v3"
 FDA_DIR = V3 / "openfda"
 FDA_DIR.mkdir(parents=True, exist_ok=True)
 
-PYTHON_EXE = os.environ.get("MECFS_PYTHON", sys.executable)
+PYTHON_EXE = (os.environ.get("MECFS_PYTHON") or "").strip() or sys.executable
 UV_PY = ["uv", "run", "--python", PYTHON_EXE] if shutil.which("uv") else [PYTHON_EXE]
-OPENFDA = os.environ.get("OPENFDA_CLI") or shutil.which("openfda_query.py") or "openfda_query.py"
-CT_CLI = os.environ.get("CT_CLI") or shutil.which("clinical_trials_api.py") or "clinical_trials_api.py"
 
 DRUGS = [
     ("dimethyl_fumarate", 'patient.drug.openfda.generic_name.exact:"DIMETHYL FUMARATE"', 'openfda.generic_name.exact:"DIMETHYL FUMARATE"'),
@@ -34,9 +50,11 @@ DRUGS = [
     ("trazodone", 'patient.drug.openfda.generic_name.exact:"TRAZODONE HYDROCHLORIDE"', 'openfda.generic_name.exact:"TRAZODONE HYDROCHLORIDE"'),
 ]
 
-if not (Path(OPENFDA).exists() or shutil.which(OPENFDA)):
+OPENFDA = _resolve_cli("OPENFDA_CLI", "openfda_query.py")
+if OPENFDA is None:
+    raw_fda = (os.environ.get("OPENFDA_CLI") or "").strip() or "openfda_query.py"
     raise FileNotFoundError(
-        f"OPENFDA_CLI not found ({OPENFDA!r}). Set OPENFDA_CLI to openfda_query.py."
+        f"OPENFDA_CLI not found ({raw_fda!r}). Set OPENFDA_CLI to openfda_query.py."
     )
 
 results = {}
@@ -114,10 +132,11 @@ for slug, ev_q, lbl_q in DRUGS:
 (FDA_DIR / "openfda_v3_summary.json").write_text(json.dumps(results, indent=2), encoding="utf-8")
 
 # 4. Check RECLAIM NCT05513560 on ClinicalTrials.gov
-if Path(CT_CLI).exists() or shutil.which(CT_CLI):
+CT_CLI = _resolve_cli("CT_CLI", "clinical_trials_api.py")
+if CT_CLI is not None:
     ct_out = V3 / "ct_reclaim_NCT05513560.json"
     p4 = subprocess.run(
-        [*UV_PY, CT_CLI, "get", "NCT05513560", "--output", str(ct_out)],
+        [*UV_PY, CT_CLI, "get-study", "NCT05513560", "--output", str(ct_out)],
         check=False, capture_output=True, text=True,
     )
     print("CT.gov RECLAIM rc:", p4.returncode, p4.stdout[:200], p4.stderr[:200])

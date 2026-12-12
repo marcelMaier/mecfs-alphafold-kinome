@@ -25,14 +25,33 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-DATA = Path(os.environ.get("MECFS_DATA_DIR", str(REPO_ROOT / "data")))
+
+
+def _env_path(var: str, default: Path) -> Path:
+    val = (os.environ.get(var) or "").strip()
+    return Path(val) if val else default
+
+
+def _require_cli(env_var: str, default_name: str) -> str:
+    raw = (os.environ.get(env_var) or "").strip() or default_name
+    p = Path(raw)
+    if p.is_file():
+        return str(p)
+    found = shutil.which(raw)
+    if found and Path(found).is_file():
+        return found
+    raise FileNotFoundError(
+        f"{env_var} not found ({raw!r}). Set {env_var} to {default_name}."
+    )
+
+
+DATA = _env_path("MECFS_DATA_DIR", REPO_ROOT / "data")
 V3 = DATA / "v3"
-RESULTS_DIR = Path(os.environ.get("MECFS_RESULTS_DIR", str(REPO_ROOT / "results")))
+RESULTS_DIR = _env_path("MECFS_RESULTS_DIR", REPO_ROOT / "results")
 RESULTS_DIR.mkdir(parents=True, exist_ok=True)
 
-PYTHON_EXE = os.environ.get("MECFS_PYTHON", sys.executable)
+PYTHON_EXE = (os.environ.get("MECFS_PYTHON") or "").strip() or sys.executable
 UV_PY = ["uv", "run", "--python", PYTHON_EXE] if shutil.which("uv") else [PYTHON_EXE]
-AFK = os.environ.get("AFK_CLI") or shutil.which("af_kinome_cli.py") or "af_kinome_cli.py"
 
 AFK_MECFS = DATA / "afk"
 AFK_CTRL29 = DATA / "afk_ctrl"
@@ -52,11 +71,8 @@ def fetch_one(gene, acc, outdir):
             return (gene, acc, "cached_ok" if d.get("sites") else "cached_empty")
         except (json.JSONDecodeError, OSError):
             outfile.unlink(missing_ok=True)
-    if not (Path(AFK).exists() or shutil.which(AFK)):
-        raise FileNotFoundError(
-            f"AFK_CLI not found ({AFK!r}). Set AFK_CLI to af_kinome_cli.py."
-        )
-    cmd = [*UV_PY, AFK, "protein", "--uniprot", acc, "--top-k", "10", "-o", str(outfile)]
+    afk_cli = _require_cli("AFK_CLI", "af_kinome_cli.py")
+    cmd = [*UV_PY, afk_cli, "protein", "--uniprot", acc, "--top-k", "10", "-o", str(outfile)]
     p = subprocess.run(cmd, check=False, capture_output=True, text=True, env=ENV)
     if p.returncode != 0 or not outfile.exists():
         return (gene, acc, "missing")

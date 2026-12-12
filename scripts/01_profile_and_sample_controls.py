@@ -16,13 +16,32 @@ import sys
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-DATA = Path(os.environ.get("MECFS_DATA_DIR", str(REPO_ROOT / "data")))
+
+
+def _env_path(var: str, default: Path) -> Path:
+    val = (os.environ.get(var) or "").strip()
+    return Path(val) if val else default
+
+
+def _require_cli(env_var: str, default_name: str) -> str:
+    raw = (os.environ.get(env_var) or "").strip() or default_name
+    p = Path(raw)
+    if p.is_file():
+        return str(p)
+    found = shutil.which(raw)
+    if found and Path(found).is_file():
+        return found
+    raise FileNotFoundError(
+        f"{env_var} not found ({raw!r}). Set {env_var} to {default_name}."
+    )
+
+
+DATA = _env_path("MECFS_DATA_DIR", REPO_ROOT / "data")
 V3 = DATA / "v3"
 V3.mkdir(parents=True, exist_ok=True)
 
-PYTHON_EXE = os.environ.get("MECFS_PYTHON", sys.executable)
+PYTHON_EXE = (os.environ.get("MECFS_PYTHON") or "").strip() or sys.executable
 UV_PY = ["uv", "run", "--python", PYTHON_EXE] if shutil.which("uv") else [PYTHON_EXE]
-UNIPROT = os.environ.get("UNIPROT_CLI") or shutil.which("uniprot_tools.py") or "uniprot_tools.py"
 
 PILLAR_MAP = {
     "RABGAP1L": "1_DecodeME", "BTN2A2": "1_DecodeME", "FBXL4": "1_DecodeME", "ARFGEF2": "1_DecodeME",
@@ -71,12 +90,9 @@ for f in sorted((DATA / "afk_ctrl").glob("*.json")):
 print(f"Existing scored CTRL29: {len(scored_ctrl29)}")
 
 def run_uniprot_search(query, outpath, limit=300):
-    if not (Path(UNIPROT).exists() or shutil.which(UNIPROT)):
-        raise FileNotFoundError(
-            f"UNIPROT_CLI not found ({UNIPROT!r}). Set UNIPROT_CLI to uniprot_tools.py."
-        )
+    uniprot_cli = _require_cli("UNIPROT_CLI", "uniprot_tools.py")
     cmd = [
-        *UV_PY, UNIPROT, "search", query,
+        *UV_PY, uniprot_cli, "search", query,
         "--format", "tsv",
         "--fields", "accession,gene_primary,length,cc_subcellular_location,keyword,protein_families",
         "--limit", str(limit),

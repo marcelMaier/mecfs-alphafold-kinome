@@ -16,8 +16,15 @@ from markdown_it import MarkdownIt
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 DOCS_DIR = REPO_ROOT / "docs"
-DATA = Path(os.environ.get("MECFS_DATA_DIR", str(REPO_ROOT / "data")))
-TMP_HTML = Path(os.environ.get("MECFS_PDF_BUILD_DIR", str(DATA / "v3" / "pdf_build")))
+
+
+def _env_path(var: str, default: Path) -> Path:
+    val = (os.environ.get(var) or "").strip()
+    return Path(val) if val else default
+
+
+DATA = _env_path("MECFS_DATA_DIR", REPO_ROOT / "data")
+TMP_HTML = _env_path("MECFS_PDF_BUILD_DIR", DATA / "v3" / "pdf_build")
 PREVIEW_DIR = TMP_HTML / "previews"
 
 
@@ -26,17 +33,24 @@ def find_chrome_binary(override: str | None = None) -> str:
     candidates = [
         override,
         os.environ.get("CHROME_PATH"),
-        shutil.which("google-chrome"),
-        shutil.which("chromium"),
-        shutil.which("chromium-browser"),
-        shutil.which("chrome"),
+        "google-chrome",
+        "chromium",
+        "chromium-browser",
+        "chrome",
         r"C:\Program Files\Google\Chrome\Application\chrome.exe",
         r"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe",
         "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
     ]
-    for cand in candidates:
-        if cand and Path(cand).exists():
-            return str(cand)
+    for raw in candidates:
+        cand = (raw or "").strip()
+        if not cand:
+            continue
+        p = Path(cand)
+        if p.is_file():
+            return str(p)
+        found = shutil.which(cand)
+        if found and Path(found).is_file():
+            return found
     raise FileNotFoundError(
         "Chrome/Chromium binary not found. Set CHROME_PATH or install Chrome/Chromium."
     )
@@ -322,6 +336,7 @@ def render_md_to_pdf(
 ) -> int:
     TMP_HTML.mkdir(parents=True, exist_ok=True)
     PREVIEW_DIR.mkdir(parents=True, exist_ok=True)
+    pdf_path.parent.mkdir(parents=True, exist_ok=True)
     chrome_bin = find_chrome_binary(chrome_path)
 
     md_text = md_path.read_text(encoding="utf-8")

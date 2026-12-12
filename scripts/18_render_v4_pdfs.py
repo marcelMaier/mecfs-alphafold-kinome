@@ -31,17 +31,24 @@ def find_chrome_binary(override: str | None = None) -> str:
     candidates = [
         override,
         os.environ.get("CHROME_PATH"),
-        shutil.which("google-chrome"),
-        shutil.which("chromium"),
-        shutil.which("chromium-browser"),
-        shutil.which("chrome"),
+        "google-chrome",
+        "chromium",
+        "chromium-browser",
+        "chrome",
         r"C:\Program Files\Google\Chrome\Application\chrome.exe",
         r"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe",
         "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
     ]
-    for cand in candidates:
-        if cand and Path(cand).exists():
-            return str(cand)
+    for raw in candidates:
+        cand = (raw or "").strip()
+        if not cand:
+            continue
+        p = Path(cand)
+        if p.is_file():
+            return str(p)
+        found = shutil.which(cand)
+        if found and Path(found).is_file():
+            return found
     raise FileNotFoundError(
         "Chrome/Chromium binary not found. Pass --chrome /path/to/chrome or set CHROME_PATH."
     )
@@ -329,6 +336,7 @@ def render_md_to_pdf(
     preview_dir = build_dir / "previews"
     build_dir.mkdir(parents=True, exist_ok=True)
     preview_dir.mkdir(parents=True, exist_ok=True)
+    pdf_path.parent.mkdir(parents=True, exist_ok=True)
 
     md_text = md_path.read_text(encoding="utf-8")
     md = MarkdownIt("commonmark", {"html": True, "typographer": True}).enable(["table", "strikethrough"])

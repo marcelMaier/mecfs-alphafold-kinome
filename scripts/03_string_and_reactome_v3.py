@@ -19,28 +19,38 @@ import sys
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-DATA = Path(os.environ.get("MECFS_DATA_DIR", str(REPO_ROOT / "data")))
+
+
+def _env_path(var: str, default: Path) -> Path:
+    val = (os.environ.get(var) or "").strip()
+    return Path(val) if val else default
+
+
+def _require_cli(env_var: str, script_name: str) -> str:
+    raw = (os.environ.get(env_var) or "").strip() or script_name
+    p = Path(raw)
+    if p.is_file():
+        return str(p)
+    found = shutil.which(raw)
+    if found and Path(found).is_file():
+        return found
+    raise FileNotFoundError(
+        f"{env_var} not found ({raw!r}). Set {env_var} to {script_name}."
+    )
+
+
+DATA = _env_path("MECFS_DATA_DIR", REPO_ROOT / "data")
 V3 = DATA / "v3"
-RESULTS_DIR = Path(os.environ.get("MECFS_RESULTS_DIR", str(REPO_ROOT / "results")))
+RESULTS_DIR = _env_path("MECFS_RESULTS_DIR", REPO_ROOT / "results")
 RESULTS_DIR.mkdir(parents=True, exist_ok=True)
 
-PYTHON_EXE = os.environ.get("MECFS_PYTHON", sys.executable)
+PYTHON_EXE = (os.environ.get("MECFS_PYTHON") or "").strip() or sys.executable
 UV_PY = ["uv", "run", "--python", PYTHON_EXE] if shutil.which("uv") else [PYTHON_EXE]
-STRING_CLI = os.environ.get("STRING_CLI") or shutil.which("string_cli.py") or "string_cli.py"
-REACT_CLI = os.environ.get("REACTOME_CLI") or shutil.which("reactome_analysis.py") or "reactome_analysis.py"
 
 S_DIR = V3 / "string"
 R_DIR = V3 / "reactome"
 S_DIR.mkdir(parents=True, exist_ok=True)
 R_DIR.mkdir(parents=True, exist_ok=True)
-
-
-def _require_cli(cli_path: str, env_var: str, script_name: str) -> str:
-    if not (Path(cli_path).exists() or shutil.which(cli_path)):
-        raise FileNotFoundError(
-            f"{env_var} not found ({cli_path!r}). Set {env_var} to {script_name}."
-        )
-    return cli_path
 
 # 1. STRING TaxID 9606 Network
 NODES = [
@@ -59,9 +69,9 @@ NODES = [
 ]
 
 map_out = S_DIR / "string_map_9606.tsv"
-_require_cli(STRING_CLI, "STRING_CLI", "string_cli.py")
+string_cli = _require_cli("STRING_CLI", "string_cli.py")
 p1 = subprocess.run(
-    [*UV_PY, STRING_CLI, "map", "--identifiers", *NODES, "--species", "9606", "--output", str(map_out)],
+    [*UV_PY, string_cli, "map", "--identifiers", *NODES, "--species", "9606", "--output", str(map_out)],
     check=False, capture_output=True, text=True,
 )
 print("STRING map rc:", p1.returncode, p1.stdout.strip()[:200], p1.stderr.strip()[:200])
@@ -82,7 +92,7 @@ for req in ["SYK", "AKT1", "CDK9", "MAPKAPK2"]:
 
 net_out = S_DIR / "string_network_9606.tsv"
 p2 = subprocess.run(
-    [*UV_PY, STRING_CLI, "network", "--identifiers", *mapped_ids,
+    [*UV_PY, string_cli, "network", "--identifiers", *mapped_ids,
      "--species", "9606", "--required_score", "400", "--network_type", "functional",
      "--output", str(net_out)],
     check=False, capture_output=True, text=True,
@@ -144,9 +154,9 @@ for a, b in key_pairs:
 def run_reactome(label, id_list):
     outf = R_DIR / f"reactome_{label}.json"
     data_str = ",".join(sorted(set(id_list)))
-    _require_cli(REACT_CLI, "REACTOME_CLI", "reactome_analysis.py")
+    react_cli = _require_cli("REACTOME_CLI", "reactome_analysis.py")
     p = subprocess.run(
-        [*UV_PY, REACT_CLI, "analyze", "--data", data_str, "--fdr", "0.05", "--limit", "30", "--output", str(outf)],
+        [*UV_PY, react_cli, "analyze", "--data", data_str, "--fdr", "0.05", "--limit", "30", "--output", str(outf)],
         check=False, capture_output=True, text=True,
     )
     if p.returncode != 0 or not outf.exists():

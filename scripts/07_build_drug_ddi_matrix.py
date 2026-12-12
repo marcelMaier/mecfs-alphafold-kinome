@@ -13,9 +13,16 @@ import os
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-DATA = Path(os.environ.get("MECFS_DATA_DIR", str(REPO_ROOT / "data")))
+
+
+def _env_path(var: str, default: Path) -> Path:
+    val = (os.environ.get(var) or "").strip()
+    return Path(val) if val else default
+
+
+DATA = _env_path("MECFS_DATA_DIR", REPO_ROOT / "data")
 V3 = DATA / "v3"
-RESULTS_DIR = Path(os.environ.get("MECFS_RESULTS_DIR", str(REPO_ROOT / "results")))
+RESULTS_DIR = _env_path("MECFS_RESULTS_DIR", REPO_ROOT / "results")
 RESULTS_DIR.mkdir(parents=True, exist_ok=True)
 FDA = json.loads((V3 / "openfda" / "openfda_v3_summary.json").read_text(encoding="utf-8"))
 

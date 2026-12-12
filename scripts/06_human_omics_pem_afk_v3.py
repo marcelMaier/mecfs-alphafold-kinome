@@ -18,18 +18,34 @@ import sys
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-DATA = Path(os.environ.get("MECFS_DATA_DIR", str(REPO_ROOT / "data")))
+
+
+def _env_path(var: str, default: Path) -> Path:
+    val = (os.environ.get(var) or "").strip()
+    return Path(val) if val else default
+
+
+def _resolve_cli(env_var: str, *default_names: str) -> str | None:
+    raw = (os.environ.get(env_var) or "").strip()
+    candidates = [raw] if raw else list(default_names)
+    for cand in candidates:
+        p = Path(cand)
+        if p.is_file():
+            return str(p)
+        found = shutil.which(cand)
+        if found and Path(found).is_file():
+            return found
+    return None
+
+
+DATA = _env_path("MECFS_DATA_DIR", REPO_ROOT / "data")
 V3 = DATA / "v3"
 OMICS_DIR = V3 / "omics_pem"
 OMICS_DIR.mkdir(parents=True, exist_ok=True)
 
-PYTHON_EXE = os.environ.get("MECFS_PYTHON", sys.executable)
+PYTHON_EXE = (os.environ.get("MECFS_PYTHON") or "").strip() or sys.executable
 UV_PY = ["uv", "run", "--python", PYTHON_EXE] if shutil.which("uv") else [PYTHON_EXE]
-EPMC_CLI = os.environ.get("EPMC_CLI") or shutil.which("europepmc_search.py") or "europepmc_search.py"
-PUBMED_CLI = os.environ.get("PUBMED_CLI") or shutil.which("pubmed_search.py") or "pubmed_search.py"
-UNIPROT = os.environ.get("UNIPROT_CLI") or shutil.which("uniprot_tools.py") or "uniprot_tools.py"
-AFK = os.environ.get("AFK_CLI") or shutil.which("af_kinome_cli.py") or "af_kinome_cli.py"
-REACT_CLI = os.environ.get("REACTOME_CLI") or shutil.which("reactome_analysis.py") or "reactome_analysis.py"
+REACT_CLI = _resolve_cli("REACTOME_CLI", "reactome_analysis.py")
 
 ENV = os.environ.copy()
 ENV["POLITE_HTTP_USER_AGENT"] = "AntigravityScienceResearch/1.0 (https://alphafold.ebi.ac.uk; academic-research)"
@@ -43,14 +59,15 @@ v2_sub_uniprots = [
 ]
 r_sub_out = V3 / "reactome" / "reactome_v2_substrates_human_uniprot.json"
 r_sub_out.parent.mkdir(parents=True, exist_ok=True)
-if Path(REACT_CLI).exists() or shutil.which(REACT_CLI):
+if REACT_CLI is not None:
     subprocess.run(
         [*UV_PY, REACT_CLI, "analyze", "--data", ",".join(v2_sub_uniprots), "--fdr", "0.05", "--limit", "25", "--output", str(r_sub_out)],
         check=False, capture_output=True, text=True,
     )
 elif not r_sub_out.exists():
+    raw_react = (os.environ.get("REACTOME_CLI") or "").strip() or "reactome_analysis.py"
     raise FileNotFoundError(
-        f"REACTOME_CLI not found ({REACT_CLI!r}) and no cached output at {r_sub_out}. Set REACTOME_CLI to reactome_analysis.py."
+        f"REACTOME_CLI not found ({raw_react!r}) and no cached output at {r_sub_out}. Set REACTOME_CLI to reactome_analysis.py."
     )
 if r_sub_out.exists():
     rd = json.loads(r_sub_out.read_text(encoding="utf-8"))
@@ -61,13 +78,19 @@ if r_sub_out.exists():
         print(f"  {pw.get('stId')} | {pw.get('name')} | FDR={ent.get('fdr'):.2e}")
 
 # 1. Check available Europe PMC & PubMed script names
-for env_name, cli_val in [("EPMC_CLI", EPMC_CLI), ("PUBMED_CLI", PUBMED_CLI)]:
-    p = Path(cli_val)
-    if p.exists():
+for env_name, defaults in [
+    ("EPMC_CLI", ("europepmc_api.py", "europepmc_search.py")),
+    ("PUBMED_CLI", ("pubmed_api.py", "pubmed_search.py")),
+]:
+    raw_val = (os.environ.get(env_name) or "").strip()
+    resolved_file = _resolve_cli(env_name, *defaults)
+    p = Path(resolved_file).resolve() if resolved_file else (Path(raw_val).resolve() if raw_val and Path(raw_val).is_dir() else None)
+    if p is not None:
         scripts_dir = p if p.is_dir() else p.parent
         print("Scripts in", scripts_dir.parent.name, ":", [x.name for x in scripts_dir.glob("*.py")])
     else:
-        print(f"{env_name} not configured ({cli_val}); set {env_name} to inspect scripts.")
+        shown = raw_val or defaults[0]
+        print(f"{env_name} not configured ({shown}); set {env_name} to inspect scripts.")
 
 # Query Europe PMC REST API via the skill's script or check PMIDs
 PMIDS = ["27594784", "32972442", "42129788", "38177128", "40465195", "41237904", "28683283", "25340299", "35730131", "31749321"]

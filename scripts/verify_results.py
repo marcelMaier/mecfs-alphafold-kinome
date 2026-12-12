@@ -11,7 +11,8 @@ Verifies BOTH v3.1 and v4.0 invariants:
    Track C (7-Endotype Atlas & 289 ClinicalTrials.gov gap audit), Track D (9-PDB blueprints &
    segregated ChEMBL/RDKit same-doc leads + fixed alert screening), and Track E (16-Supplement audit).
 5. Security & hygiene: zero .env files, zero leaked API keys, zero hardcoded local/private paths
-   or institution-specific draft leftovers across all public docs and every script in scripts/.
+   or institution-specific draft leftovers across all public docs, metadata/licenses/results CSVs,
+   and every script in scripts/.
 """
 
 from __future__ import annotations
@@ -298,35 +299,34 @@ def main() -> int:
     # ------------------------------------------------------------------
     # 10. Security, Privacy & Public Repo Hygiene Checks
     # ------------------------------------------------------------------
-    env_files = list(REPO_ROOT.rglob("*.env*"))
+    ignored_env_dirs = {".git", ".venv", "venv", ".ruff_cache", "__pycache__"}
+    env_files = [
+        p
+        for p in REPO_ROOT.rglob("*.env*")
+        if not ignored_env_dirs.intersection(p.relative_to(REPO_ROOT).parts)
+    ]
     check(len(env_files) == 0, f"Security: Zero .env files in repository (found {env_files})", failures)
 
-    # Assemble forbidden tokens programmatically so verify_results.py itself stays 100% clean
+    # Assemble forbidden patterns programmatically so verify_results.py itself stays 100% clean
     def _tok(sep: str, *parts: str) -> str:
         return sep.join(parts)
 
-    forbidden_paths = (
-        _tok("\\", "C:", "forschung"),
-        _tok("\\\\", "C:", "forschung"),
-        _tok("/", "C:", "forschung"),
-        _tok("\\", "C:", "Users", ""),
-        _tok("\\\\", "C:", "Users", ""),
-        _tok("/", "C:", "Users", ""),
-        _tok("\\", "Users", "maier"),
-        _tok("\\\\", "Users", "maier"),
-        _tok("/", "Users", "maier"),
-        _tok(".", "", "gemini"),
-        _tok("\\", "C:", "Python"),
-        _tok("\\\\", "C:", "Python"),
-        _tok("/", "C:", "Python"),
-        _tok(":///", "file", "C:"),
+    _u = _tok("", "us", "ers")
+    _h = _tok("", "ho", "me")
+    forbidden_path_rxs = (
+        ("local_research_dir", re.compile(r"[a-z]:[/\\]{1,2}" + _tok("", "for", "schung"), re.IGNORECASE)),
+        ("win_users_path", re.compile(r"[a-z]:[/\\]{1,2}" + _u + r"[/\\]", re.IGNORECASE)),
+        ("users_path", re.compile(r"(?<![a-z0-9._-])" + _u + r"[/\\]{1,2}[a-z0-9_.-]+", re.IGNORECASE)),
+        ("unix_home_path", re.compile(r"(?<![a-z0-9.-])/" + _h + r"/[a-z0-9_.-]+/", re.IGNORECASE)),
+        ("agent_dotdir", re.compile(r"\." + _tok("", "gem", "ini"), re.IGNORECASE)),
+        ("win_python_abs", re.compile(r"[a-z]:[/\\]{1,2}" + _tok("", "py", "thon") + r"\d", re.IGNORECASE)),
+        ("file_uri", re.compile(r"file:///(?:[a-z]:|" + _u + r"/|" + _h + r"/)", re.IGNORECASE)),
     )
-    forbidden_paths_lc = tuple(tok.lower() for tok in forbidden_paths)
-    forbidden_secrets = (
-        _tok("", "AI", "za"),
-        _tok("=", "ALPHAGENOME_API_KEY", ""),
-        _tok("_", "ghp", ""),
-        _tok(" ", "BEGIN", "PRIVATE", "KEY"),
+    forbidden_secret_rxs = (
+        ("google_api_key", re.compile(_tok("", "AI", "za"))),
+        ("alphagenome_key_assign", re.compile(_tok("", "ALPHAGENOME_", "API_KEY") + r"\s*=")),
+        ("github_token", re.compile(_tok("", r"\b(?:gh[pousr]", r"_|github_", r"pat_)"))),
+        ("pem_private_key", re.compile(_tok(" ", "BEGIN", "[A-Z ]*PRIVATE", "KEY"))),
     )
     forbidden_drafts = (
         _tok("_", "Charite", "DoorOpener"),
@@ -336,20 +336,51 @@ def main() -> int:
     )
     forbidden_license_wording = _tok("", "Gemein", "frei")
 
+    def _scan_text(txt: str, *, check_license_wording: bool = False) -> tuple[list[str], list[str], list[str], list[str]]:
+        p_hits = [name for name, rx in forbidden_path_rxs if rx.search(txt)]
+        s_hits = [name for name, rx in forbidden_secret_rxs if rx.search(txt)]
+        d_hits = [tok for tok in forbidden_drafts if tok in txt]
+        l_hits = [forbidden_license_wording] if (check_license_wording and forbidden_license_wording in txt) else []
+        return p_hits, s_hits, d_hits, l_hits
+
     all_docs = sorted(
         list((REPO_ROOT / "docs").rglob("*.md"))
-        + [REPO_ROOT / "README.md", REPO_ROOT / "CONTRIBUTING.md", REPO_ROOT / "LICENSE"]
+        + [
+            REPO_ROOT / "README.md",
+            REPO_ROOT / "CONTRIBUTING.md",
+            REPO_ROOT / "LICENSE",
+            REPO_ROOT / "CITATION.cff",
+            REPO_ROOT / "requirements.txt",
+            REPO_ROOT / ".gitignore",
+        ]
     )
     for md_path in all_docs:
         txt = md_path.read_text(encoding="utf-8")
-        low = txt.lower()
-        path_hits = [tok for tok in forbidden_paths_lc if tok in low]
-        draft_hits = [tok for tok in forbidden_drafts if tok in txt]
-        secret_hits = [tok for tok in forbidden_secrets if tok in txt]
+        path_hits, secret_hits, draft_hits, lic_hits = _scan_text(txt, check_license_wording=True)
         rel = md_path.relative_to(REPO_ROOT)
-        check(not path_hits, f"Hygiene: No local/private path in {rel}", failures)
-        check(not draft_hits, f"Hygiene: No institution-specific draft ref in {rel}", failures)
-        check(not secret_hits, f"Security: Zero API-key/secret patterns in {rel}", failures)
+        check(not path_hits, f"Hygiene: No local/private path in {rel}" + (f" ({path_hits})" if path_hits else ""), failures)
+        check(not (draft_hits or lic_hits), f"Hygiene: No institution-specific draft/license ref in {rel}", failures)
+        check(not secret_hits, f"Security: Zero API-key/secret patterns in {rel}" + (f" ({secret_hits})" if secret_hits else ""), failures)
+
+    # Audit ALL tracked tabular/text artifacts in results/ and licenses/
+    data_and_license_files = sorted(
+        list((REPO_ROOT / "licenses").glob("*.txt"))
+        + list((REPO_ROOT / "results").rglob("*.csv"))
+        + list((REPO_ROOT / "results").rglob("*.txt"))
+    )
+    bad_artifacts: list[str] = []
+    for af in data_and_license_files:
+        atxt = af.read_text(encoding="utf-8")
+        p_hits, s_hits, d_hits, l_hits = _scan_text(atxt, check_license_wording=True)
+        all_h = p_hits + s_hits + d_hits + l_hits
+        if all_h:
+            bad_artifacts.append(f"{af.relative_to(REPO_ROOT)}:{all_h}")
+    check(
+        not bad_artifacts,
+        f"Security/Hygiene: Zero private paths/secrets/drafts across {len(data_and_license_files)} results & license files"
+        + (f" (found: {bad_artifacts})" if bad_artifacts else ""),
+        failures,
+    )
 
     # Ensure EVERY Python script in scripts/ (01_-18_ and verify_results.py) is clean & portable
     all_scripts = sorted((REPO_ROOT / "scripts").glob("*.py"))
@@ -360,14 +391,10 @@ def main() -> int:
     )
     for sc in all_scripts:
         stxt = sc.read_text(encoding="utf-8")
-        slow = stxt.lower()
-        bad_paths = [tok for tok in forbidden_paths_lc if tok in slow]
-        bad_secrets = [tok for tok in forbidden_secrets if tok in stxt]
-        bad_drafts = [tok for tok in forbidden_drafts if tok in stxt]
-        bad_lic = [forbidden_license_wording] if forbidden_license_wording in stxt else []
+        bad_paths, bad_secrets, bad_drafts, bad_lic = _scan_text(stxt, check_license_wording=True)
         all_bad = bad_paths + bad_secrets + bad_drafts + bad_lic
         check(
-            not all_bad,
+            sc.stat().st_size > 0 and not all_bad,
             f"Security/Hygiene/Portability: Clean script {sc.name}"
             + (f" (found: {all_bad})" if all_bad else ""),
             failures,
