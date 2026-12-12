@@ -21,7 +21,7 @@
 
 ## What's New in Release v4.0 (Building on v3.1 Kinome Foundation)
 
-1. **Track A — Strict Legal & License Segregation:** Segregates **ChEMBL (`CC BY-SA 3.0`)** bioactivity tables into [`results/v4_cc_by_sa_chembl/`](results/v4_cc_by_sa_chembl/) (with dedicated [`LICENSE_CC_BY_SA_3.0.txt`](results/v4_cc_by_sa_chembl/LICENSE_CC_BY_SA_3.0.txt)) to maintain strict legal compatibility with **AlphaFold DB/Kinome & AlphaGenome (`CC BY-NC 4.0` + AlphaGenome Terms Addendum)**. All 29 upstream database license notices in `licenses/` are clean UTF-8 (0 BOMs), with zero paywalled PDFs/XMLs or API keys committed.
+1. **Track A — Strict Legal & License Segregation:** Segregates **ChEMBL (`CC BY-SA 3.0`)** bioactivity tables into [`results/v4_cc_by_sa_chembl/`](results/v4_cc_by_sa_chembl/) (plus [`figures/Fig7_Isoform_Selectivity_Medicinal_Chemistry.png`](figures/Fig7_Isoform_Selectivity_Medicinal_Chemistry.png), with dedicated [`LICENSE_CC_BY_SA_3.0.txt`](results/v4_cc_by_sa_chembl/LICENSE_CC_BY_SA_3.0.txt)) to maintain strict legal compatibility with **AlphaFold DB/Kinome & AlphaGenome (`CC BY-NC 4.0` + AlphaGenome Terms Addendum)**. All 29 upstream database license notices in `licenses/` are clean UTF-8 (0 BOMs), with zero paywalled PDFs/XMLs or API keys committed.
 2. **Track B1 — DecodeME GWAS × AlphaGenome (v1 & v2) Multi-Modal Triangulation:** Audits all 10 DecodeME genome-wide significant lead variants with `|raw_score|`-ranked AlphaGenome 1 differential tracks, AlphaGenome 2 CD14+ blood monocytes (`UBERON:0000178_CL:0001054`), UCSC hg38 ENCODE cCREs, Open Targets v4 (including all 4 indels), exact multiallelic gnomAD v4 frequencies, explicit allele polarity, and clickable [AlphaGenome Atlas](https://deepmind.google.com/science/alphagenome/atlas) deep-links:
    - **Tier A (`rs7165327`, `CCPG1`):** De novo left lung (`+0.7851`) and myocardial (`+0.5147`) `DNASE` chromatin opening (72 tracks `|raw|≥0.1`, 0 ENCODE cCREs within ±2.5 kb).
    - **Tier A (`rs58282262`, `SUDS3/TAOK3`, GWAS-2 `OR=1.111`):** 1,010 AlphaGenome 1 tracks `|raw|≥0.1` (`ZNF362 -0.5891`, spleen `POLR2AphosphoS5 +0.4413`, **`TAOK3` `SPLICE_JUNCTIONS +0.2030, q=+0.9969`**), 430 AlphaGenome 2 CD14+ monocyte tracks (`ZFX +0.5530`), and 8 Open Targets QTLs (incl. `TAOK3` single-cell eQTL).
@@ -60,8 +60,8 @@ python scripts/verify_results.py
 ## Multi-License Structure & Mandatory Citations
 
 - **Original scripts (`scripts/`):** **MIT License**.
-- **Derived v3 & v4 tables, figures & reports (`results/`, `results/v4/`, `figures/`, `docs/`):** **`CC BY-NC 4.0` + AlphaGenome Terms of Service Addendum** (non-commercial research ONLY; no ML training/distillation on AlphaGenome outputs; no clinical/medical advice; no bulk Atlas dumps — see [`LICENSE`](LICENSE)).
-- **Segregated ChEMBL cheminformatics table (`results/v4_cc_by_sa_chembl/`):** **`CC BY-SA 3.0`** ([`LICENSE_CC_BY_SA_3.0.txt`](results/v4_cc_by_sa_chembl/LICENSE_CC_BY_SA_3.0.txt)), strictly isolated from `CC BY-NC 4.0` files.
+- **Derived v3 & v4 tables, figures & reports (`results/`, `results/v4/`, `figures/Fig1..Fig6,Fig8`, `docs/`):** **`CC BY-NC 4.0` + AlphaGenome Terms of Service Addendum** (non-commercial research ONLY; no ML training/distillation on AlphaGenome outputs; no clinical/medical advice; no bulk Atlas dumps — see [`LICENSE`](LICENSE)).
+- **Segregated ChEMBL cheminformatics table & Figure 7 (`results/v4_cc_by_sa_chembl/`, `figures/Fig7_Isoform_Selectivity_Medicinal_Chemistry.png`):** **`CC BY-SA 3.0`** ([`LICENSE_CC_BY_SA_3.0.txt`](results/v4_cc_by_sa_chembl/LICENSE_CC_BY_SA_3.0.txt)), strictly isolated from `CC BY-NC 4.0` AlphaFold/AlphaGenome files.
 - **Mandatory Upstream Citations:**
   - **AlphaGenome 1:** Avsec Ž. et al. (2026), *Nature*, `doi:10.1038/s41586-025-10014-0`
   - **AlphaGenome Atlas:** Cheng J. et al. (2026), *medRxiv*, `doi:10.64898/2026.09.16.26363192`

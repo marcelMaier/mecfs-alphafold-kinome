@@ -14,19 +14,24 @@ Figures generated into figures/:
 - Fig8_Supplements_Evidence_vs_Risk_Matrix.png
     16-supplement Evidence vs Safety/DDI Risk quadrant + PubChem bioavailability/TPSA profile.
 
-License: MIT (script). Figures licensed under CC BY-NC 4.0 (+ AlphaGenome Terms Addendum for Fig 4).
+License: MIT (script).
+Figures 4, 5, 6, and 8 are licensed under CC BY-NC 4.0 (+ AlphaGenome Terms Addendum for Fig 4).
+Figure 7 (incorporating ChEMBL bioactivity & RDKit 2D structures with RCSB PDB CC0 pocket stats,
+zero AlphaFold/AlphaGenome inputs) is segregated under CC BY-SA 3.0.
 """
 
 from __future__ import annotations
 
+import argparse
 import csv
 import io
 import json
 import math
+import os
 from pathlib import Path
-import sys
 
 import matplotlib
+
 matplotlib.use("Agg")
 import matplotlib.gridspec as gridspec
 import matplotlib.patches as mpatches
@@ -37,43 +42,38 @@ from rdkit import Chem
 from rdkit.Chem import AllChem
 from rdkit.Chem.Draw import rdMolDraw2D
 
-# Try importing publication helpers from rdkit-general compat.py if available
-SKILL_RDKIT = Path(r"C:\Users\maier\.gemini\config\plugins\chemistry\skills\rdkit_general\scripts")
-if SKILL_RDKIT.exists() and str(SKILL_RDKIT) not in sys.path:
-    sys.path.insert(0, str(SKILL_RDKIT))
-try:
-    from compat import apply_publication_spines, set_safe_plot_style
-except Exception:
-    def set_safe_plot_style() -> None:
-        plt.rcParams.update(
-            {
-                "font.family": "DejaVu Sans",
-                "font.size": 9,
-                "axes.titlesize": 10.5,
-                "axes.labelsize": 9.5,
-                "xtick.labelsize": 8.5,
-                "ytick.labelsize": 8.5,
-                "legend.fontsize": 8,
-                "figure.dpi": 300,
-                "savefig.dpi": 300,
-                "axes.grid": True,
-                "grid.alpha": 0.25,
-                "grid.linestyle": "--",
-            }
-        )
 
-    def apply_publication_spines(ax) -> None:
-        ax.spines["top"].set_visible(False)
-        ax.spines["right"].set_visible(False)
-        ax.spines["left"].set_linewidth(0.9)
-        ax.spines["bottom"].set_linewidth(0.9)
+def set_safe_plot_style() -> None:
+    plt.rcParams.update(
+        {
+            "font.family": "DejaVu Sans",
+            "font.size": 9,
+            "axes.titlesize": 10.5,
+            "axes.labelsize": 9.5,
+            "xtick.labelsize": 8.5,
+            "ytick.labelsize": 8.5,
+            "legend.fontsize": 8,
+            "figure.dpi": 300,
+            "savefig.dpi": 300,
+            "axes.grid": True,
+            "grid.alpha": 0.25,
+            "grid.linestyle": "--",
+        }
+    )
+
+
+def apply_publication_spines(ax) -> None:
+    ax.spines["top"].set_visible(False)
+    ax.spines["right"].set_visible(False)
+    ax.spines["left"].set_linewidth(0.9)
+    ax.spines["bottom"].set_linewidth(0.9)
 
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 FIG_DIR = REPO_ROOT / "figures"
 RES_V4 = REPO_ROOT / "results" / "v4"
 RES_CHEMBL = REPO_ROOT / "results" / "v4_cc_by_sa_chembl"
-DATA_V4 = Path(r"C:\forschung\data\v4")
+DEFAULT_DATA_V4 = Path(os.environ.get("MECFS_V4_DATA_DIR", str(REPO_ROOT / "data" / "v4")))
 
 # Okabe-Ito colorblind-safe publication palette
 C_NAVY = "#0B4F6C"
@@ -114,11 +114,11 @@ def draw_acs1996_mol(smiles: str, width: int = 380, height: int = 260) -> Image.
 # ---------------------------------------------------------------------------
 # FIGURE 4: DecodeME x AlphaGenome (v1 + v2) Regulatory & Splicing Tracks
 # ---------------------------------------------------------------------------
-def build_fig4() -> None:
+def build_fig4(data_v4: Path) -> None:
     set_safe_plot_style()
     rows = read_csv_rows(RES_V4 / "MECFS_v4_DecodeME_AlphaGenome_Triangulation.csv")
     profiles = json.loads(
-        (DATA_V4 / "decodeme_alphagenome" / "alphagenome" / "fig4_track_profiles.json").read_text(
+        (data_v4 / "decodeme_alphagenome" / "alphagenome" / "fig4_track_profiles.json").read_text(
             encoding="utf-8"
         )
     )
@@ -152,7 +152,7 @@ def build_fig4() -> None:
     ax_a.set_xlabel("AlphaGenome v1 Max |raw_score| (Differential Tracks)", fontweight="bold")
     ax_a.set_xlim(0, 1.03)
     ax_a.set_title("A. DecodeME GWAS Leads (n=10): Fixed |raw|-Ranked AlphaGenome Audit", fontweight="bold", loc="left", pad=8)
-    for bar, val, cnt, r in zip(bars, vals, n_ge01, sorted_r):
+    for bar, val, cnt, r in zip(bars, vals, n_ge01, sorted_r, strict=True):
         mod = r["ag1_top1_modality"].replace("CHIP_TF", "TF")
         tfg = r["ag1_top1_tf_or_gene"]
         tag = f"{val:.3f} ({cnt} trks; {mod}" + (f":{tfg})" if tfg else ")")
@@ -185,6 +185,7 @@ def build_fig4() -> None:
     ax_b1.plot(x_rna, a_rna, color=C_VERMIL, linewidth=1.3, linestyle="--", label="ALT Risk (C, 13bp del)")
     ax_b1.fill_between(x_rna, r_rna, a_rna, where=(a_rna > r_rna), color=C_VERMIL, alpha=0.22)
     ax_b1.axvline(vpos_t, color=C_RED, linestyle=":", linewidth=1.2)
+    ax_b1.set_ylim(0, max(float(a_rna.max()), float(r_rna.max())) * 1.42)
     ax_b1.set_ylabel("RNA-seq\n(K562, - strand)", fontsize=8.3, fontweight="bold")
     ax_b1.set_title(
         "B. rs58282262 (TAOK3/SUDS3, GWAS-2 OR=1.111): Co-Plotted RNA-seq + Splice Junctions",
@@ -192,10 +193,10 @@ def build_fig4() -> None:
     )
     ax_b1.legend(loc="upper right", frameon=True, facecolor="white", fontsize=7.5)
     ax_b1.text(
-        0.015, 0.88,
+        0.015, 0.94,
         "AG1: 1,010 tracks |raw|>=0.1 (ZNF362 -0.589, Spleen POLR2A-S5P +0.441)\n"
         "AG2 CD14+ mono: 430 tracks (ZFX +0.553) | OT: 8 QTLs incl. TAOK3 sceQTL",
-        transform=ax_b1.transAxes, fontsize=7.1, va="top",
+        transform=ax_b1.transAxes, fontsize=7.0, va="top",
         bbox=dict(boxstyle="round,pad=0.25", facecolor="#F0F9FF", edgecolor=C_BLUE, linewidth=0.6),
     )
     plt.setp(ax_b1.get_xticklabels(), visible=False)
@@ -255,14 +256,14 @@ def build_fig4() -> None:
     ax_c.axvline(0.0, color=C_RED, linestyle=":", linewidth=1.2)
     ax_c.set_xlabel("Distance from rs7165327 (chr15:54,866,724 A>G) [kb]", fontweight="bold")
     ax_c.set_ylabel("Predicted DNase-seq Accessibility", fontweight="bold")
-    ax_c.set_ylim(0, 0.31)
-    ax_c.set_title("C. rs7165327 (CCPG1, OR=1.082): De Novo Lung & Cardiac Chromatin Opening", fontweight="bold", loc="left", pad=8)
-    ax_c.legend(loc="upper right", frameon=True, facecolor="white", fontsize=7.5)
+    ax_c.set_ylim(0, 0.34)
+    ax_c.set_title("C. rs7165327 (CCPG1, OR=1.082): Lung & Cardiac Chromatin Opening", fontweight="bold", loc="left", pad=8)
+    ax_c.legend(loc="upper right", frameon=True, facecolor="white", fontsize=7.4)
     ax_c.text(
-        0.02, 0.94,
-        "2.0x peak gain in left lung\n1.9x peak gain in RV myocardium\n72 tracks |raw|>=0.1 (spleen +0.39, psoas +0.37)\n0 ENCODE cCREs within ±2.5 kb (cryptic element)",
-        transform=ax_c.transAxes, va="top", fontsize=7.5,
-        bbox=dict(boxstyle="round,pad=0.3", facecolor="#FFF7ED", edgecolor=C_VERMIL, linewidth=0.7),
+        0.018, 0.95,
+        "2.0x peak gain in left lung\n1.9x peak gain in RV myocardium\n72 tracks |raw|>=0.1 (spleen, psoas)\n0 ENCODE cCREs in ±2.5 kb (cryptic)",
+        transform=ax_c.transAxes, va="top", fontsize=7.2,
+        bbox=dict(boxstyle="round,pad=0.28", facecolor="#FFF7ED", edgecolor=C_VERMIL, linewidth=0.7),
     )
     apply_publication_spines(ax_c)
 
@@ -334,7 +335,7 @@ def build_fig5() -> None:
     ax1.bar(x, kshv, bottom=hcmv + hhv6 + hhv7, color=C_VERMIL, width=0.58, label="KSHV (HHV-8)")
     ax1.axhline(210, color=C_RED, linestyle="--", linewidth=1.3, label="CTRL_RHO GPCR Fold Baseline (210)")
 
-    for i, (t, ex) in enumerate(zip(tot, excl)):
+    for i, (t, ex) in enumerate(zip(tot, excl, strict=True)):
         lbl = f"{t}" + (f"\n(-{ex} animal)" if ex > 0 else "")
         ax1.text(i, t + 6, lbl, ha="center", va="bottom", fontsize=7.6, fontweight="bold", color="#0F172A")
 
@@ -388,7 +389,7 @@ def build_fig5() -> None:
         "CTRL_RHO": "E=1.2e-07 (7TM fold baseline)",
         "CTRL_GAPDH": "0 human-virus hits (clean negative)",
     }
-    for bar, val, g in zip(bars2, neglog_e, genes):
+    for bar, val, g in zip(bars2, neglog_e, genes, strict=True):
         ax2.text(val + 0.22, bar.get_y() + bar.get_height() / 2, ann_map[g], va="center", fontsize=7.5, color="#0F172A")
     ax2.legend(loc="lower right", frameon=True, facecolor="white", fontsize=7.7)
     apply_publication_spines(ax2)
@@ -406,10 +407,10 @@ def build_fig5() -> None:
 # ---------------------------------------------------------------------------
 # FIGURE 6: ME/CFS Endotype Atlas & ClinicalTrials.gov Gap Audit (N=289)
 # ---------------------------------------------------------------------------
-def build_fig6() -> None:
+def build_fig6(data_v4: Path) -> None:
     set_safe_plot_style()
     summary = json.loads(
-        (DATA_V4 / "endotypes_trials" / "v4_trials_verified_summary.json").read_text(encoding="utf-8")
+        (data_v4 / "endotypes_trials" / "v4_trials_verified_summary.json").read_text(encoding="utf-8")
     )
 
     fig = plt.figure(figsize=(15.2, 9.6), facecolor="white")
@@ -437,7 +438,7 @@ def build_fig6() -> None:
     ax_a.set_xlabel("Number of Registered Interventional Trials (Sum = 289)", fontweight="bold")
     ax_a.set_xlim(0, 232)
     ax_a.set_title("A. ClinicalTrials.gov ME/CFS Interventional Landscape (N=289)", fontweight="bold", loc="left", pad=8)
-    for bar, c in zip(bars, ph_counts):
+    for bar, c in zip(bars, ph_counts, strict=True):
         ax_a.text(c + 3, bar.get_y() + bar.get_height() / 2, f"{c} ({100*c/289:.1f}%)", va="center", fontsize=8.0, fontweight="bold")
     ax_a.text(
         0.97, 0.14,
@@ -450,25 +451,25 @@ def build_fig6() -> None:
     # Panel B: Transparency Deficit & Landmark Trial Readouts
     ax_b = fig.add_subplot(gs[0, 1])
     metrics_lbl = [
-        "All ME/CFS Trials\nResults Posted (25/289)",
-        "Dietary Supplement Trials\nResults Posted (0/38)",
-        "Truly Stopped Trials\n(18/289; excl. NCT07573709)",
-        "Completed Trials\n(152/289)",
+        "All ME/CFS Trials\nResults Posted\n(25/289)",
+        "Supplement Trials\nResults Posted\n(0/38)",
+        "Truly Stopped\nTrials (18/289;\nexcl. NCT07573709)",
+        "Completed\nTrials\n(152/289)",
     ]
     metrics_pct = [25 / 289 * 100, 0.0, 18 / 289 * 100, 152 / 289 * 100]
     m_cols = [C_BLUE, C_RED, C_ORANGE, C_TEAL]
     xm = np.arange(len(metrics_lbl))
-    b2 = ax_b.bar(xm, metrics_pct, color=m_cols, width=0.54, edgecolor="#1E293B", linewidth=0.6)
+    b2 = ax_b.bar(xm, metrics_pct, color=m_cols, width=0.52, edgecolor="#1E293B", linewidth=0.6)
     ax_b.set_xticks(xm)
-    ax_b.set_xticklabels(metrics_lbl, fontsize=7.9)
+    ax_b.set_xticklabels(metrics_lbl, fontsize=7.6)
     ax_b.set_ylabel("Percentage of Audited Cohort (%)", fontweight="bold")
-    ax_b.set_ylim(0, 66)
+    ax_b.set_ylim(0, 86)
     ax_b.set_title("B. Reporting Deficit (0% Supplements) & Landmark Trial Reality Check", fontweight="bold", loc="left", pad=8)
-    for bar, pct in zip(b2, metrics_pct):
-        ax_b.text(bar.get_x() + bar.get_width() / 2, pct + 1.5, f"{pct:.1f}%", ha="center", fontweight="bold", fontsize=8.5)
+    for bar, pct in zip(b2, metrics_pct, strict=True):
+        ax_b.text(bar.get_x() + bar.get_width() / 2, pct + 1.6, f"{pct:.1f}%", ha="center", fontweight="bold", fontsize=8.4)
 
     ax_b.text(
-        0.02, 0.96,
+        0.02, 0.97,
         "Live-Verified Landmark Readouts (ClinicalTrials.gov APIv2):\n"
         "[FAILED] BC 007 (NCT05911009, Ph2 N=119): COMPLETED - missed primary endpoint\n"
         "[FAILED] Rintatolimod (NCT05592418, Ph2 N=80): COMPLETED - missed primary endpoint\n"
@@ -476,8 +477,8 @@ def build_fig6() -> None:
         "[NEG.]   RECLAIM Pentoxifylline/Ibudilast (NCT05513560, N=460): Negative prelim.\n"
         "[ACTIVE] ME/CFS NAC Ph2 (NCT04542161, N=95, ACTIVE_NOT_RECRUITING)\n"
         "[DONE]   Awaiting full readout: Temelimab (N=203), RECOVER-AUTONOMIC (N=381)",
-        transform=ax_b.transAxes, va="top", fontsize=7.2,
-        bbox=dict(boxstyle="round,pad=0.35", facecolor="#FEF2F2", edgecolor=C_RED, linewidth=0.8),
+        transform=ax_b.transAxes, va="top", fontsize=6.8,
+        bbox=dict(boxstyle="round,pad=0.32", facecolor="#FEF2F2", edgecolor=C_RED, linewidth=0.8),
     )
     apply_publication_spines(ax_b)
 
@@ -512,6 +513,11 @@ def build_fig6() -> None:
         ]
     )
     im = ax_c.imshow(mat, cmap="YlGnBu", aspect="auto", vmin=0.5, vmax=3.2)
+    ax_c.grid(False)
+    for edge in np.arange(-0.5, len(axes_cols), 1):
+        ax_c.axvline(edge, color="white", linewidth=1.0)
+    for edge in np.arange(-0.5, len(endotypes), 1):
+        ax_c.axhline(edge, color="white", linewidth=1.0)
     ax_c.set_xticks(np.arange(len(axes_cols)))
     ax_c.set_xticklabels(axes_cols, fontweight="bold", fontsize=8.8)
     ax_c.set_yticks(np.arange(len(endotypes)))
@@ -611,16 +617,16 @@ def build_fig7() -> None:
     ax_b.axhline(4.0, color=C_TEAL, linestyle="--", linewidth=1.1, label="CNS MPO ≥ 4.0 (BBB target)")
     ax_b.axvline(1.0, color=C_ORANGE, linestyle=":", linewidth=1.1, label="≥10× Isoform Selectivity")
 
-    # Annotate flagship leads cleanly without collisions
+    # Annotate flagship leads cleanly in pure whitespace without marker/line collisions
     ann_specs = {
-        "CHEMBL4855324": ("CHEMBL4855324\n(654× CSNK1D)", (-58, 14)),
-        "CHEMBL3923163": ("CHEMBL3923163\n(60× CSNK1D)", (-88, 18)),
-        "CHEMBL2069623": ("PF-4800567\n(22× CSNK1E, MPO 5.34)", (-55, 8)),
-        "CHEMBL3915353": ("CHEMBL3915353\n(12× TBK1, MPO 4.10)", (12, 16)),
-        "CHEMBL3093260": ("CHEMBL3093260\n(14× rev. GRK5)", (-90, 14)),
-        "CHEMBL4742990": ("CHEMBL4742990\n(750× GRK2, MPO 5.41)", (-82, -24)),
-        "CHEMBL6159900": ("CHEMBL6159900\n(Brenk: Michael acc.)", (10, -24)),
-        "PDB:W2T": ("CCG273441\n(Cov. Cys474, Brenk)", (-85, 16)),
+        "CHEMBL4855324": ("CHEMBL4855324\n(654× CSNK1D)", (-24, 24)),
+        "CHEMBL3923163": ("CHEMBL3923163\n(60× CSNK1D)", (34, -18)),
+        "CHEMBL2069623": ("PF-4800567\n(22× CSNK1E, MPO 5.34)", (-118, 4)),
+        "CHEMBL3915353": ("CHEMBL3915353\n(12× TBK1, MPO 4.10)", (-112, 34)),
+        "CHEMBL3093260": ("CHEMBL3093260\n(14× rev. GRK5)", (-118, 22)),
+        "CHEMBL4742990": ("CHEMBL4742990\n(750× GRK2, MPO 5.41)", (-108, -14)),
+        "CHEMBL6159900": ("CHEMBL6159900\n(Brenk: Michael acc.)", (14, -22)),
+        "PDB:W2T": ("CCG273441\n(Cov. Cys474, Brenk)", (-96, 22)),
     }
     for r in leads:
         cid = r["chembl_id"]
@@ -634,19 +640,22 @@ def build_fig7() -> None:
                 txt, xy=(xv, yv), xytext=offset, textcoords="offset points",
                 fontsize=7.2, fontweight="bold",
                 color=C_RED if r["All_Alerts_Clean"] != "True" else "#0F172A",
-                arrowprops=dict(arrowstyle="->", color="#64748B", lw=0.7),
+                bbox=dict(boxstyle="round,pad=0.18", facecolor="white", edgecolor="none", alpha=0.82),
+                arrowprops=dict(arrowstyle="->", color="#64748B", lw=0.75, shrinkA=2, shrinkB=4),
+                zorder=6,
             )
 
+    n_flagged = sum(1 for r in leads if r["All_Alerts_Clean"] != "True")
     ax_b.set_xlabel("Same-Document Matched Isoform Selectivity  log10(Max Fold Ratio)", fontweight="bold")
     ax_b.set_ylabel("Pfizer CNS MPO Score (0–6)", fontweight="bold")
     ax_b.set_xlim(-0.08, 3.68)
-    ax_b.set_ylim(0.5, 6.1)
-    ax_b.set_title("B. Same-Doc ChEMBL Leads (n=74): Selectivity vs. CNS MPO & Alert Audit", fontweight="bold", loc="left", pad=8)
+    ax_b.set_ylim(0.5, 6.15)
+    ax_b.set_title(f"B. Same-Doc ChEMBL Leads (n={len(leads)}): Selectivity vs. CNS MPO & Alert Audit", fontweight="bold", loc="left", pad=8)
     leg_b = [
         plt.Line2D([0], [0], marker="o", color="w", markerfacecolor=C_NAVY, markersize=7, label="CSNK1D/E (Clean)"),
         plt.Line2D([0], [0], marker="o", color="w", markerfacecolor=C_TEAL, markersize=7, label="TBK1/IKBKE (Clean)"),
         plt.Line2D([0], [0], marker="o", color="w", markerfacecolor=C_PURPLE, markersize=7, label="GRK5/GRK2 (Clean)"),
-        plt.Line2D([0], [0], marker="X", color="w", markerfacecolor=C_RED, markersize=7.5, label="PAINS / Brenk Flagged (n=26)"),
+        plt.Line2D([0], [0], marker="X", color="w", markerfacecolor=C_RED, markersize=7.5, label=f"PAINS / Brenk Flagged (n={n_flagged})"),
     ]
     ax_b.legend(handles=leg_b, loc="lower left", frameon=True, facecolor="white", fontsize=7.4)
     apply_publication_spines(ax_b)
@@ -680,12 +689,17 @@ def build_fig7() -> None:
         )
 
     fig.text(
-        0.018, 0.445, "C. Alert-Free Flagship Chemical Scaffolds (RDKit ACS-1996 2D Depictions; Segregated ChEMBL CC BY-SA 3.0 Source)",
-        fontsize=10.5, fontweight="bold", color="#0F172A",
+        0.125, 0.432, "C. Alert-Free Flagship Chemical Scaffolds (RDKit ACS-1996 2D Depictions; Segregated ChEMBL CC BY-SA 3.0 Source)",
+        fontsize=10.3, fontweight="bold", color="#0F172A",
     )
     fig.suptitle(
         "ME/CFS Kinase Isoform Selectivity Blueprints: 9 PDB Co-Crystals × Same-Document ChEMBL/RDKit Audit",
         fontsize=13.2, fontweight="bold", y=0.985, color="#0F172A",
+    )
+    fig.text(
+        0.5, 0.015,
+        "License: CC BY-SA 3.0 (ChEMBL bioactivity & structures + RCSB PDB CC0 co-crystal stats + RDKit BSD-3; strictly segregated from CC BY-NC 4.0 AlphaFold/AlphaGenome figures). Preclinical research only.",
+        ha="center", fontsize=7.5, color="#475569", style="italic",
     )
     out_p = FIG_DIR / "Fig7_Isoform_Selectivity_Medicinal_Chemistry.png"
     fig.savefig(out_p, dpi=300, bbox_inches="tight", facecolor="white")
@@ -703,9 +717,9 @@ def build_fig8() -> None:
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(15.5, 6.9), facecolor="white", gridspec_kw={"width_ratios": [1.3, 1.0], "wspace": 0.28})
 
     # Panel A: Evidence Score (0-5) vs Safety & ME/CFS DDI Risk Score (0-5)
-    ax1.axvspan(2.2, 4.4, ymin=0.0, ymax=0.45, color="#DCFCE7", alpha=0.45, zorder=0)
-    ax1.axvspan(0.0, 2.2, ymin=0.55, ymax=1.0, color="#FEE2E2", alpha=0.55, zorder=0)
-    ax1.axvspan(0.0, 1.3, ymin=0.0, ymax=0.55, color="#F1F5F9", alpha=0.65, zorder=0)
+    ax1.axvspan(2.2, 4.45, ymin=0.0, ymax=0.45, color="#DCFCE7", alpha=0.45, zorder=0)
+    ax1.axvspan(-0.15, 2.2, ymin=0.55, ymax=1.0, color="#FEE2E2", alpha=0.55, zorder=0)
+    ax1.axvspan(-0.15, 1.3, ymin=0.0, ymax=0.55, color="#F1F5F9", alpha=0.65, zorder=0)
 
     short_names = {
         "Oxaloacetate (Anhydrous Enol-OAA)": "Oxaloacetate\n(RESTORE ME p=0.0039*)",
@@ -727,21 +741,21 @@ def build_fig8() -> None:
     }
 
     offsets = {
-        "Oxaloacetate (Anhydrous Enol-OAA)": (-25, 16),
+        "Oxaloacetate (Anhydrous Enol-OAA)": (-24, 16),
         "Creatine Monohydrate": (-20, -26),
-        "Coenzyme Q10 (Ubiquinol/Ubiquinone) + NADH": (12, 8),
-        "Vitamin D3 (Cholecalciferol)": (14, -8),
+        "Coenzyme Q10 (Ubiquinol/Ubiquinone) + NADH": (16, -6),
+        "Vitamin D3 (Cholecalciferol)": (14, -4),
         "N-Acetylcysteine (NAC)": (12, 4),
         "Vitamin B12 (Cobalamin) + B-Complex / B6 Audit": (12, 2),
-        "Thiamine (Vitamin B1 / Sulbutiamine / TTFD)": (12, -10),
-        "Nicotinamide Riboside (NR)": (-20, -18),
-        "Acetyl-L-Carnitine (ALC) / L-Carnitine": (-12, 26),
-        "Luteolin (Ultramicronized PEA + Luteolin)": (10, -20),
+        "Thiamine (Vitamin B1 / Sulbutiamine / TTFD)": (12, -16),
+        "Nicotinamide Riboside (NR)": (-42, 12),
+        "Acetyl-L-Carnitine (ALC) / L-Carnitine": (-10, 26),
+        "Luteolin (Ultramicronized PEA + Luteolin)": (6, -24),
         "Quercetin": (12, -14),
-        "Alpha-Lipoic Acid (R-ALA / ALA)": (-46, 14),
-        "D-Ribose": (-34, -24),
-        "Melatonin": (-94, 2),
-        "Sulforaphane (Glucoraphanin + Myrosinase)": (-15, -34),
+        "Alpha-Lipoic Acid (R-ALA / ALA)": (-48, 16),
+        "D-Ribose": (-46, -20),
+        "Melatonin": (-92, -4),
+        "Sulforaphane (Glucoraphanin + Myrosinase)": (12, -34),
         "TUDCA (Tauroursodeoxycholic Acid)": (12, 26),
     }
 
@@ -785,14 +799,14 @@ def build_fig8() -> None:
 
     ax1.axhline(2.5, color="#94A3B8", linestyle="--", linewidth=0.9)
     ax1.axvline(2.2, color="#94A3B8", linestyle="--", linewidth=0.9)
-    ax1.set_xlim(0.0, 4.35)
+    ax1.set_xlim(-0.15, 4.42)
     ax1.set_ylim(0.3, 5.1)
-    ax1.set_xlabel("ME/CFS Clinical Trial Evidence Score (0 = Proven NULL RCT  →  5 = Replicated Phase 3)", fontweight="bold")
-    ax1.set_ylabel("ME/CFS Co-Medication DDI & Subgroup Safety Risk (0 = Minimal  →  5 = High Hazard)", fontweight="bold")
+    ax1.set_xlabel("ME/CFS Clinical Trial Evidence Score (0 = Proven NULL RCT → 5 = Replicated Phase 3)", fontweight="bold", fontsize=9.0)
+    ax1.set_ylabel("ME/CFS DDI & Subgroup Safety Risk (0 = Minimal → 5 = High Hazard)", fontweight="bold", fontsize=9.0)
     ax1.set_title("A. 16-Supplement Evidence vs. Safety/DDI Risk Quadrant", fontweight="bold", loc="left", pad=8)
-    ax1.text(4.25, 2.38, "LOW-DDI / ENCOURAGING\n(Needs Indep. ME/CFS RCT)", ha="right", va="top", fontsize=7.4, color="#166534", fontweight="bold")
-    ax1.text(0.10, 4.88, "HIGH DDI / SUBGROUP HAZARD\n(Avoid w/ Ivabradine, High B6, MCAS)", ha="left", va="top", fontsize=7.4, color=C_RED, fontweight="bold")
-    ax1.text(0.10, 0.48, "PROVEN NULL RCTs / UNPROVEN PILOTS", ha="left", fontsize=7.2, color="#475569", fontweight="bold")
+    ax1.text(4.32, 2.40, "LOW-DDI / ENCOURAGING\n(Needs Indep. ME/CFS RCT)", ha="right", va="top", fontsize=7.4, color="#166534", fontweight="bold")
+    ax1.text(-0.05, 4.90, "HIGH DDI / SUBGROUP HAZARD\n(Avoid w/ Ivabradine, High B6, MCAS)", ha="left", va="top", fontsize=7.4, color=C_RED, fontweight="bold")
+    ax1.text(-0.05, 0.48, "PROVEN NULL RCTs / UNPROVEN PILOTS", ha="left", fontsize=7.2, color="#475569", fontweight="bold")
     apply_publication_spines(ax1)
 
     # Panel B: Physicochemical Bioavailability & BBB Hurdles (TPSA vs MW from PubChem)
@@ -801,7 +815,7 @@ def build_fig8() -> None:
     tpsas = [float(r["TPSA"]) for r in supps_sorted]
     mws = [float(r["MW"]) for r in supps_sorted]
     yb = np.arange(len(s_lbls))
-    b_cols = [C_RED if (t > 120 or m > 500) else (C_ORANGE if t > 90 else C_TEAL) for t, m in zip(tpsas, mws)]
+    b_cols = [C_RED if (t > 120 or m > 500) else (C_ORANGE if t > 90 else C_TEAL) for t, m in zip(tpsas, mws, strict=True)]
 
     bars_b = ax2.barh(yb, tpsas, color=b_cols, height=0.65, edgecolor="#1E293B", linewidth=0.5)
     ax2.axvline(90, color=C_TEAL, linestyle="--", linewidth=1.1, label="BBB TPSA guideline (≤90 Å²)")
@@ -812,9 +826,14 @@ def build_fig8() -> None:
     ax2.set_xlabel("Topological Polar Surface Area — TPSA (Å², PubChem)", fontweight="bold")
     ax2.set_xlim(0, 560)
     ax2.set_title("B. PubChem Oral/BBB Absorption Hurdles (TPSA & MW)", fontweight="bold", loc="left", pad=8)
-    for bar, t, m in zip(bars_b, tpsas, mws):
+    for bar, t, m in zip(bars_b, tpsas, mws, strict=True):
         extra = " [XLogP=19.4!]" if m > 800 and m < 900 else ""
-        ax2.text(t + 6, bar.get_y() + bar.get_height() / 2, f"{t:.0f} Å² (MW {m:.0f}){extra}", va="center", fontsize=7.2, color="#0F172A")
+        ax2.text(
+            t + 6, bar.get_y() + bar.get_height() / 2,
+            f"{t:.0f} Å² (MW {m:.0f}){extra}",
+            va="center", fontsize=7.2, color="#0F172A",
+            bbox=dict(boxstyle="square,pad=0.12", facecolor="white", edgecolor="none", alpha=0.84),
+        )
     ax2.legend(loc="lower right", frameon=True, facecolor="white", fontsize=7.5)
     apply_publication_spines(ax2)
 
@@ -824,8 +843,8 @@ def build_fig8() -> None:
     )
     fig.text(
         0.5, 0.006,
-        "Research synthesis only — NOT medical advice. Discuss all supplements and prescription interactions (ivabradine, beta-blockers, warfarin, thyroid meds) with a qualified physician.",
-        ha="center", fontsize=7.6, color="#475569", style="italic",
+        "*Oxaloacetate RESTORE ME is an industry-funded single-center RCT awaiting independent Phase 3 replication. Research synthesis only — NOT medical advice; review all supplements & drug interactions with a physician.",
+        ha="center", fontsize=7.4, color="#475569", style="italic",
     )
     out_p = FIG_DIR / "Fig8_Supplements_Evidence_vs_Risk_Matrix.png"
     fig.savefig(out_p, dpi=300, bbox_inches="tight", facecolor="white")
@@ -834,10 +853,13 @@ def build_fig8() -> None:
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser(description="Generate v4.0 ME/CFS 300-DPI Publication Figures")
+    parser.add_argument("--data-dir", type=Path, default=DEFAULT_DATA_V4)
+    args = parser.parse_args()
     FIG_DIR.mkdir(parents=True, exist_ok=True)
-    build_fig4()
+    build_fig4(args.data_dir)
     build_fig5()
-    build_fig6()
+    build_fig6(args.data_dir)
     build_fig7()
     build_fig8()
     print("ALL 5 v4 FIGURES GENERATED SUCCESSFULLY.")

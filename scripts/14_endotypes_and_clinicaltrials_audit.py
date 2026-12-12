@@ -8,7 +8,8 @@ Generates two audited datasets:
    n=47 vs 61 without disease controls, and excluding unverified commercial claims).
 2. results/v4/MECFS_v4_ClinicalTrials_Interventional_289.csv
    Audits all 289 interventional ME/CFS-indexed ClinicalTrials.gov studies with mutually
-   exclusive phase buckets summing to 289, exact explicit ME/CFS condition counts (135/289),
+   exclusive phase buckets summing to 289, exact explicit ME/CFS condition counts
+   (134/289 literal ME/CFS; 172/289 including MeSH 'Fatigue Syndrome, Chronic'),
    18 truly stopped trials (excluding NCT07573709 mislabeled 'Not stopped. It is completed.'),
    overall results reporting (25/289 = 8.65%) vs dietary supplements (0/38 = 0.0%), active
    ME/CFS NAC trial (NCT04542161, n=95), and live-verified Long COVID landmark comparisons
@@ -22,17 +23,19 @@ License: MIT (script). Outputs under CC BY-NC 4.0.
 from __future__ import annotations
 
 import argparse
-from collections import Counter
 import csv
 import json
-from pathlib import Path
+import os
 import re
+from collections import Counter
+from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-DEFAULT_CT_JSON = Path(r"C:\forschung\data\v4\endotypes_trials\ct_mecfs_interventional_all.json")
+DEFAULT_DATA_DIR = Path(os.environ.get("MECFS_V4_DATA_DIR", str(REPO_ROOT / "data" / "v4")))
+DEFAULT_CT_JSON = DEFAULT_DATA_DIR / "endotypes_trials" / "ct_mecfs_interventional_all.json"
 OUT_ENDOTYPES_CSV = REPO_ROOT / "results" / "v4" / "MECFS_v4_Endotype_Biomarker_Drug_Atlas.csv"
 OUT_TRIALS_CSV = REPO_ROOT / "results" / "v4" / "MECFS_v4_ClinicalTrials_Interventional_289.csv"
-OUT_SUMMARY_JSON = Path(r"C:\forschung\data\v4\endotypes_trials\v4_trials_verified_summary.json")
+DEFAULT_SUMMARY_JSON = DEFAULT_DATA_DIR / "endotypes_trials" / "v4_trials_verified_summary.json"
 
 # 7 Mechanistic ME/CFS Endotypes grounded in 14 verified PubMed PMIDs
 ENDOTYPE_ATLAS = [
@@ -108,7 +111,7 @@ ENDOTYPE_ATLAS = [
     },
 ]
 
-# Literal ME/CFS condition regex (135/289) vs. including MeSH inverted 'Fatigue Syndrome, Chronic' (172/289)
+# Literal ME/CFS condition regex (134/289) vs. including MeSH inverted 'Fatigue Syndrome, Chronic' (172/289)
 EXPLICIT_MECFS_LITERAL_RE = re.compile(
     r"(myalgic|myalgia encephalomyelitis|chronic fatigue|me/cfs|cfs/me|\bcfs\b|seid|systemic exertion)",
     re.IGNORECASE,
@@ -143,7 +146,7 @@ def normalize_phase_bucket(phases: list[str]) -> str:
     return "Other"
 
 
-def audit_endotypes_and_trials(ct_json: Path) -> None:
+def audit_endotypes_and_trials(ct_json: Path, summary_json: Path | None = None) -> None:
     # 1. Write Endotype Atlas CSV
     OUT_ENDOTYPES_CSV.parent.mkdir(parents=True, exist_ok=True)
     with OUT_ENDOTYPES_CSV.open("w", newline="", encoding="utf-8") as fh:
@@ -320,7 +323,9 @@ def audit_endotypes_and_trials(ct_json: Path) -> None:
             },
         ],
     }
-    OUT_SUMMARY_JSON.write_text(json.dumps(summary, indent=2), encoding="utf-8")
+    out_summary = summary_json or (ct_json.parent / "v4_trials_verified_summary.json")
+    out_summary.parent.mkdir(parents=True, exist_ok=True)
+    out_summary.write_text(json.dumps(summary, indent=2), encoding="utf-8")
 
     print(f"Wrote {len(rows)} trials -> {OUT_TRIALS_CSV}")
     print(f"  Phase buckets (sum={summary['phase_buckets_sum']}): {dict(phase_counts)}")
@@ -335,8 +340,9 @@ def audit_endotypes_and_trials(ct_json: Path) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description="ME/CFS Endotypes & ClinicalTrials.gov Gap Audit")
     parser.add_argument("--ct-json", type=Path, default=DEFAULT_CT_JSON)
+    parser.add_argument("--summary-json", type=Path, default=None)
     args = parser.parse_args()
-    audit_endotypes_and_trials(args.ct_json)
+    audit_endotypes_and_trials(args.ct_json, summary_json=args.summary_json)
 
 
 if __name__ == "__main__":

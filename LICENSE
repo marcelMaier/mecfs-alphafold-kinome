@@ -6,11 +6,19 @@ project on Myalgic Encephalomyelitis / Chronic Fatigue Syndrome (ME/CFS).
 No commercial profit, clinical deployment, or medical advice is intended.
 
 1. Derived Datasets, Figures, and Technical/Plain-Language Reports
-   (`results/`, `results/v4/`, `figures/`, `docs/`)
+   (`results/`, `results/v4/`, `figures/Fig1..Fig6,Fig8`, `docs/`)
    -----------------------------------------------------------------
    Licensed under:
    Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0)
    https://creativecommons.org/licenses/by-nc/4.0/
+
+   *(Note: `figures/Fig7_Isoform_Selectivity_Medicinal_Chemistry.png` is
+   excluded from CC BY-NC 4.0 and licensed separately under CC BY-SA 3.0 in
+   Section 2 below because it incorporates ChEMBL bioactivity & structure data
+   with zero AlphaFold/AlphaGenome inputs. Narrative documents in `docs/` act as
+   scientific collective works citing individual published/ChEMBL facts under
+   academic attribution while keeping all ChEMBL tabular datasets and Fig 7
+   strictly demarcated under CC BY-SA 3.0.)*
 
    These files incorporate predictions and annotations from:
    - AlphaFold Protein Structure Database & AlphaFold Kinome
@@ -32,17 +40,20 @@ No commercial profit, clinical deployment, or medical advice is intended.
        reproducible API scripts (requiring each user's own API key), and
        clickable AlphaGenome Atlas deep-links are provided.
 
-2. Segregated ChEMBL-Derived Cheminformatics Tables
-   (`results/v4_cc_by_sa_chembl/`)
-   -------------------------------------------------
+2. Segregated ChEMBL-Derived Cheminformatics Tables & Figure 7
+   (`results/v4_cc_by_sa_chembl/`,
+    `figures/Fig7_Isoform_Selectivity_Medicinal_Chemistry.png`)
+   -------------------------------------------------------------
    Licensed separately under:
    Creative Commons Attribution-ShareAlike 3.0 Unported (CC BY-SA 3.0)
    https://creativecommons.org/licenses/by-sa/3.0/
    See `results/v4_cc_by_sa_chembl/LICENSE_CC_BY_SA_3.0.txt`.
    To prevent license incompatibility between CC BY-SA 3.0 (ChEMBL) and
-   CC BY-NC 4.0 (AlphaFold/AlphaGenome), ChEMBL-derived bioactivity tables are
-   strictly segregated in `results/v4_cc_by_sa_chembl/` and contain zero
-   AlphaFold or AlphaGenome outputs.
+   CC BY-NC 4.0 (AlphaFold/AlphaGenome), all ChEMBL-derived bioactivity tables
+   (`results/v4_cc_by_sa_chembl/`) and the ChEMBL/PDB/RDKit medicinal chemistry
+   figure (`figures/Fig7_Isoform_Selectivity_Medicinal_Chemistry.png`) are
+   strictly segregated under CC BY-SA 3.0 and contain zero AlphaFold or
+   AlphaGenome outputs.
 
 3. Original Python Analysis & Verification Scripts (`scripts/`)
    ------------------------------------------------------------
@@ -94,8 +105,8 @@ No commercial profit, clinical deployment, or medical advice is intended.
    recommendation, or formal legal advice. Patients must consult qualified
    physicians before starting, stopping, or combining any medications or dietary
    supplements.
-   [DE] Dieses Repository enthaelt ausschliesslich praeklinische, computergestuetzte
+   [DE] Dieses Repository enthält ausschließlich präklinische, computergestützte
    Forschungshypothesen aus privater, nicht-kommerzieller Open-Science-Forschung.
-   Es stellt ausdruecklich keine medizinische Beratung, Diagnose, Therapieempfehlung
+   Es stellt ausdrücklich keine medizinische Beratung, Diagnose, Therapieempfehlung
    und keine verbindliche Rechtsberatung dar. Betroffene sollten jede Einnahme oder
-   Aenderung von Medikamenten oder Nahrungsergaenzungsmitteln aertzlich abklaeren.
+   Änderung von Medikamenten oder Nahrungsergänzungsmitteln ärztlich abklären.

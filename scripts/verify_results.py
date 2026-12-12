@@ -17,9 +17,9 @@ Verifies BOTH v3.1 and v4.0 invariants:
 from __future__ import annotations
 
 import csv
-from pathlib import Path
 import re
 import sys
+from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 
@@ -138,8 +138,18 @@ def main() -> int:
         check((REPO_ROOT / "licenses" / req_lic).exists(), f"Track A: Required notice present: {req_lic}", failures)
 
     lic_txt = (REPO_ROOT / "LICENSE").read_text(encoding="utf-8")
-    for tok in ("CC BY-NC 4.0", "CC BY-SA 3.0", "10.1038/s41586-025-10014-0", "10.64898/2026.09.16.26363192", "10.64898/2026.11.11.765857", "GENCODE v46", "10.1101/2025.08.06.25333109"):
+    for tok in (
+        "CC BY-NC 4.0",
+        "CC BY-SA 3.0",
+        "Fig7_Isoform_Selectivity_Medicinal_Chemistry.png",
+        "10.1038/s41586-025-10014-0",
+        "10.64898/2026.09.16.26363192",
+        "10.64898/2026.11.11.765857",
+        "GENCODE v46",
+        "10.1101/2025.08.06.25333109",
+    ):
         check(tok in lic_txt, f"Track A: LICENSE contains mandatory notice/citation '{tok}'", failures)
+    check("aertzlich" not in lic_txt, "Track A: LICENSE German disclaimer has zero spelling typos", failures)
 
     # Ensure zero AlphaFold/AlphaGenome columns in CC BY-SA 3.0 ChEMBL folder
     chembl_csv_text = (REPO_ROOT / "results/v4_cc_by_sa_chembl/MECFS_v4_ChEMBL_RDKit_Selectivity_Leads.csv").read_text(encoding="utf-8")
@@ -154,6 +164,20 @@ def main() -> int:
     ag_by_rs = {r["rsid"]: r for r in ag_rows}
     check(all(r["alphagenome_atlas_url"].startswith("https://deepmind.google.com/science/alphagenome/atlas?") for r in ag_rows),
           "Track B1: All 10 variants have valid clickable AlphaGenome Atlas deep-links", failures)
+    tp_url = ag_by_rs["rs58282262"]["alphagenome_track_predictions_url"]
+    check(
+        "track-predictions?" in tp_url
+        and "scores=" in tp_url
+        and "SPLICE_JUNCTIONS" in tp_url
+        and "RNA_SEQ" in tp_url
+        and "ENSG00000135090.14" in tp_url
+        and "m=variant" in tp_url
+        and "i=chr12:" in tp_url,
+        "Track B1: rs58282262 /track-predictions URL includes official scores= (TAOK3 SPLICE_JUNCTIONS + RNA_SEQ) & bounded i=",
+        failures,
+    )
+    check("8.517705" not in ag_by_rs["rs6066909"]["interpretation_tier"],
+          "Track B1: rs6066909 AVI Phred cleanly rounded in CSV tier text", failures)
     check(abs(float(ag_by_rs["rs58282262"]["or_gwas"]) - 1.111) < 1e-4,
           f"Track B1: rs58282262 GWAS-2 OR corrected to 1.111 (got {ag_by_rs['rs58282262']['or_gwas']})", failures)
     check(int(ag_by_rs["rs58282262"]["ag1_n_raw_ge_01"]) == 1010,
@@ -231,6 +255,10 @@ def main() -> int:
               f"Track D: Flagship alert-free lead verified clean: {clean_id}", failures)
     check("CHEMBL490" in ch_by_id and "CHEMBL577784" in ch_by_id and "CHEMBL101892" in ch_by_id and "PDB:K0E" in ch_by_id,
           "Track D: Fixed reference probes Paroxetine (CHEMBL490), BX-795 (CHEMBL577784), Sangivamycin (CHEMBL101892) & SR-3029 (K0E) present", failures)
+    check(ch_by_id["CHEMBL2069623"]["pref_name"] == "PF-4800567",
+          "Track D: CHEMBL2069623 preferred name PF-4800567 populated", failures)
+    n_flagged = sum(1 for r in ch_rows if r["All_Alerts_Clean"] == "False")
+    check(n_flagged == 27, f"Track D: Total PAINS/Brenk/NIH alert-flagged compounds == 27 (got {n_flagged})", failures)
 
     # ------------------------------------------------------------------
     # 8. Track E — 16-Supplement Evidence & DDI Invariants
@@ -245,7 +273,30 @@ def main() -> int:
         check(kw in supp_txt, f"Track E: Critical evidence/safety marker present: '{kw}'", failures)
 
     # ------------------------------------------------------------------
-    # 9. Security, Privacy & Public Repo Hygiene Checks
+    # 9. Cross-Document Consistency & Plain-Language Atlas Compliance
+    # ------------------------------------------------------------------
+    en_mono = (REPO_ROOT / "docs/MECFS_v4_MultiModal_RootCause_Endotypes_DrugDesign_EN.md").read_text(encoding="utf-8")
+    de_mono = (REPO_ROOT / "docs/MECFS_v4_MultiModal_Ursachen_Endotypen_Wirkstoffdesign_DE.md").read_text(encoding="utf-8")
+    de_plain = (REPO_ROOT / "docs/plain-language/MECFS_Forschung_Einfach_Erklaert_DE.md").read_text(encoding="utf-8")
+    en_plain = (REPO_ROOT / "docs/plain-language/MECFS_Research_Plain_Language_Guide_EN.md").read_text(encoding="utf-8")
+
+    check("97.5%" in en_mono and "72.8%" in en_mono and "49.8%" in en_mono and "96.8%" not in en_mono and "63.9%" not in en_mono,
+          "Docs Consistency: EN Monograph Table 5.1 kinase domain identities match CSV (97.5%, 72.8%, 49.8%)", failures)
+    for exact_doc in ("CHEMBL4804285", "CHEMBL3887015", "CHEMBL2086267", "CHEMBL3124838", "CHEMBL4699564", "CHEMBL6096645"):
+        check(exact_doc in en_mono, f"Docs Consistency: EN Monograph Table 5.2 cites exact CSV document {exact_doc}", failures)
+    check("7RKN" in en_mono and "2.25e-07" in en_mono and "None (T4-lysozyme fusion excluded)" not in en_mono,
+          "Docs Consistency: EN Monograph Table 3 CTRL_RHO PDB100 US28 matches CSV", failures)
+    check("7RKN" in de_mono and "2,25e-07" in de_mono and "Keine (T4-Lysozym ausgeschlossen)" not in de_mono,
+          "Docs Consistency: DE Monograph Table 3 CTRL_RHO PDB100 US28 matches CSV", failures)
+    check("scores=chr12:118202773" in en_mono and "scores=chr12:118202773" in de_mono,
+          "Docs Consistency: EN & DE Monographs use official AlphaGenome Atlas scores= track-predictions URL", failures)
+    check("deepmind.google.com/science/alphagenome/atlas" in de_plain and "deepmind.google.com/science/alphagenome/atlas" in en_plain,
+          "Docs Compliance: DE & EN Plain-Language Guides include clickable AlphaGenome Atlas deep-links", failures)
+    check("Thiamin" in de_plain and "Thiamine" in en_plain,
+          "Docs Consistency: DE & EN Plain-Language 16-supplement summaries explicitly include Thiamine (B1)", failures)
+
+    # ------------------------------------------------------------------
+    # 10. Security, Privacy & Public Repo Hygiene Checks
     # ------------------------------------------------------------------
     env_files = list(REPO_ROOT.rglob("*.env*"))
     check(len(env_files) == 0, f"Security: Zero .env files in repository (found {env_files})", failures)
@@ -253,17 +304,27 @@ def main() -> int:
     all_docs = list((REPO_ROOT / "docs").rglob("*.md")) + [REPO_ROOT / "README.md"]
     for md_path in sorted(all_docs):
         txt = md_path.read_text(encoding="utf-8")
-        check("C:\\forschung" not in txt, f"Hygiene: No local C:\\forschung path in {md_path.relative_to(REPO_ROOT)}", failures)
+        check("C:\\forschung" not in txt and "C:\\Users\\" not in txt and ".gemini" not in txt,
+              f"Hygiene: No local/private path in {md_path.relative_to(REPO_ROOT)}", failures)
         check("Charite_DoorOpener" not in txt and "Charite_CoverLetter" not in txt,
               f"Hygiene: No institution-specific draft ref in {md_path.relative_to(REPO_ROOT)}", failures)
         check("ALPHAGENOME_API_KEY=" not in txt and "AIza" not in txt,
               f"Security: Zero API-key patterns in {md_path.relative_to(REPO_ROOT)}", failures)
 
-    # Ensure every v4 script never prints or embeds an API key
+    # Ensure every v4 script has zero private paths, zero API keys, and accurate license wording
     for sc in sorted((REPO_ROOT / "scripts").glob("1[2-8]_*.py")):
         stxt = sc.read_text(encoding="utf-8")
-        check("AIza" not in stxt and "Charite-Fassung" not in stxt,
-              f"Security/Hygiene: Clean script {sc.name}", failures)
+        check(
+            "AIza" not in stxt
+            and "ALPHAGENOME_API_KEY=" not in stxt
+            and "Charite-Fassung" not in stxt
+            and "C:\\Users\\" not in stxt
+            and ".gemini" not in stxt
+            and "C:\\forschung" not in stxt
+            and "Gemeinfrei" not in stxt,
+            f"Security/Hygiene/Portability: Clean v4 script {sc.name}",
+            failures,
+        )
 
     print(f"\n=== Summary: {len(failures)} failure(s) ===")
     return 1 if failures else 0

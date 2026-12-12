@@ -24,30 +24,127 @@ license boundary separation.
 from __future__ import annotations
 
 import argparse
-from collections import defaultdict
 import csv
 import gzip
 import json
 import math
-from pathlib import Path
+import os
 import sys
+from collections import defaultdict
+from pathlib import Path
 
 from Bio.Align import PairwiseAligner, substitution_matrices
 from Bio.PDB.MMCIFParser import MMCIFParser
-from rdkit import Chem
+from rdkit import Chem, RDConfig
+from rdkit.Chem import QED, Crippen, Descriptors, Lipinski, rdMolDescriptors
+from rdkit.Chem.FilterCatalog import FilterCatalog, FilterCatalogParams
 
-# Import verified chemistry skill modules (RDKit descriptors, CNS MPO, structural alerts)
-SKILL_RDKIT = Path(r"C:\Users\maier\.gemini\config\plugins\chemistry\skills\rdkit_general\scripts")
-SKILL_CORE = Path(r"C:\Users\maier\.gemini\config\plugins\chemistry\skills\cheminformatics_core\scripts")
-for sp in (SKILL_RDKIT, SKILL_CORE):
-    if sp.exists() and str(sp) not in sys.path:
-        sys.path.insert(0, str(sp))
+# Load Ertl & Schuffenhauer Synthetic Accessibility scorer from RDKit's built-in Contrib dir
+_SA_CONTRIB = Path(RDConfig.RDContribDir) / "SA_Score"
+if _SA_CONTRIB.exists() and str(_SA_CONTRIB) not in sys.path:
+    sys.path.insert(0, str(_SA_CONTRIB))
+try:
+    import sascorer as _sascorer
+except Exception:
+    _sascorer = None
 
-from descriptors import calculate_cns_mpo, compute_standard_descriptors  # noqa: E402
-from filter_catalogs import screen_structural_alerts  # noqa: E402
+_BASIC_AMINE_SMARTS = Chem.MolFromSmarts("[NX3;H2,H1,H0;!$(NC=[O,S]);!$(NS=O);!$(Nc);!$(N#*)]")
+
+
+def _build_filter_catalog(catalogs: tuple) -> FilterCatalog:
+    params = FilterCatalogParams()
+    for cat in catalogs:
+        params.AddCatalog(cat)
+    return FilterCatalog(params)
+
+
+_CAT_PAINS = _build_filter_catalog(
+    (
+        FilterCatalogParams.FilterCatalogs.PAINS_A,
+        FilterCatalogParams.FilterCatalogs.PAINS_B,
+        FilterCatalogParams.FilterCatalogs.PAINS_C,
+    )
+)
+_CAT_BRENK = _build_filter_catalog((FilterCatalogParams.FilterCatalogs.BRENK,))
+_CAT_NIH = _build_filter_catalog((FilterCatalogParams.FilterCatalogs.NIH,))
+
+
+def calculate_cns_mpo(
+    mol: Chem.Mol,
+    *,
+    mw: float | None = None,
+    clogp: float | None = None,
+    tpsa: float | None = None,
+    hbd: int | None = None,
+) -> float:
+    """Compute Pfizer CNS MPO score (0.0 to 6.0; Wager et al. 2010) using pure RDKit."""
+    if mol is None:
+        return 0.0
+    mw = float(Descriptors.MolWt(mol)) if mw is None else mw
+    clogp = float(Crippen.MolLogP(mol)) if clogp is None else clogp
+    tpsa = float(rdMolDescriptors.CalcTPSA(mol)) if tpsa is None else tpsa
+    hbd = int(Lipinski.NumHDonors(mol)) if hbd is None else hbd
+    has_basic = mol.HasSubstructMatch(_BASIC_AMINE_SMARTS) if _BASIC_AMINE_SMARTS else False
+    pka = 9.5 if has_basic else 5.0
+    clogd = clogp - (pka - 7.4) if pka > 7.4 else clogp
+
+    def _rescale(x: float, lo: float, hi: float) -> float:
+        return min(1.0, max(0.0, (hi - x) / (hi - lo)))
+
+    s_clogp = _rescale(clogp, 3.0, 5.0)
+    s_clogd = _rescale(clogd, 2.0, 4.0)
+    s_mw = _rescale(mw, 360.0, 500.0)
+    if 40.0 <= tpsa <= 90.0:
+        s_tpsa = 1.0
+    elif 20.0 < tpsa < 40.0:
+        s_tpsa = (tpsa - 20.0) / 20.0
+    elif 90.0 < tpsa < 120.0:
+        s_tpsa = _rescale(tpsa, 90.0, 120.0)
+    else:
+        s_tpsa = 0.0
+    s_hbd = _rescale(float(hbd), 0.5, 3.5)
+    s_pka = _rescale(pka, 8.0, 10.0)
+    return round(float(s_clogp + s_clogd + s_mw + s_tpsa + s_hbd + s_pka), 2)
+
+
+def compute_standard_descriptors(mol: Chem.Mol) -> dict[str, float | int | None]:
+    """Compute standard medicinal-chemistry descriptors using pure RDKit."""
+    mw = float(Descriptors.MolWt(mol))
+    clogp = float(Crippen.MolLogP(mol))
+    tpsa = float(rdMolDescriptors.CalcTPSA(mol))
+    hbd = int(Lipinski.NumHDonors(mol))
+    hba = int(Lipinski.NumHAcceptors(mol))
+    rotb = int(Lipinski.NumRotatableBonds(mol))
+    fsp3 = float(rdMolDescriptors.CalcFractionCSP3(mol))
+    qed_val = float(QED.qed(mol))
+    sa_val = float(_sascorer.calculateScore(mol)) if _sascorer is not None else None
+    return {
+        "MW": round(mw, 3),
+        "cLogP": round(clogp, 2),
+        "TPSA": round(tpsa, 1),
+        "HBD": hbd,
+        "HBA": hba,
+        "RotB": rotb,
+        "Fsp3": round(fsp3, 3),
+        "QED": round(qed_val, 4),
+        "SA_Score": round(sa_val, 2) if sa_val is not None else None,
+        "CNS_MPO": calculate_cns_mpo(mol, mw=mw, clogp=clogp, tpsa=tpsa, hbd=hbd),
+    }
+
+
+def screen_structural_alerts(mol: Chem.Mol) -> dict[str, list[str]]:
+    """Screen PAINS (A/B/C), Brenk, and NIH structural alerts via RDKit FilterCatalog."""
+    return {
+        "pains": [m.GetDescription() for m in _CAT_PAINS.GetMatches(mol)],
+        "brenk": [m.GetDescription() for m in _CAT_BRENK.GetMatches(mol)],
+        "nih": [m.GetDescription() for m in _CAT_NIH.GetMatches(mol)],
+    }
+
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-DEFAULT_DATA_DIR = Path(r"C:\forschung\data\v4\drug_design")
+DEFAULT_DATA_DIR = (
+    Path(os.environ.get("MECFS_V4_DATA_DIR", str(REPO_ROOT / "data" / "v4"))) / "drug_design"
+)
 OUT_POCKETS_CSV = REPO_ROOT / "results" / "v4" / "MECFS_v4_PDB_Isoform_Selectivity_Pockets.csv"
 OUT_CHEMBL_CSV = (
     REPO_ROOT / "results" / "v4_cc_by_sa_chembl" / "MECFS_v4_ChEMBL_RDKit_Selectivity_Leads.csv"
@@ -196,7 +293,7 @@ def build_alignment_map(s1: str, s2: str, dom1_range: tuple[int, int]) -> tuple[
     i1 = i2 = 0
     mapping: dict[int, tuple[str, int | None, str]] = {}
     full_id = dom_id = dom_tot = 0
-    for c1, c2 in zip(a1, a2):
+    for c1, c2 in zip(a1, a2, strict=True):
         p1 = p2 = None
         if c1 != "-":
             i1 += 1
@@ -417,7 +514,7 @@ def run_part2_chembl_rdkit(data_dir: Path) -> list[dict]:
     for pair_name, tgt_a, tgt_b in pairs:
         act_a = load_chembl_activities_by_doc(chembl_dir, tgt_a)
         act_b = load_chembl_activities_by_doc(chembl_dir, tgt_b)
-        shared_keys = set(act_a.keys()) & set(act_b.keys())
+        shared_keys = sorted(set(act_a.keys()) & set(act_b.keys()))
 
         matched: list[dict] = []
         for cid, doc, st in shared_keys:
@@ -469,23 +566,31 @@ def run_part2_chembl_rdkit(data_dir: Path) -> list[dict]:
             by_cid[m["chembl_id"]].append(m)
 
         deduped = []
-        for cid, items in by_cid.items():
-            # Keep record with strongest potency/selectivity inside a single matched document
-            items.sort(key=lambda x: (-max(x["fold_a_over_b"], x["fold_b_over_a"]), min(x["target_a_nM"], x["target_b_nM"])))
+        for cid in sorted(by_cid.keys()):
+            items = by_cid[cid]
+            # Keep record with strongest potency/selectivity inside a single matched document (deterministic tie-break)
+            items.sort(
+                key=lambda x: (
+                    -max(x["fold_a_over_b"], x["fold_b_over_a"]),
+                    min(x["target_a_nM"], x["target_b_nM"]),
+                    x["document_chembl_id"],
+                    x["assay_type"],
+                )
+            )
             deduped.append(items[0])
 
         # Select top A-selective, top B-selective, and top potent dual/high-CNS candidates + explicit key leads
         a_sel = sorted(
             [x for x in deduped if x["target_a_nM"] <= 500 and x["fold_a_over_b"] >= 3.0],
-            key=lambda x: (-x["fold_a_over_b"], x["target_a_nM"]),
+            key=lambda x: (-x["fold_a_over_b"], x["target_a_nM"], x["chembl_id"]),
         )[:10]
         b_sel = sorted(
             [x for x in deduped if x["target_b_nM"] <= 500 and x["fold_b_over_a"] >= 5.0],
-            key=lambda x: (-x["fold_b_over_a"], x["target_b_nM"]),
+            key=lambda x: (-x["fold_b_over_a"], x["target_b_nM"], x["chembl_id"]),
         )[:8]
         potent_a = sorted(
             [x for x in deduped if x["target_a_nM"] <= 50],
-            key=lambda x: (x["target_a_nM"], -x["fold_a_over_b"]),
+            key=lambda x: (x["target_a_nM"], -x["fold_a_over_b"], x["chembl_id"]),
         )[:8]
 
         must_keep = {
@@ -518,7 +623,11 @@ def run_part2_chembl_rdkit(data_dir: Path) -> list[dict]:
                 rec["note"] = f"Strict same-doc matched {item['assay_type']} ({item['document_chembl_id']})"
                 selected_records.append(rec)
 
-    # Append verified reference probes if not already present
+    # Append verified reference probes if not already present (and backfill canonical probe names like PF-4800567)
+    probe_names = {pr["chembl_id"]: pr["pref_name"] for pr in VERIFIED_PROBES if pr.get("pref_name")}
+    for rec in selected_records:
+        if not rec.get("pref_name") and rec["chembl_id"] in probe_names:
+            rec["pref_name"] = probe_names[rec["chembl_id"]]
     for pr in VERIFIED_PROBES:
         key = (pr["pair"], pr["chembl_id"])
         if key not in seen_ids:

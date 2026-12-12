@@ -10,24 +10,46 @@ License: MIT (script). Generated documents licensed under CC BY-NC 4.0 (+ AlphaG
 
 from __future__ import annotations
 
+import argparse
 import base64
-from pathlib import Path
+import os
 import re
+import shutil
 import subprocess
 import sys
+from pathlib import Path
 
-from markdown_it import MarkdownIt
 import pypdfium2 as pdfium
+from markdown_it import MarkdownIt
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-CHROME = r"C:\Program Files\Google\Chrome\Application\chrome.exe"
-BUILD_DIR = Path(r"C:\forschung\data\v4\pdf_build")
-PREVIEW_DIR = BUILD_DIR / "previews"
+DEFAULT_BUILD_DIR = REPO_ROOT / "pdf_build"
+
+
+def find_chrome_binary(override: str | None = None) -> str:
+    """Locate Chrome/Chromium across Windows, macOS, and Linux."""
+    candidates = [
+        override,
+        os.environ.get("CHROME_PATH"),
+        shutil.which("google-chrome"),
+        shutil.which("chromium"),
+        shutil.which("chromium-browser"),
+        shutil.which("chrome"),
+        r"C:\Program Files\Google\Chrome\Application\chrome.exe",
+        r"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe",
+        "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+    ]
+    for cand in candidates:
+        if cand and Path(cand).exists():
+            return str(cand)
+    raise FileNotFoundError(
+        "Chrome/Chromium binary not found. Pass --chrome /path/to/chrome or set CHROME_PATH."
+    )
 
 CSS_TEMPLATE = """
 @page {
     size: A4 portrait;
-    margin: 15mm 14mm 17mm 14mm;
+    margin: 13.5mm 13.5mm 16mm 13.5mm;
     @bottom-right {
         content: "__PAGE_LABEL__ " counter(page) " / " counter(pages);
         font-family: "Segoe UI", Arial, sans-serif;
@@ -60,8 +82,8 @@ CSS_TEMPLATE = """
 * { box-sizing: border-box; }
 body {
     font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
-    font-size: 9.1pt;
-    line-height: 1.46;
+    font-size: 8.85pt;
+    line-height: 1.43;
     color: #1e293b;
     margin: 0;
     padding: 0;
@@ -216,7 +238,7 @@ tbody tr:nth-child(even) { background: #f8fafc; }
 }
 .figure-block img {
     max-width: 97%;
-    max-height: 148mm;
+    max-height: 122mm;
     height: auto;
     display: block;
     margin: 0 auto;
@@ -252,32 +274,37 @@ def embed_images_as_data_uri(html: str, base_dir: Path) -> str:
 def style_github_alerts(html: str, lang: str = "en") -> str:
     def repl(m: re.Match) -> str:
         kind = m.group(1).lower()
+        tail = m.group(2)
+        if tail.lstrip().startswith("<strong>"):
+            return f'<blockquote class="alert-{kind}">\n<p>{tail}'
         label_map = (
             {"important": "Important", "warning": "Warning", "note": "Note", "tip": "Takeaway"}
             if lang == "en"
             else {"important": "Wichtiger Hinweis", "warning": "Warnhinweis", "note": "Hinweis", "tip": "Kurz zusammengefasst"}
         )
         lbl = label_map.get(kind, kind.upper())
-        return f'<blockquote class="alert-{kind}">\n<p><strong>{lbl}:</strong> '
+        return f'<blockquote class="alert-{kind}">\n<p><strong>{lbl}:</strong> {tail}'
 
     return re.sub(
-        r"<blockquote>\s*<p>\[!(IMPORTANT|WARNING|NOTE|TIP)\]\s*(?:<br\s*/?>|\n)?\s*",
+        r"<blockquote>\s*<p>\[!(IMPORTANT|WARNING|NOTE|TIP)\]\s*(?:<br\s*/?>|\n)?\s*(<strong>|[^<])",
         repl,
         html,
-        flags=re.IGNORECASE,
+        flags=re.IGNORECASE | re.DOTALL,
     )
 
 
 def wrap_wide_tables_with_headings(html: str) -> str:
+    # Include an immediately preceding <h2> (when it directly introduces a wide-table <h3>)
+    # so <h2> is never orphaned at the bottom of a portrait page before a landscape break.
     pattern = re.compile(
-        r'((?:<h[34][^>]*>(?:(?!</h[34]>).)*</h[34]>\s*(?:<p>(?:(?!</p>).)*</p>\s*)?)?)(<table>(?:(?!</table>).)*</table>)',
-        flags=re.S,
+        r'((?:<h2[^>]*>(?:(?!</h2>).)*</h2>\s*)?(?:<h[34][^>]*>(?:(?!</h[34]>).)*</h[34]>\s*(?:<p>(?:(?!</p>).)*</p>\s*)?)?)(<table>(?:(?!</table>).)*</table>)',
+        flags=re.DOTALL,
     )
 
     def repl(m: re.Match) -> str:
         lead = m.group(1)
         tbl = m.group(2)
-        thead_m = re.search(r"<thead>(.*?)</thead>", tbl, flags=re.S)
+        thead_m = re.search(r"<thead>(.*?)</thead>", tbl, flags=re.DOTALL)
         if thead_m:
             ncols = len(re.findall(r"<th\b", thead_m.group(1)))
             if ncols >= 7:
@@ -291,14 +318,17 @@ def render_md_to_pdf(
     md_path: Path,
     pdf_path: Path,
     *,
+    chrome_bin: str,
+    build_dir: Path,
     lang: str,
     body_class: str,
     footer_left: str,
     footer_wide: str,
     landscape_wide: bool = True,
 ) -> int:
-    BUILD_DIR.mkdir(parents=True, exist_ok=True)
-    PREVIEW_DIR.mkdir(parents=True, exist_ok=True)
+    preview_dir = build_dir / "previews"
+    build_dir.mkdir(parents=True, exist_ok=True)
+    preview_dir.mkdir(parents=True, exist_ok=True)
 
     md_text = md_path.read_text(encoding="utf-8")
     md = MarkdownIt("commonmark", {"html": True, "typographer": True}).enable(["table", "strikethrough"])
@@ -327,11 +357,11 @@ def render_md_to_pdf(
 </body>
 </html>"""
 
-    html_file = BUILD_DIR / f"{md_path.stem}.html"
+    html_file = build_dir / f"{md_path.stem}.html"
     html_file.write_text(full_html, encoding="utf-8")
 
     cmd = [
-        CHROME,
+        chrome_bin,
         "--headless=new",
         "--disable-gpu",
         "--no-sandbox",
@@ -341,27 +371,31 @@ def render_md_to_pdf(
         f"--print-to-pdf={pdf_path}",
         html_file.as_uri(),
     ]
-    res = subprocess.run(cmd, capture_output=True, text=True)
+    res = subprocess.run(cmd, check=False, capture_output=True, text=True)
     if res.returncode != 0 or not pdf_path.exists():
         raise RuntimeError(f"Chrome PDF failed for {md_path.name}: {res.stderr}")
 
     stem = pdf_path.stem
-    for old in PREVIEW_DIR.glob(f"{stem}_p*.png"):
+    for old in preview_dir.glob(f"{stem}_p*.png"):
         old.unlink()
 
     doc = pdfium.PdfDocument(str(pdf_path))
     n_pages = len(doc)
-    sample_pages = sorted({0, 1, n_pages // 3, (2 * n_pages) // 3, max(0, n_pages - 2), n_pages - 1})
-    for idx in sample_pages:
-        if 0 <= idx < n_pages:
-            bm = doc[idx].render(scale=1.5)
-            bm.to_pil().save(PREVIEW_DIR / f"{stem}_p{idx + 1:02d}.png")
+    for idx in range(n_pages):
+        bm = doc[idx].render(scale=1.35)
+        bm.to_pil().save(preview_dir / f"{stem}_p{idx + 1:02d}.png")
     doc.close()
-    print(f"RENDERED: {pdf_path.name} ({n_pages} pages, {pdf_path.stat().st_size:,} bytes; previews={len(sample_pages)})")
+    print(f"RENDERED: {pdf_path.name} ({n_pages} pages, {pdf_path.stat().st_size:,} bytes; previews={n_pages})")
     return n_pages
 
 
 def main() -> int:
+    parser = argparse.ArgumentParser(description="Render v4.0 ME/CFS Markdown docs to PDF via headless Chrome")
+    parser.add_argument("--chrome", type=str, default=None, help="Path to Chrome/Chromium binary")
+    parser.add_argument("--build-dir", type=Path, default=DEFAULT_BUILD_DIR, help="Intermediate HTML/preview dir")
+    args = parser.parse_args()
+    chrome_bin = find_chrome_binary(args.chrome)
+
     jobs = [
         (
             REPO_ROOT / "docs" / "MECFS_v4_MultiModal_RootCause_Endotypes_DrugDesign_EN.md",
@@ -377,7 +411,7 @@ def main() -> int:
             REPO_ROOT / "docs" / "MECFS_v4_MultiModal_Ursachen_Endotypen_Wirkstoffdesign_DE.pdf",
             "de",
             "whitepaper",
-            "ME/CFS Open-Science Multi-Modale Forschungsanalyse v4.0 — Nur praeklinische Forschung (keine Arztberatung)",
+            "ME/CFS Open-Science Multi-Modale Forschungsanalyse v4.0 — Nur präklinische Forschung (keine Arztberatung)",
             "ME/CFS Open-Science Multi-Modale Forschungsanalyse v4.0 — Querformat-Datentabelle",
             True,
         ),
@@ -386,8 +420,8 @@ def main() -> int:
             REPO_ROOT / "docs" / "plain-language" / "MECFS_Forschung_Einfach_Erklaert_DE.pdf",
             "de",
             "plain-guide",
-            "ME/CFS-Forschung einfach erklaert (v4.0) — Gemeinfreie Wissenschaftsinformation, keine medizinische Beratung",
-            "ME/CFS-Forschung einfach erklaert (v4.0) — Uebersichtstabelle",
+            "ME/CFS-Forschung einfach erklärt (v4.0) — Freie nicht-kommerzielle Wissenschaftsinformation (CC BY-NC 4.0), keine Arztberatung",
+            "ME/CFS-Forschung einfach erklärt (v4.0) — Übersichtstabelle",
             False,
         ),
         (
@@ -395,7 +429,7 @@ def main() -> int:
             REPO_ROOT / "docs" / "plain-language" / "MECFS_Research_Plain_Language_Guide_EN.pdf",
             "en",
             "plain-guide",
-            "ME/CFS Research Explained in Plain Language (v4.0) — Open-Science Summary, Not Medical Advice",
+            "ME/CFS Research Explained in Plain Language (v4.0) — Non-Commercial Open-Science Summary (CC BY-NC 4.0), Not Medical Advice",
             "ME/CFS Research Explained in Plain Language (v4.0) — Summary Table",
             False,
         ),
@@ -407,6 +441,8 @@ def main() -> int:
         render_md_to_pdf(
             md_p,
             pdf_p,
+            chrome_bin=chrome_bin,
+            build_dir=args.build_dir,
             lang=lang,
             body_class=cls,
             footer_left=fl,

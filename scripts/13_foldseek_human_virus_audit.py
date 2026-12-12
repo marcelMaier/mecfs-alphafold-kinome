@@ -17,10 +17,15 @@ from __future__ import annotations
 import argparse
 import csv
 import json
+import os
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-DEFAULT_FOLDSEEK_DIR = Path(r"C:\forschung\data\v4\foldseek\results")
+DEFAULT_FOLDSEEK_DIR = (
+    Path(os.environ.get("MECFS_V4_DATA_DIR", str(REPO_ROOT / "data" / "v4")))
+    / "foldseek"
+    / "results"
+)
 OUT_CSV = REPO_ROOT / "results" / "v4" / "MECFS_v4_Foldseek_HumanVirus_Mimicry.csv"
 
 TARGETS = [

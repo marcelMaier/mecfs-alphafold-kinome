@@ -25,17 +25,20 @@ import argparse
 import csv
 import json
 import os
-from pathlib import Path
 import sys
 import urllib.parse
 import urllib.request
+from pathlib import Path
 
 import dotenv
 import numpy as np
 import pandas as pd
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-DEFAULT_DATA_DIR = Path(r"C:\forschung\data\v4\decodeme_alphagenome")
+DEFAULT_DATA_DIR = (
+    Path(os.environ.get("MECFS_V4_DATA_DIR", str(REPO_ROOT / "data" / "v4")))
+    / "decodeme_alphagenome"
+)
 OUT_CSV = REPO_ROOT / "results" / "v4" / "MECFS_v4_DecodeME_AlphaGenome_Triangulation.csv"
 
 # 10 DecodeME GWAS lead variants (GRCh38, Table 3 + 2 independent GWAS-Infection signals)
@@ -489,7 +492,8 @@ def run_alphagenome_pipeline(data_dir: Path, skip_live: bool = False) -> None:
         if not api_key:
             print("ERROR: ALPHAGENOME_API_KEY missing in environment / ~/.env", file=sys.stderr)
             sys.exit(1)
-        from alphagenome.models.v1 import dna_client as dc1, variant_scorers as vs1
+        from alphagenome.models.v1 import dna_client as dc1
+        from alphagenome.models.v1 import variant_scorers as vs1
         from alphagenome.models.v2 import dna_client as dc2
 
         v1_client = dc1.create(api_key=api_key)
@@ -502,7 +506,8 @@ def run_alphagenome_pipeline(data_dir: Path, skip_live: bool = False) -> None:
         print(f"Initialized AlphaGenome v1 ({len(v1_scorers)} differential scorers) & v2 clients.")
 
     from alphagenome.data import genome
-    from alphagenome.models.v1 import dna_client as dc1, variant_scorers as vs1
+    from alphagenome.models.v1 import dna_client as dc1
+    from alphagenome.models.v1 import variant_scorers as vs1
     from alphagenome.models.v2 import variant_scorers as vs2
 
     master_rows = []
@@ -693,7 +698,8 @@ def run_alphagenome_pipeline(data_dir: Path, skip_live: bool = False) -> None:
         elif rs == "rs9358913":
             tier = f"Tier B (Moderate: {n_raw01} AG1 tracks |raw|>=0.1; top POLR2A {ag1_stats.get('top1_raw', 0):+.4f})"
         elif rs == "rs6066909":
-            tier = f"Tier B (Top SNV AVI Phred={avi_phred}; FOXA2 ChIP-TF raw={ag1_stats.get('top1_raw', 0):+.4f}; {ot['qtl_count']} OT QTLs)"
+            phred_str = f"{float(avi_phred):.2f}" if avi_phred is not None else "NA"
+            tier = f"Tier B (Top SNV AVI Phred={phred_str}; FOXA2 ChIP-TF raw={ag1_stats.get('top1_raw', 0):+.4f}; {ot['qtl_count']} OT QTLs)"
         elif rs == "rs59732267":
             tier = "Tier B- (Subtle MIR2113 RNA_SEQ raw=-0.107; OT DLPFC MIR2113HG eQTL p=7.49e-13)"
         elif rs == "rs12071663":
@@ -717,13 +723,21 @@ def run_alphagenome_pipeline(data_dir: Path, skip_live: bool = False) -> None:
             )
 
         atlas_url = make_atlas_url(v)
-        # Track-predictions link for rs58282262 (TAOK3) with mandatory RNA_SEQ + SPLICE_JUNCTIONS co-plot
+        # Official AlphaGenome Atlas /track-predictions URL (generated via alphagenome_atlas_links.py)
+        # pairing TAOK3 SPLICE_JUNCTIONS + continuous RNA_SEQ in K562 (EFO:0002067) with exact scores= & bounded i=
         track_pred_url = ""
         if rs == "rs58282262":
             track_pred_url = (
                 "https://deepmind.google.com/science/alphagenome/atlas/track-predictions?"
-                "q=chr12:118202773:CTTTTTTTTTTTTT%3EC&i=chr12:118150000-118380000"
-                "&md=SPLICE_JUNCTIONS&lItems=section:SPLICE_JUNCTIONS,section:RNA_SEQ"
+                "q=chr12:118202773:CTTTTTTTTTTTTT%3EC&m=variant"
+                "&lItems=avi,section:SPLICE_JUNCTIONS,section:RNA_SEQ"
+                "&scores=chr12:118202773:CTTTTTTTTTTTTT%3EC:SPLICE_JUNCTIONS:"
+                "junction_EFO:0002067%20polyA%20plus%20RNA-seq:Unstranded:ENSG00000135090.14:118201463:118212913,"
+                "chr12:118202773:CTTTTTTTTTTTTT%3EC:RNA_SEQ:"
+                "EFO:0002067%20polyA%20plus%20RNA-seq:Unstranded:ENSG00000240342.3:0:0,"
+                "chr12:118202773:CTTTTTTTTTTTTT%3EC:RNA_SEQ:"
+                "EFO:0002067%20polyA%20plus%20RNA-seq:Unstranded:ENSG00000135090.14:0:0"
+                "&i=chr12:118149800-118372907"
             )
 
         row = {
