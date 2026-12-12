@@ -403,8 +403,10 @@ def main() -> int:
     tki_cl = {r["drug"]: r for r in read_csv("results/v5/MECFS_v5_TyrosineKinome_Clinical_Safety_Matrix.csv")}
     check(len(tki_cl) == 17, f"v5 A2: 17 clinical TKIs audited (got {len(tki_cl)})", failures)
     check(
-        tki_cl["Abrocitinib"]["mecfs_trials_n"] == "0" and tki_cl["Abrocitinib"]["long_covid_trials_n"] == "1",
-        "v5 A2: Abrocitinib (NCT06597396) fixed to 0 ME/CFS | 1 Long COVID",
+        tki_cl["Abrocitinib"]["mecfs_trials_n"] == "0"
+        and tki_cl["Abrocitinib"]["long_covid_trials_n"] == "1"
+        and tki_cl["Abrocitinib"]["faers_total_reports"] == "3948",
+        "v5 A2: Abrocitinib (NCT06597396) fixed to 0 ME/CFS | 1 Long COVID and live FAERS=3948",
         failures,
     )
     check(
@@ -494,9 +496,15 @@ def main() -> int:
     n_exp_pdb = sum(1 for r in inv_rows if r["source_type"] == "Experimental_XRay")
     n_afdb = sum(1 for r in inv_rows if r["source_type"] == "AlphaFold_DB_v6")
     inv_ids = {r["structure_id"] for r in inv_rows}
+    inv_by_id = {r["structure_id"]: r for r in inv_rows}
     check(
-        n_exp_pdb == 21 and n_afdb == 2 and {"6BDN", "6NZP", "4KP6", "8UAP", "3V5W"}.issubset(inv_ids),
-        "v5 A4: Structural inventory has 21 experimental PDBs (9 v4 + 11 v5 kinase + 1 PDE4B 4KP6) + 2 AFDB v6",
+        n_exp_pdb == 21
+        and n_afdb == 2
+        and {"6BDN", "6NZP", "4KP6", "8UAP", "3V5W"}.issubset(inv_ids)
+        and "Val651" in inv_by_id["4L00"]["selectivity_pocket_handles"]
+        and "Val658" not in inv_by_id["4L00"]["selectivity_pocket_handles"]
+        and "Val610" in inv_by_id["8BA3"]["selectivity_pocket_handles"],
+        "v5 A4: Structural inventory has 21 PDBs + 2 AFDB v6 with verified JAK1:Val651 & JAK2:Val610 alignment",
         failures,
     )
 
@@ -514,17 +522,24 @@ def main() -> int:
         failures,
     )
     cf_files_ok = True
+    cf_msa_enabled = True
     for item in cf_manifest:
         for k in ("af3_json", "boltz2_yaml", "boltz_api_json"):
             fp = REPO_ROOT / item[k]
             if not fp.exists() or fp.stat().st_size == 0:
                 cf_files_ok = False
-            elif fp.suffix == ".json":
-                json.loads(fp.read_text(encoding="utf-8"))
+            else:
+                txt = fp.read_text(encoding="utf-8")
+                if fp.suffix == ".json":
+                    json.loads(txt)
+                    if '"unpairedMsa"' in txt or '"type": "empty"' in txt:
+                        cf_msa_enabled = False
+                elif "msa: empty" in txt:
+                    cf_msa_enabled = False
     pde4b_af3 = json.loads((REPO_ROOT / "cofolding/PDE4B_NERANDOMILAST_af3.json").read_text(encoding="utf-8"))
     check(
-        cf_files_ok and len(pde4b_af3["sequences"]) == 4,
-        "v5 A4: All 33 cofolding JSON/YAML files valid; PDE4B_NERANDOMILAST includes protein + ligand + ZN + MG",
+        cf_files_ok and cf_msa_enabled and len(pde4b_af3["sequences"]) == 4,
+        "v5 A4: All 33 cofolding JSON/YAML files valid & MSA-enabled (no hardcoded msa:empty); PDE4B_NERANDOMILAST has ZN+MG",
         failures,
     )
 
@@ -558,10 +573,12 @@ def main() -> int:
     check(
         a5_rows["Iptacopan"]["fda_boxed_warning"] == "True"
         and a5_rows["Efgartigimod"]["fda_boxed_warning"] == "False"
+        and "medicinalproduct" in a5_rows["Efgartigimod"]["faers_query_standard"]
         and "NCT05633407" in a5_rows["Efgartigimod"]["key_nct_ids"]
         and "NCT07260877" in a5_rows["VENT-03"]["key_nct_ids"]
-        and "PMID:40703261" in a5_rows["Daratumumab"]["genetic_and_mechanistic_rationale"],
-        "v5 A5: Live-fixed Iptacopan (BOXED=True), Efgartigimod (BOXED=False, POTS miss), VENT-03 & Daratumumab verified",
+        and "PMID:40703261" in a5_rows["Daratumumab"]["genetic_and_mechanistic_rationale"]
+        and a5_rows["Daratumumab"]["faers_total_reports"] == "43812",
+        "v5 A5: Live-fixed Iptacopan (BOXED=True), Efgartigimod (BOXED=False, honest FAERS query, POTS miss), VENT-03 & Daratumumab (FAERS=43812) verified",
         failures,
     )
 
@@ -578,14 +595,51 @@ def main() -> int:
 
     html_txt = (REPO_ROOT / "docs/index.html").read_text(encoding="utf-8")
     has_cdn = bool(re.search(r"<(?:script|link)\b[^>]*(?:src|href)=[\"']https?://", html_txt, re.I))
+    m_data = re.search(r"const DATA = (\{.*?\});\nlet LANG =", html_txt, re.S)
+    web_data = json.loads(m_data.group(1).replace("<\\/", "</")) if m_data else {}
+    web_drugs = {d["drug"]: d for d in web_data.get("drugs", [])}
+    web_supps = {s["name"]: s for s in web_data.get("supps", [])}
+    dmf_d = next((v for k, v in web_drugs.items() if "dimethyl fumarate" in k.lower()), {})
+    drf_d = next((v for k, v in web_drugs.items() if "diroximel fumarate" in k.lower()), {})
+    aml_d = next((v for k, v in web_drugs.items() if "amlexanox" in k.lower()), {})
+    ptx_d = next((v for k, v in web_drugs.items() if "pentoxifylline" in k.lower()), {})
+    oaa_s = next((v for k, v in web_supps.items() if "oxaloacetate" in k.lower()), {})
+    cre_s = next((v for k, v in web_supps.items() if "creatine" in k.lower()), {})
+    qct_s = next((v for k, v in web_supps.items() if "quercetin" in k.lower()), {})
+    coq_s = next((v for k, v in web_supps.items() if "coenzyme q10" in k.lower()), {})
+    pdf_hrefs = re.findall(r'href="([^"]+\.pdf)"', html_txt)
+    all_pdfs_exist = len(pdf_hrefs) == 10 and all((REPO_ROOT / "docs" / h).exists() for h in pdf_hrefs)
     check(
         not has_cdn
+        and all_pdfs_exist
         and "ivabradine" in html_txt.lower()
         and "fexofenadine" in html_txt.lower()
         and "Nerandomilast" in html_txt
         and "deepmind.google.com/science/alphagenome/atlas" in html_txt
         and "NCT04542161" in html_txt,
-        "Part B: docs/index.html is self-contained (zero external CDN scripts/CSS) with full interactive filters & data",
+        "Part B: docs/index.html is self-contained (zero CDN trackers) with all 10 local PDF links verified",
+        failures,
+    )
+    check(
+        dmf_d.get("boxed") is False
+        and dmf_d.get("approved") is True
+        and dmf_d.get("zero_trials") is True
+        and drf_d.get("boxed") is False
+        and aml_d.get("approved") is False
+        and ptx_d.get("mecfs_n") == 0
+        and web_drugs.get("Abrocitinib", {}).get("faers") == "3948"
+        and web_drugs.get("Daratumumab", {}).get("faers") == "43812",
+        "Part B: docs/index.html drug payload accurate (DMF/DRF boxed=False, Amlexanox approved=False, PTX mecfs_n=0, Abrocitinib=3948, Daratumumab=43812)",
+        failures,
+    )
+    check(
+        all(v == "ok" for v in oaa_s.get("flags", {}).values())
+        and all(v == "ok" for v in cre_s.get("flags", {}).values())
+        and qct_s.get("flags", {}).get("ivabradine") == "danger"
+        and qct_s.get("flags", {}).get("fexofenadine") == "danger"
+        and coq_s.get("flags", {}).get("anticoag") == "danger"
+        and coq_s.get("flags", {}).get("pots") == "caution",
+        "Part B: docs/index.html supplement co-med flags accurate (Oxaloacetate & Creatine clean; Quercetin & CoQ10 hazards verified)",
         failures,
     )
 

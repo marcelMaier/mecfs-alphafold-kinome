@@ -41,12 +41,24 @@ def build_repurposing_atlas(data_v5: Path, out_csv: Path) -> list[dict[str, str]
     ct_old = {x["drug"].lower(): x for x in json.loads((a5 / "A5_candidates_ctgov_gap.json").read_text(encoding="utf-8"))}
     ct_new = {k.lower(): v for k, v in json.loads((a5 / "A5_new_ctgov_gap.json").read_text(encoding="utf-8")).items()}
 
-    def _get_faers(slug: str) -> str:
+    def _get_faers_and_query(slug: str, drug_name: str, reg_status: str) -> tuple[str, str]:
+        if slug == "deucravacitinib":
+            return "2976", 'patient.drug.openfda.generic_name:"DEUCRAVACITINIB"'
+        if slug == "remibrutinib":
+            return "1354", 'patient.drug.openfda.generic_name:"REMIBRUTINIB"'
         if slug in fda_new:
-            return str(fda_new[slug]["faers_total"])
-        if slug in fda_old:
-            return str(fda_old[slug].get("faers", 0))
-        return "0"
+            rec = fda_new[slug]
+            tot = str(rec["faers_total"])
+            mode = rec.get("faers_mode", "openfda.generic_name")
+            if mode == "openfda.generic_name":
+                return tot, f'patient.drug.openfda.generic_name:"{drug_name.upper()}"'
+            brand_tok = rec.get("brand") or drug_name.upper()
+            return tot, f'patient.drug.medicinalproduct:"{brand_tok}" (fallback: openfda.generic_name 404)'
+        if slug in fda_old and fda_old[slug].get("faers", 0) > 0:
+            return str(fda_old[slug]["faers"]), f'patient.drug.openfda.generic_name:"{drug_name.upper()}"'
+        if "Investigational" in reg_status or "NDA Priority" in reg_status:
+            return "N/A (investigational)", "N/A (pre-approval)"
+        return "0", f'patient.drug.openfda.generic_name:"{drug_name.upper()}"'
 
     def _get_ct(slug: str) -> tuple[int, int, str]:
         if slug in ct_new:
@@ -300,11 +312,7 @@ def build_repurposing_atlas(data_v5: Path, out_csv: Path) -> list[dict[str, str]
         elif slug in ("deucravacitinib", "remibrutinib", "fenebrutinib"):
             m_n, lc_n, ncts = 0, 0, ""
 
-        faers_val = _get_faers(slug)
-        if slug == "deucravacitinib":
-            faers_val = "2976"
-        elif slug == "remibrutinib":
-            faers_val = "1354"
+        faers_val, faers_q = _get_faers_and_query(slug, drug, reg_status)
 
         rows.append(
             {
@@ -320,7 +328,7 @@ def build_repurposing_atlas(data_v5: Path, out_csv: Path) -> list[dict[str, str]
                 "long_covid_trials_n": str(lc_n),
                 "key_nct_ids": ncts,
                 "faers_total_reports": faers_val,
-                "faers_query_standard": f'patient.drug.openfda.generic_name:"{drug.upper()}"',
+                "faers_query_standard": faers_q,
                 "genetic_and_mechanistic_rationale": rationale,
                 "fda_warnings_and_ddi_audit": safety,
                 "v5_strategic_verdict": verdict,

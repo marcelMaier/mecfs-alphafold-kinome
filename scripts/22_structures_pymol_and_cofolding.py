@@ -71,8 +71,8 @@ def build_pdb_inventory_csv(out_csv: Path) -> list[dict[str, str]]:
         ("2GCD", "v5_kinase_pdb", "Experimental_XRay", "TAOK2", "Q9UL54", "2.35", "STU (Staurosporine)", "TAOK2:Gly168 (DFG-1) + Staurosporine hinge H-bonds (105-108)", "v5 TAOK2 inhibitor complex"),
         ("6NZP", "v5_kinase_pdb", "Experimental_XRay", "TYK2_JH2", "P29597", "2.35", "LB7 (Deucravacitinib)", "TYK2 JH2:Ala671 small allosteric pocket (vs Val in JAK1/2/3) accommodates d3-methylamide", "v5 TYK2 positive co-folding benchmark"),
         ("8S9A", "v5_kinase_pdb", "Experimental_XRay", "TYK2_JH2", "P29597", "1.83", "ZSB (Zasocitinib/TAK-279)", "TYK2 JH2:Ala671 ultra-selective allosteric binding mode", "v5 TYK2 Ph3 next-gen structure"),
-        ("4L00", "v5_kinase_pdb", "Experimental_XRay", "JAK1_JH2", "P23458", "1.80", "Apo", "JAK1 JH2 bulky Val658/Val666 sterically clashes with TYK2 JH2 Ala671 ligands", "v5 JAK1 selectivity counter-structure"),
-        ("8BA3", "v5_kinase_pdb", "Experimental_XRay", "JAK2_JH2", "O60674", "1.40", "Q8U (Bemcentinib)", "JAK2 JH2 counter-structure verifying TYK2 Ala671 allosteric selectivity", "v5 JAK2 selectivity counter-structure"),
+        ("4L00", "v5_kinase_pdb", "Experimental_XRay", "JAK1_JH2", "P23458", "1.80", "Apo", "JAK1 JH2 bulky Val651 (1:1 structural homolog of TYK2:Ala671) sterically clashes with TYK2 JH2 ligands", "v5 JAK1 selectivity counter-structure"),
+        ("8BA3", "v5_kinase_pdb", "Experimental_XRay", "JAK2_JH2", "O60674", "1.40", "Q8U (Bemcentinib)", "JAK2 JH2 bulky Val610 (homolog of TYK2:Ala671) verifying TYK2 allosteric pocket selectivity", "v5 JAK2 selectivity counter-structure"),
         ("3FQS", "v5_kinase_pdb", "Experimental_XRay", "SYK", "P43405", "2.10", "585 (R406/Tamatinib)", "SYK hinge + DFG pocket with R406 (CHEMBL475251); dual SYK/TBK1 template", "v5 SYK/TBK1 dual-target reference"),
         ("6TFP", "v5_kinase_pdb", "Experimental_XRay", "BTK", "Q06187", "2.00", "N6Z (Remibrutinib/LOU064)", "BTK Cys481 covalent + H3 back-pocket (FDA approved CSU RHAPSIDO)", "v5 BTK Tier 1A Remibrutinib"),
         ("5VFI", "v5_kinase_pdb", "Experimental_XRay", "BTK", "Q06187", "1.59", "9AJ (Fenebrutinib/GDC-0853)", "BTK reversible non-covalent H3 back-pocket (spares Cys481; NDA Priority Review)", "v5 BTK Tier 1B Fenebrutinib"),
@@ -106,21 +106,19 @@ def _write_cofolding_bundle(
     smiles: str,
     metal_ccds: list[str] | None = None,
     control_note: str = "",
+    msa_free: bool = False,
 ) -> dict[str, object]:
     metal_ccds = metal_ccds or []
     chain_letters = ["Z", "M", "X", "Y"]
 
-    # 1. AlphaFold 3 JSON
+    # 1. AlphaFold 3 JSON (omits empty MSA/templates by default so AF3 data pipeline runs full MSA/templates)
+    prot_af3: dict[str, object] = {"id": "A", "sequence": seq}
+    if msa_free:
+        prot_af3["unpairedMsa"] = f">A\n{seq}\n"
+        prot_af3["pairedMsa"] = ""
+        prot_af3["templates"] = []
     af3_seqs: list[dict[str, object]] = [
-        {
-            "protein": {
-                "id": "A",
-                "sequence": seq,
-                "unpairedMsa": f">A\n{seq}\n",
-                "pairedMsa": "",
-                "templates": [],
-            }
-        },
+        {"protein": prot_af3},
         {"ligand": {"id": "L", "smiles": smiles}},
     ]
     for idx, ccd in enumerate(metal_ccds):
@@ -136,18 +134,23 @@ def _write_cofolding_bundle(
     af3_file = out_dir / f"{name}_af3.json"
     af3_file.write_text(json.dumps(af3_obj, indent=2) + "\n", encoding="utf-8")
 
-    # 2. Boltz-2 YAML
+    # 2. Boltz-2 YAML (omits `msa: empty` by default so `--use_msa_server` generates evolutionary MSAs)
     yaml_lines = [
         "version: 1",
         "sequences:",
         "  - protein:",
         "      id: A",
         f"      sequence: {seq}",
-        "      msa: empty",
-        "  - ligand:",
-        "      id: L",
-        f"      smiles: '{smiles}'",
     ]
+    if msa_free:
+        yaml_lines.append("      msa: empty")
+    yaml_lines.extend(
+        [
+            "  - ligand:",
+            "      id: L",
+            f"      smiles: '{smiles}'",
+        ]
+    )
     for idx, ccd in enumerate(metal_ccds):
         yaml_lines.extend(
             [
@@ -159,9 +162,12 @@ def _write_cofolding_bundle(
     boltz2_file = out_dir / f"{name}_boltz2.yaml"
     boltz2_file.write_text("\n".join(yaml_lines) + "\n", encoding="utf-8")
 
-    # 3. Boltz API JSON
+    # 3. Boltz API JSON (omits empty MSA by default so cloud boltz-2.1 computes full MSAs)
+    api_prot: dict[str, object] = {"type": "protein", "value": seq, "chain_ids": ["A"]}
+    if msa_free:
+        api_prot["msa"] = {"type": "empty"}
     api_entities: list[dict[str, object]] = [
-        {"type": "protein", "value": seq, "chain_ids": ["A"], "msa": {"type": "empty"}},
+        api_prot,
         {"type": "ligand_smiles", "value": smiles, "chain_ids": ["L"]},
     ]
     for idx, ccd in enumerate(metal_ccds):
@@ -181,6 +187,7 @@ def _write_cofolding_bundle(
         "seq_len": len(seq),
         "smiles": smiles,
         "metal_cofactors": metal_ccds,
+        "msa_mode": "msa_free_single_seq" if msa_free else "msa_enabled_default",
         "control_note": control_note,
         "af3_json": f"cofolding/{af3_file.name}",
         "boltz2_yaml": f"cofolding/{boltz2_file.name}",
@@ -188,7 +195,7 @@ def _write_cofolding_bundle(
     }
 
 
-def package_cofolding_inputs(data_dir: Path, out_dir: Path) -> list[dict[str, object]]:
+def package_cofolding_inputs(data_dir: Path, out_dir: Path, *, msa_free: bool = False) -> list[dict[str, object]]:
     """Build clean relative-path cofolding/ directory with all 9 complexes + 2 controls."""
     v4_seqs = data_dir / "v4" / "drug_design" / "seqs"
     v5 = data_dir / "v5"
@@ -225,6 +232,7 @@ def package_cofolding_inputs(data_dir: Path, out_dir: Path) -> list[dict[str, ob
             seq=seq,
             smiles=smi,
             control_note="Primary complex" if "TYK2" not in item["name"] else "Positive benchmark vs PDB 6NZP (deuterated d3)",
+            msa_free=msa_free,
         )
         manifest.append(rec)
 
@@ -239,6 +247,7 @@ def package_cofolding_inputs(data_dir: Path, out_dir: Path) -> list[dict[str, ob
                     seq=grk5_rh_kin,
                     smiles=smi,
                     control_note="Structural control: preserves RH-domain packing onto kinase N/C-lobes (15-543 vs 180-520)",
+                    msa_free=msa_free,
                 )
             )
 
@@ -254,6 +263,7 @@ def package_cofolding_inputs(data_dir: Path, out_dir: Path) -> list[dict[str, ob
                     seq=seq,
                     smiles=protiated_smi,
                     control_note="Isotope-stripped control: identical heavy-atom pose to 6NZP without [2H] deuterium atoms",
+                    msa_free=msa_free,
                 )
             )
 
@@ -268,6 +278,7 @@ def package_cofolding_inputs(data_dir: Path, out_dir: Path) -> list[dict[str, ob
             smiles=ner_smiles,
             metal_ccds=["ZN", "MG"],
             control_note="9th primary complex: includes catalytic bimetallic ZN + MG ions; PrecisionLife PDE4B combinatorial genetics (PMID:42015188)",
+            msa_free=msa_free,
         )
     )
 
@@ -302,8 +313,10 @@ This directory contains clean, portable, preflight-validated protein-ligand co-f
 
 ## Quickstart Usage
 
+All `*_boltz2.yaml`, `*_af3.json`, and `*_boltz_api.json` inputs omit `msa: empty` by default so **full evolutionary MSAs and templates** run automatically for maximum binding-pocket accuracy (for CPU-only single-sequence tests without an MSA server, regenerate with `--msa-free` or add `msa: empty` under the `protein:` block).
+
 ```bash
-# Example with Boltz-2 (MIT License, local GPU):
+# Example with Boltz-2 (MIT License, local GPU + MSA server):
 boltz predict cofolding/PDE4B_NERANDOMILAST_boltz2.yaml --use_msa_server
 
 # Benchmark recovery check against experimental PDB 6NZP (TYK2 JH2 + Deucravacitinib):
@@ -386,8 +399,8 @@ def render_pymol_pockets(data_dir: Path, pymol_out_dir: Path) -> list[Path]:
     cmd.load(str(v4_pdb / "pdb_00004im0.cif.gz"), "tbk1_1fv")
     assert cmd.count_atoms("tbk1_bx7") > 0 and cmd.count_atoms("tbk1_1fv") > 0
     cmd.remove("solvent")
-    cmd.remove("tbk1_bx7 and not (chain A or (resn BX7 and chain C))")
-    cmd.remove("tbk1_1fv and not (chain A or resn 1FV)")
+    cmd.remove("tbk1_bx7 and not chain A")
+    cmd.remove("tbk1_1fv and not chain A")
     cmd.super("tbk1_1fv and chain A and polymer", "tbk1_bx7 and chain A and polymer")
     cmd.hide("everything")
     cmd.show("cartoon", "polymer")
@@ -435,8 +448,8 @@ def render_pymol_pockets(data_dir: Path, pymol_out_dir: Path) -> list[Path]:
     cmd.load(str(v5_t3 / "pdb_00002gcd.cif.gz"), "taok2")
     assert cmd.count_atoms("taok3") > 0 and cmd.count_atoms("taok2") > 0
     cmd.remove("solvent")
-    cmd.remove("taok3 and not (chain A or resn ADP or resn MG)")
-    cmd.remove("taok2 and not (chain A or (resn STU and chain C))")
+    cmd.remove("taok3 and not chain A")
+    cmd.remove("taok2 and not chain A")
     cmd.super("taok2 and chain A and polymer", "taok3 and chain A and polymer")
     cmd.hide("everything")
     cmd.show("cartoon", "polymer")
@@ -458,13 +471,13 @@ def render_pymol_pockets(data_dir: Path, pymol_out_dir: Path) -> list[Path]:
     cmd.turn("x", 10)
     _finish("pocket_04_TAOK3_vs_TAOK2")
 
-    # 5. TYK2 JH2 (6NZP, Deucravacitinib LB7, Ala671) vs JAK1 JH2 (4L00, apo, bulky Val)
+    # 5. TYK2 JH2 (6NZP, Deucravacitinib LB7, Ala671) vs JAK1 JH2 (4L00, apo, bulky Val651)
     _setup_scene()
     cmd.load(str(v5_a4 / "pdb_00006nzp.cif.gz"), "tyk2")
     cmd.load(str(v5_a4 / "pdb_00004l00.cif.gz"), "jak1")
     assert cmd.count_atoms("tyk2") > 0 and cmd.count_atoms("jak1") > 0
     cmd.remove("solvent")
-    cmd.remove("tyk2 and not (chain A or (resn LB7 and chain C))")
+    cmd.remove("tyk2 and not chain A")
     cmd.remove("jak1 and not chain A")
     cmd.super("jak1 and chain A and polymer", "tyk2 and chain A and polymer")
     cmd.hide("everything")
@@ -473,10 +486,10 @@ def render_pymol_pockets(data_dir: Path, pymol_out_dir: Path) -> list[Path]:
     cmd.color("lightpink", "jak1 and polymer")
     cmd.show("sticks", "tyk2 and resn LB7")
     cmd.color("brightorange", "tyk2 and resn LB7 and elem C")
-    cmd.show("sticks", "tyk2 and chain A and resi 671+670+668+680")
-    cmd.color("violetpurple", "tyk2 and chain A and resi 671+670+668+680 and elem C")
-    cmd.show("sticks", "jak1 and chain A and resi 658+665+666")
-    cmd.color("firebrick", "jak1 and chain A and resi 658+665+666 and elem C")
+    cmd.show("sticks", "tyk2 and chain A and resi 671+670+668+694")
+    cmd.color("violetpurple", "tyk2 and chain A and resi 671+670+668+694 and elem C")
+    cmd.show("sticks", "jak1 and chain A and resi 651+650+648")
+    cmd.color("firebrick", "jak1 and chain A and resi 651+650+648 and elem C")
     cmd.zoom("tyk2 and (resn LB7 or (chain A and resi 671))", buffer=5.0)
     cmd.turn("y", 20)
     cmd.turn("x", -10)
@@ -513,10 +526,11 @@ def main() -> int:
     parser.add_argument("--data-dir", type=Path, default=_default_data_dir(), help="Root data directory containing v4/ and v5/")
     parser.add_argument("--render-pymol", action="store_true", help="Render 6 ray-traced 3D pocket PNGs + .pse via PyMOL")
     parser.add_argument("--pymol-out", type=Path, default=None, help="Output directory for PyMOL PNGs/.pse")
+    parser.add_argument("--msa-free", action="store_true", help="Emit single-sequence msa:empty files for CPU-only runs")
     args = parser.parse_args()
 
     inv = build_pdb_inventory_csv(REPO_ROOT / "results/v5/MECFS_v5_Structural_PDB_Inventory_and_Pockets.csv")
-    man = package_cofolding_inputs(args.data_dir, REPO_ROOT / "cofolding")
+    man = package_cofolding_inputs(args.data_dir, REPO_ROOT / "cofolding", msa_free=args.msa_free)
     print(f"Track A4 core complete: {len(inv)} structures (21 PDBs + 2 AFDB v6), {len(man)} cofolding bundles", flush=True)
 
     if args.render_pymol:

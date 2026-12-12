@@ -35,9 +35,13 @@ def read_csv(rel_path: str) -> list[dict[str, str]]:
 
 
 def _supp_comed_flags(row: dict[str, str]) -> dict[str, str]:
-    """Derive per-comedication risk level ('danger'|'caution'|'ok') from audited CSV warnings."""
+    """Explicitly derive per-comedication risk level ('danger'|'caution'|'ok') from audited CSV warnings.
+
+    Avoids naive positive substring matching that false-triggers on negated warnings such as
+    'no major CYP450/P-gp DDIs known with ivabradine, beta-blockers' (Oxaloacetate) or
+    'zero CYP/P-gp DDIs' (Creatine).
+    """
     name = row["supplement"].lower()
-    warn = (row["mecfs_ddi_and_safety_warnings"] + " " + row["verdict_for_patients_and_trials"]).lower()
     flags = {
         "ivabradine": "ok",
         "betablocker": "ok",
@@ -47,37 +51,35 @@ def _supp_comed_flags(row: dict[str, str]) -> dict[str, str]:
         "fexofenadine": "ok",
     }
     if "quercetin" in name:
+        # CYP3A4, CYP2C8, OATP & P-gp inhibitor -> HIGH HAZARD with Ivabradine & Fexofenadine; alters beta-blockers, DOACs, POTS meds
         flags["ivabradine"] = "danger"
-        flags["betablocker"] = "caution"
         flags["fexofenadine"] = "danger"
-        flags["pots"] = "caution"
-        flags["anticoag"] = "caution"
-    if "n-acetylcysteine" in name or "(nac)" in name:
-        flags["mcas"] = "danger"
-    if "coq10" in name or "coenzyme q10" in name:
-        flags["anticoag"] = "danger"
-    if "b-complex" in name or "vitamin b6" in warn:
-        flags["pots"] = "caution" if "neuropathy" in warn else flags["pots"]
-    if "ribose" in name:
-        flags["pots"] = "caution"
-    if "lipoic" in name:
-        flags["pots"] = "caution"
-    if "carnitine" in name:
-        flags["anticoag"] = "caution"
-    if "melatonin" in name:
-        flags["anticoag"] = "caution"
         flags["betablocker"] = "caution"
-    if "vitamin d" in name and "thiazide" in warn:
-        flags["pots"] = "ok"
-    if "ivabradine" in warn and flags["ivabradine"] == "ok":
-        flags["ivabradine"] = "caution"
-    if ("warfarin" in warn or "anticoag" in warn) and flags["anticoag"] == "ok":
         flags["anticoag"] = "caution"
-    if ("mcas" in warn or "histamine" in warn) and flags["mcas"] == "ok":
-        flags["mcas"] = "caution"
-    if ("fexofenadine" in warn or "oatp" in warn or "p-gp" in warn) and flags["fexofenadine"] == "ok":
+        flags["pots"] = "caution"
+    elif "n-acetylcysteine" in name or "(nac)" in name:
+        # Histamine liberator & DAO inhibitor -> CRITICAL MCAS HAZARD
+        flags["mcas"] = "danger"
+    elif "coq10" in name or "coenzyme q10" in name:
+        # Vitamin K2 analog -> antagonizes warfarin/coumarins; mild BP drop (orthostatic caution)
+        flags["anticoag"] = "danger"
+        flags["pots"] = "caution"
+    elif "b-complex" in name or "b12" in name:
+        # High-dose B6 in OTC B-complexes -> sensory small-fiber neuropathy risk (overlaps POTS/ME/CFS SFN)
+        flags["pots"] = "caution"
+    elif "carnitine" in name:
+        # May potentiate warfarin; thyroid hormone uptake antagonism
+        flags["anticoag"] = "caution"
+    elif "luteolin" in name:
+        # Concentrated flavonoid inhibits CYP1A2/CYP2C9/UGTs/P-gp (milder than quercetin; warfarin/narrow-TI caution)
+        flags["anticoag"] = "caution"
         flags["fexofenadine"] = "caution"
-    if ("beta-blocker" in warn or "betablocker" in warn or "propranolol" in warn) and flags["betablocker"] == "ok":
+    elif "lipoic" in name or "ribose" in name:
+        # Transient blood-glucose lowering / hypoglycemia can worsen orthostatic symptoms in POTS
+        flags["pots"] = "caution"
+    elif "melatonin" in name:
+        # Mild BP/anticoagulant & beta-blocker circadian/BP interactions; CYP1A2 substrate
+        flags["anticoag"] = "caution"
         flags["betablocker"] = "caution"
     return flags
 
@@ -162,16 +164,26 @@ def build_unified_drugs() -> list[dict[str, object]]:
             continue
         seen.add(k)
         reg = r["EU_DE_Approval_Status"]
-        approved = any(tok in reg for tok in ("EMA", "DE approved", "FDA", "Approved", "EU")) and "Unapproved" not in reg and "Not approved" not in reg
-        bw_str = r["FDA_Boxed_Warning"].lower()
-        boxed = not (bw_str.startswith("none") or bw_str.startswith("no ") or bw_str == "no")
+        reg_l = reg.lower()
+        approved = (
+            any(tok in reg_l for tok in ("ema/de approved", "fda approved", "eu/de generic"))
+            and "eu/us not approved" not in reg_l
+            and "unapproved" not in reg_l
+        )
+        bw_str = r["FDA_Boxed_Warning"].strip().lower()
+        boxed = not (
+            bw_str in ("false", "none", "no", "n/a")
+            or bw_str.startswith(("false", "none", "no "))
+        )
         ddi_raw = r["ME_CFS_CoMed_DDI_Score_1to5"].split("/")[0].strip()
         try:
             ddi_val = float(ddi_raw)
         except Exception:
             ddi_val = 3.0
         ct_txt = r["CTgov_MECFS_LC_Status"].lower()
-        zero_t = "0 me/cfs" in ct_txt and ("0 lc" in ct_txt or "0 long covid" in ct_txt)
+        m_n = 0 if "0 me/cfs" in ct_txt else 1
+        lc_n = 0 if ("0 lc" in ct_txt or "0 long covid" in ct_txt) else 1
+        zero_t = (m_n == 0 and lc_n == 0)
         unified.append(
             {
                 "drug": r["Drug_Name"],
@@ -184,8 +196,8 @@ def build_unified_drugs() -> list[dict[str, object]]:
                 "boxed": boxed,
                 "ddi": ddi_val,
                 "endotypes": "E1 / E3 / E4 (v3 Kinome)",
-                "mecfs_n": 0 if zero_t else 1,
-                "lc_n": 0 if zero_t else 1,
+                "mecfs_n": m_n,
+                "lc_n": lc_n,
                 "zero_trials": zero_t,
                 "faers": r["OpenFDA_FAERS_Total_Reports"],
                 "rationale": r["PK_Unbound_Target_Engagement"],
@@ -332,6 +344,7 @@ body {{
   background: var(--bg);
   color: var(--text);
   line-height: 1.5;
+  overflow-x: clip;
 }}
 header {{
   background: linear-gradient(135deg, var(--navy-dark) 0%, var(--navy) 58%, var(--teal) 100%);
@@ -394,7 +407,7 @@ header {{
   margin: 0.9rem auto 0;
   padding: 0 1rem;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(155px, 100%), 1fr));
   gap: 0.7rem;
 }}
 .kpi {{
@@ -462,8 +475,9 @@ input[type="search"], select {{
   font-size: 0.87rem;
   background: #fff;
   color: var(--text);
+  max-width: 100%;
 }}
-input[type="search"] {{ min-width: 240px; flex: 1; }}
+input[type="search"] {{ min-width: 0; flex: 1 1 210px; width: 100%; }}
 .chip-check {{
   display: inline-flex;
   align-items: center;
@@ -484,7 +498,7 @@ input[type="search"] {{ min-width: 240px; flex: 1; }}
 }}
 .grid-cards {{
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr));
   gap: 0.85rem;
 }}
 .card {{
@@ -495,6 +509,8 @@ input[type="search"] {{ min-width: 240px; flex: 1; }}
   display: flex;
   flex-direction: column;
   gap: 0.45rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }}
 .card.hazard {{ border-left: 5px solid var(--danger-bd); background: #fffafa; }}
 .card.caution {{ border-left: 5px solid var(--warn-bd); background: #fffdf5; }}
@@ -513,7 +529,8 @@ input[type="search"] {{ min-width: 240px; flex: 1; }}
   border-radius: 999px;
   font-size: 0.72rem;
   font-weight: 700;
-  white-space: nowrap;
+  white-space: normal;
+  max-width: 100%;
 }}
 .b-ok {{ background: var(--ok-bg); color: var(--ok-tx); border: 1px solid #a7f3d0; }}
 .b-warn {{ background: var(--warn-bg); color: var(--warn-tx); border: 1px solid #fde68a; }}
@@ -536,7 +553,7 @@ tbody tr:nth-child(even) {{ background: #f8fafc; }}
 a {{ color: #0369a1; }}
 .pdf-grid {{
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
   gap: 0.85rem;
 }}
 .pdf-card {{
@@ -614,7 +631,7 @@ pre.cite-box {{
 
 <section class="kpi-strip">
   <div class="kpi"><div class="val">16</div><div class="lbl" data-i18n="kpi1">Geprüfte Supplements + Co-Med-DDI</div></div>
-  <div class="kpi"><div class="val" id="kpi-drugs">47</div><div class="lbl" data-i18n="kpi2">Medikamente (v3+v4+v5 Atlas)</div></div>
+  <div class="kpi"><div class="val" id="kpi-drugs">{len(drugs)}</div><div class="lbl" data-i18n="kpi2">Medikamente (v3+v4+v5 Atlas)</div></div>
   <div class="kpi"><div class="val">289</div><div class="lbl" data-i18n="kpi3">ME/CFS-Studien (0/38 Suppl.-Ergebn.)</div></div>
   <div class="kpi"><div class="val">36</div><div class="lbl" data-i18n="kpi4">AlphaGenome Atlas Varianten (LD-geprüft)</div></div>
   <div class="kpi"><div class="val">21 PDBs</div><div class="lbl" data-i18n="kpi5">3D-Kristalle + 11 Co-Folding-Pakete</div></div>
@@ -645,14 +662,14 @@ pre.cite-box {{
         <label class="chip-check"><input type="checkbox" class="comed-cb" value="fexofenadine" onchange="renderSupps()"> Fexofenadin / Fexofenadine</label>
       </div>
       <div class="control-row">
-        <input type="search" id="supp-search" placeholder="Suche Supplement, Mechanismus oder PMID..." oninput="renderSupps()" />
+        <input type="search" id="supp-search" data-i18n-placeholder="ph_supp" placeholder="Suche Supplement, Mechanismus oder PMID..." oninput="renderSupps()" />
         <select id="supp-tier" onchange="renderSupps()">
           <option value="all" data-i18n="opt_all_tiers">Alle Evidenzstufen</option>
-          <option value="signal">Early Signal / Tier 1</option>
-          <option value="deficiency">Deficiency Repletion</option>
-          <option value="weak">Mixed / Confounded</option>
-          <option value="null">Proven NULL (DB-RCT)</option>
-          <option value="untested">Untested / Preclinical</option>
+          <option value="signal" data-i18n="opt_signal">Frühes Signal / Tier 1</option>
+          <option value="deficiency" data-i18n="opt_def">Mangelausgleich</option>
+          <option value="weak" data-i18n="opt_weak">Gemischt / Verzerrt</option>
+          <option value="null" data-i18n="opt_null">Belegt NULL (DB-RCT)</option>
+          <option value="untested" data-i18n="opt_untested">Ungetestet / Präklinisch</option>
         </select>
         <span id="supp-count" class="meta-line"></span>
       </div>
@@ -664,9 +681,9 @@ pre.cite-box {{
   <section id="tab-drugs" class="panel">
     <div class="controls">
       <div class="control-row">
-        <input type="search" id="drug-search" placeholder="Suche Wirkstoff, Target (PDE4B, TYK2, BTK, NRF2...), Endotyp..." oninput="renderDrugs()" />
+        <input type="search" id="drug-search" data-i18n-placeholder="ph_drug" placeholder="Suche Wirkstoff, Target (PDE4B, TYK2, BTK, NRF2...), Endotyp..." oninput="renderDrugs()" />
         <select id="drug-endo" onchange="renderDrugs()">
-          <option value="all">All Endotypes (E1–E7)</option>
+          <option value="all" data-i18n="opt_all_endo">Alle Endotypen (E1–E7)</option>
           <option value="E1">E1 (Mito / Innate / Vascular)</option>
           <option value="E2">E2 (PEM Myopathy / Na+)</option>
           <option value="E3">E3 (Type-I IFN / AutoAb)</option>
@@ -676,7 +693,7 @@ pre.cite-box {{
           <option value="E7">E7 (Endothelial / Pain)</option>
         </select>
         <select id="drug-ddi" onchange="renderDrugs()">
-          <option value="0">Min DDI: All</option>
+          <option value="0" data-i18n="opt_ddi_all">Min. DDI: Alle</option>
           <option value="3.5">Min DDI &ge; 3.5 / 5</option>
           <option value="4.0">Min DDI &ge; 4.0 / 5</option>
         </select>
@@ -698,13 +715,13 @@ pre.cite-box {{
     <h2 style="color:var(--navy);" data-i18n="h_trials">ClinicalTrials.gov ME/CFS-Register-Audit (N = 289 interventionelle Studien)</h2>
     <div class="controls">
       <div class="control-row">
-        <input type="search" id="trial-search" placeholder="Suche NCT-ID, Titel, Wirkstoff..." oninput="renderTrials()" />
+        <input type="search" id="trial-search" data-i18n-placeholder="ph_trial" placeholder="Suche NCT-ID, Titel, Wirkstoff..." oninput="renderTrials()" />
         <select id="trial-filter" onchange="renderTrials()">
-          <option value="all">All 289 Trials</option>
-          <option value="results">Has Results Posted (25 / 289 = 8.7%)</option>
-          <option value="supp">Dietary Supplements (38 trials; 0/38 results!)</option>
-          <option value="stopped">Truly Stopped / Terminated (18)</option>
-          <option value="drug">Phase 2 / Phase 3</option>
+          <option value="all" data-i18n="opt_tr_all">Alle 289 Studien</option>
+          <option value="results" data-i18n="opt_tr_res">Mit Ergebnissen (25 / 289 = 8,7 %)</option>
+          <option value="supp" data-i18n="opt_tr_supp">Nahrungsergänzungsmittel (38 Studien; 0/38 Ergebn.!)</option>
+          <option value="stopped" data-i18n="opt_tr_stop">Abgebrochen / Beendet (18)</option>
+          <option value="drug" data-i18n="opt_tr_p23">Phase 2 / Phase 3</option>
         </select>
         <span id="trial-count" class="meta-line"></span>
       </div>
@@ -723,12 +740,12 @@ pre.cite-box {{
   <section id="tab-ag" class="panel">
     <div class="controls">
       <div class="control-row">
-        <input type="search" id="ag-search" placeholder="Filter rsID, Gen (TAOK3, STAU1, CSE1L, CA10, CCPG1, RSL24D1...), Status..." oninput="renderAG()" />
+        <input type="search" id="ag-search" data-i18n-placeholder="ph_ag" placeholder="Filter rsID, Gen (TAOK3, STAU1, CSE1L, CA10, CCPG1, RSL24D1...), Status..." oninput="renderAG()" />
         <select id="ag-set" onchange="renderAG()">
-          <option value="all">All 36 Variants (10 v4 Leads + 26 v5 SuSiE)</option>
-          <option value="v5_SuSiE_FineMap">v5 SuSiE LD-Verified (26)</option>
-          <option value="v4_DecodeME_Lead">v4 DecodeME Lead Variants (10)</option>
-          <option value="ag2only">AG1-Null but AG2-Active (3)</option>
+          <option value="all" data-i18n="opt_ag_all">Alle 36 Varianten (10 v4-Leads + 26 v5-SuSiE)</option>
+          <option value="v5_SuSiE_FineMap" data-i18n="opt_ag_v5">v5 SuSiE LD-verifiziert (26)</option>
+          <option value="v4_DecodeME_Lead" data-i18n="opt_ag_v4">v4 DecodeME Lead-Varianten (10)</option>
+          <option value="ag2only" data-i18n="opt_ag_2only">AG1-Null aber AG2-Aktiv (3)</option>
         </select>
         <span id="ag-count" class="meta-line"></span>
       </div>
@@ -866,6 +883,26 @@ const I18N = {{
     cb_bb: "Betablocker",
     cb_ac: "Blutverdünner / Warfarin",
     opt_all_tiers: "Alle Evidenzstufen",
+    opt_signal: "Frühes Signal / Tier 1",
+    opt_def: "Mangelausgleich",
+    opt_weak: "Gemischt / Verzerrt",
+    opt_null: "Belegt NULL (DB-RCT)",
+    opt_untested: "Ungetestet / Präklinisch",
+    opt_all_endo: "Alle Endotypen (E1–E7)",
+    opt_ddi_all: "Min. DDI: Alle",
+    opt_tr_all: "Alle 289 Studien",
+    opt_tr_res: "Mit Ergebnissen (25 / 289 = 8,7 %)",
+    opt_tr_supp: "Nahrungsergänzungsmittel (38 Studien; 0/38 Ergebn.!)",
+    opt_tr_stop: "Abgebrochen / Beendet (18)",
+    opt_tr_p23: "Phase 2 / Phase 3",
+    opt_ag_all: "Alle 36 Varianten (10 v4-Leads + 26 v5-SuSiE)",
+    opt_ag_v5: "v5 SuSiE LD-verifiziert (26)",
+    opt_ag_v4: "v4 DecodeME Lead-Varianten (10)",
+    opt_ag_2only: "AG1-Null aber AG2-Aktiv (3)",
+    ph_supp: "Suche Supplement, Mechanismus oder PMID...",
+    ph_drug: "Suche Wirkstoff, Target (PDE4B, TYK2, BTK, NRF2...), Endotyp...",
+    ph_trial: "Suche NCT-ID, Titel, Wirkstoff...",
+    ph_ag: "Filter rsID, Gen (TAOK3, STAU1, CSE1L, CA10, CCPG1, RSL24D1...), Status...",
     cb_app: "Nur FDA/EMA-zugelassen",
     cb_nb: "Kein Boxed Warning",
     cb_zt: "Nur 0 ME/CFS & 0 LC Studien (0|0)",
@@ -892,6 +929,26 @@ const I18N = {{
     cb_bb: "Beta-blockers",
     cb_ac: "Anticoagulants / Warfarin",
     opt_all_tiers: "All Evidence Tiers",
+    opt_signal: "Early Signal / Tier 1",
+    opt_def: "Deficiency Repletion",
+    opt_weak: "Mixed / Confounded",
+    opt_null: "Proven NULL (DB-RCT)",
+    opt_untested: "Untested / Preclinical",
+    opt_all_endo: "All Endotypes (E1–E7)",
+    opt_ddi_all: "Min DDI: All",
+    opt_tr_all: "All 289 Trials",
+    opt_tr_res: "Has Results Posted (25 / 289 = 8.7%)",
+    opt_tr_supp: "Dietary Supplements (38 trials; 0/38 results!)",
+    opt_tr_stop: "Truly Stopped / Terminated (18)",
+    opt_tr_p23: "Phase 2 / Phase 3",
+    opt_ag_all: "All 36 Variants (10 v4 Leads + 26 v5 SuSiE)",
+    opt_ag_v5: "v5 SuSiE LD-Verified (26)",
+    opt_ag_v4: "v4 DecodeME Lead Variants (10)",
+    opt_ag_2only: "AG1-Null but AG2-Active (3)",
+    ph_supp: "Search supplement, mechanism, or PMID...",
+    ph_drug: "Search drug, target (PDE4B, TYK2, BTK, NRF2...), endotype...",
+    ph_trial: "Search NCT ID, title, intervention...",
+    ph_ag: "Filter rsID, gene (TAOK3, STAU1, CSE1L, CA10, CCPG1, RSL24D1...), status...",
     cb_app: "FDA / EMA Approved Only",
     cb_nb: "No Boxed Warning",
     cb_zt: "0 ME/CFS & 0 Long COVID Trials Only (0|0)",
@@ -914,8 +971,15 @@ function setLang(l) {{
     const k = el.getAttribute('data-i18n');
     if (I18N[l][k]) el.innerHTML = I18N[l][k];
   }});
+  document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {{
+    const k = el.getAttribute('data-i18n-placeholder');
+    if (I18N[l][k]) el.setAttribute('placeholder', I18N[l][k]);
+  }});
   renderSupps();
   renderDrugs();
+  renderEndos();
+  renderTrials();
+  renderAG();
 }}
 
 function switchTab(id) {{
@@ -1028,10 +1092,10 @@ function renderDrugs() {{
         ${{zeroBadge}}
         <span class="badge b-slate">${{esc(d.endotypes)}}</span>
       </div>
-      <div class="meta-line"><strong>Target:</strong> ${{esc(d.mechanism)}} · <strong>FAERS:</strong> ${{esc(d.faers)}}</div>
-      <div class="card-body"><strong>Rationale:</strong> ${{esc(d.rationale)}}</div>
-      <div class="card-body"><strong>FDA Safety &amp; DDI:</strong> ${{esc(d.safety)}}</div>
-      <div class="meta-line"><strong>Verdict:</strong> ${{esc(d.verdict)}}</div>
+      <div class="meta-line"><strong>${{LANG==='de'?'Ziel':'Target'}}:</strong> ${{esc(d.mechanism)}} · <strong>FAERS:</strong> ${{esc(d.faers)}}</div>
+      <div class="card-body"><strong>${{LANG==='de'?'Begründung':'Rationale'}}:</strong> ${{esc(d.rationale)}}</div>
+      <div class="card-body"><strong>${{LANG==='de'?'FDA-Sicherheit &amp; DDI':'FDA Safety &amp; DDI'}}:</strong> ${{esc(d.safety)}}</div>
+      <div class="meta-line"><strong>${{LANG==='de'?'Fazit':'Verdict'}}:</strong> ${{esc(d.verdict)}}</div>
     </article>`;
   }}).join('');
 }}

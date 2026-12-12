@@ -38,16 +38,17 @@ FDA_DIR.mkdir(parents=True, exist_ok=True)
 PYTHON_EXE = (os.environ.get("MECFS_PYTHON") or "").strip() or sys.executable
 UV_PY = ["uv", "run", "--python", PYTHON_EXE] if shutil.which("uv") else [PYTHON_EXE]
 
+# Standardized v3/v5 OpenFDA FAERS query syntax (patient.drug.openfda.generic_name)
 DRUGS = [
-    ("dimethyl_fumarate", 'patient.drug.openfda.generic_name.exact:"DIMETHYL FUMARATE"', 'openfda.generic_name.exact:"DIMETHYL FUMARATE"'),
-    ("diroximel_fumarate", 'patient.drug.openfda.generic_name.exact:"DIROXIMEL FUMARATE"', 'openfda.generic_name.exact:"DIROXIMEL FUMARATE"'),
-    ("fostamatinib", 'patient.drug.openfda.generic_name.exact:"FOSTAMATINIB DISODIUM"', 'openfda.generic_name.exact:"FOSTAMATINIB DISODIUM"'),
-    ("omaveloxolone", 'patient.drug.openfda.generic_name.exact:"OMAVELOXOLONE"', 'openfda.generic_name.exact:"OMAVELOXOLONE"'),
-    ("sodium_phenylbutyrate", 'patient.drug.openfda.generic_name.exact:"SODIUM PHENYLBUTYRATE"', 'openfda.generic_name.exact:"SODIUM PHENYLBUTYRATE"'),
-    ("roflumilast", 'patient.drug.openfda.generic_name.exact:"ROFLUMILAST"', 'openfda.generic_name.exact:"ROFLUMILAST"'),
-    ("pentoxifylline", 'patient.drug.openfda.generic_name.exact:"PENTOXIFYLLINE"', 'openfda.generic_name.exact:"PENTOXIFYLLINE"'),
-    ("paroxetine", 'patient.drug.openfda.generic_name.exact:"PAROXETINE HYDROCHLORIDE"', 'openfda.generic_name.exact:"PAROXETINE HYDROCHLORIDE"'),
-    ("trazodone", 'patient.drug.openfda.generic_name.exact:"TRAZODONE HYDROCHLORIDE"', 'openfda.generic_name.exact:"TRAZODONE HYDROCHLORIDE"'),
+    ("dimethyl_fumarate", 'patient.drug.openfda.generic_name:"DIMETHYL FUMARATE"', 'openfda.generic_name:"DIMETHYL FUMARATE"'),
+    ("diroximel_fumarate", 'patient.drug.openfda.generic_name:"DIROXIMEL FUMARATE"', 'openfda.generic_name:"DIROXIMEL FUMARATE"'),
+    ("fostamatinib", 'patient.drug.openfda.generic_name:"FOSTAMATINIB"', 'openfda.generic_name:"FOSTAMATINIB"'),
+    ("omaveloxolone", 'patient.drug.openfda.generic_name:"OMAVELOXOLONE"', 'openfda.generic_name:"OMAVELOXOLONE"'),
+    ("sodium_phenylbutyrate", 'patient.drug.openfda.generic_name:"SODIUM PHENYLBUTYRATE"', 'openfda.generic_name:"SODIUM PHENYLBUTYRATE"'),
+    ("roflumilast", 'patient.drug.openfda.generic_name:"ROFLUMILAST"', 'openfda.generic_name:"ROFLUMILAST"'),
+    ("pentoxifylline", 'patient.drug.openfda.generic_name:"PENTOXIFYLLINE"', 'openfda.generic_name:"PENTOXIFYLLINE"'),
+    ("paroxetine", 'patient.drug.openfda.generic_name:"PAROXETINE"', 'openfda.generic_name:"PAROXETINE"'),
+    ("trazodone", 'patient.drug.openfda.generic_name:"TRAZODONE"', 'openfda.generic_name:"TRAZODONE"'),
 ]
 
 OPENFDA = _resolve_cli("OPENFDA_CLI", "openfda_query.py")

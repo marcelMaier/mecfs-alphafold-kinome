@@ -293,7 +293,20 @@ def build_tki_clinical_matrix(data_v5: Path, out_csv: Path) -> list[dict[str, st
             lc_n = 1
             lc_ncts = "NCT06597396(ACTIVE_NOT_RECRUITING:Post-COVID)"
 
-        faers_tot = str(fda.get("faers_total", 0)) if fda else "0"
+        is_approved = "FDA Approved" in reg_status
+        faers_tot_val = fda.get("faers_total") if fda else None
+        if faers_tot_val is None and is_approved:
+            raw_faers_p = a2 / "openfda" / f"faers_tot_{dk}.json"
+            if raw_faers_p.exists():
+                raw_faers = json.loads(raw_faers_p.read_text(encoding="utf-8"))
+                faers_tot_val = raw_faers.get("meta", {}).get("results", {}).get("total")
+        if is_approved and faers_tot_val is not None:
+            faers_tot = str(int(faers_tot_val))
+            faers_q = f'patient.drug.openfda.generic_name:"{drug.upper()}"'
+        else:
+            faers_tot = "N/A (investigational)"
+            faers_q = "N/A (pre-approval)"
+
         rows.append(
             {
                 "drug": drug,
@@ -309,7 +322,7 @@ def build_tki_clinical_matrix(data_v5: Path, out_csv: Path) -> list[dict[str, st
                 "mecfs_nct_ids": mecfs_ncts,
                 "long_covid_nct_ids": lc_ncts,
                 "faers_total_reports": faers_tot,
-                "faers_query_standard": f'patient.drug.openfda.generic_name:"{drug.upper()}"',
+                "faers_query_standard": faers_q,
                 "key_fda_warnings_and_safety": warnings,
                 "ddi_and_mecfs_comed_notes": ddi_notes,
             }

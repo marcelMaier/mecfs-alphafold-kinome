@@ -73,7 +73,7 @@ CSS_TEMPLATE = """
 }
 @page wide {
     size: A4 landscape;
-    margin: 12mm 12mm 15mm 12mm;
+    margin: 10mm 11mm 13mm 11mm;
     @bottom-right {
         content: "__PAGE_LABEL__ " counter(page) " / " counter(pages);
         font-family: "Segoe UI", Arial, sans-serif;
@@ -96,7 +96,7 @@ body {
     margin: 0;
     padding: 0;
 }
-body.plain-guide { font-size: 9.6pt; line-height: 1.52; }
+body.plain-guide { font-size: 9.2pt; line-height: 1.44; }
 h1 {
     font-size: 16.0pt;
     line-height: 1.22;
@@ -163,7 +163,7 @@ table {
     line-height: 1.30;
     table-layout: auto;
 }
-body.plain-guide table { font-size: 8.25pt; line-height: 1.36; }
+body.plain-guide table { font-size: 8.0pt; line-height: 1.32; }
 thead { display: table-header-group; }
 tr { page-break-inside: avoid; break-inside: avoid; }
 th, td {
@@ -179,9 +179,10 @@ th code { background: rgba(255, 255, 255, 0.18); color: #ffffff; font-size: 7.1p
 tbody tr:nth-child(even) { background: #f8fafc; }
 
 .wide-section { page: wide; }
-.wide-section h3 { margin-top: 0; }
-.wide-section table { font-size: 6.9pt; line-height: 1.24; }
-.wide-section th, .wide-section td { padding: 3px 4px; }
+.wide-section h2, .wide-section h3 { margin-top: 0; margin-bottom: 4px; }
+.wide-section p { margin-bottom: 4px; font-size: 8.2pt; line-height: 1.32; }
+.wide-section table { font-size: 6.15pt; line-height: 1.14; margin: 4px 0 6px 0; }
+.wide-section th, .wide-section td { padding: 1.8px 3.3px; }
 
 .figure-block {
     page-break-inside: avoid;
@@ -200,6 +201,7 @@ tbody tr:nth-child(even) { background: #f8fafc; }
     display: block;
     margin: 0 auto;
 }
+body.plain-guide .figure-block img { max-height: 108mm; }
 .figure-caption { font-size: 7.9pt; color: #475569; margin-top: 5px; text-align: left; }
 """
 

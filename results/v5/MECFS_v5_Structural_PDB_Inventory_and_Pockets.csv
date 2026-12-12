@@ -13,8 +13,8 @@ structure_id,inventory_group,source_type,target_gene,uniprot_acc,resolution_A,li
 2GCD,v5_kinase_pdb,Experimental_XRay,TAOK2,Q9UL54,2.35,STU (Staurosporine),TAOK2:Gly168 (DFG-1) + Staurosporine hinge H-bonds (105-108),v5 TAOK2 inhibitor complex
 6NZP,v5_kinase_pdb,Experimental_XRay,TYK2_JH2,P29597,2.35,LB7 (Deucravacitinib),TYK2 JH2:Ala671 small allosteric pocket (vs Val in JAK1/2/3) accommodates d3-methylamide,v5 TYK2 positive co-folding benchmark
 8S9A,v5_kinase_pdb,Experimental_XRay,TYK2_JH2,P29597,1.83,ZSB (Zasocitinib/TAK-279),TYK2 JH2:Ala671 ultra-selective allosteric binding mode,v5 TYK2 Ph3 next-gen structure
-4L00,v5_kinase_pdb,Experimental_XRay,JAK1_JH2,P23458,1.80,Apo,JAK1 JH2 bulky Val658/Val666 sterically clashes with TYK2 JH2 Ala671 ligands,v5 JAK1 selectivity counter-structure
-8BA3,v5_kinase_pdb,Experimental_XRay,JAK2_JH2,O60674,1.40,Q8U (Bemcentinib),JAK2 JH2 counter-structure verifying TYK2 Ala671 allosteric selectivity,v5 JAK2 selectivity counter-structure
+4L00,v5_kinase_pdb,Experimental_XRay,JAK1_JH2,P23458,1.80,Apo,JAK1 JH2 bulky Val651 (1:1 structural homolog of TYK2:Ala671) sterically clashes with TYK2 JH2 ligands,v5 JAK1 selectivity counter-structure
+8BA3,v5_kinase_pdb,Experimental_XRay,JAK2_JH2,O60674,1.40,Q8U (Bemcentinib),JAK2 JH2 bulky Val610 (homolog of TYK2:Ala671) verifying TYK2 allosteric pocket selectivity,v5 JAK2 selectivity counter-structure
 3FQS,v5_kinase_pdb,Experimental_XRay,SYK,P43405,2.10,585 (R406/Tamatinib),SYK hinge + DFG pocket with R406 (CHEMBL475251); dual SYK/TBK1 template,v5 SYK/TBK1 dual-target reference
 6TFP,v5_kinase_pdb,Experimental_XRay,BTK,Q06187,2.00,N6Z (Remibrutinib/LOU064),BTK Cys481 covalent + H3 back-pocket (FDA approved CSU RHAPSIDO),v5 BTK Tier 1A Remibrutinib
 5VFI,v5_kinase_pdb,Experimental_XRay,BTK,Q06187,1.59,9AJ (Fenebrutinib/GDC-0853),BTK reversible non-covalent H3 back-pocket (spares Cys481; NDA Priority Review),v5 BTK Tier 1B Fenebrutinib

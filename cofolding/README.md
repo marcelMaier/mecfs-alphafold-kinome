@@ -27,8 +27,10 @@ This directory contains clean, portable, preflight-validated protein-ligand co-f
 
 ## Quickstart Usage
 
+All `*_boltz2.yaml`, `*_af3.json`, and `*_boltz_api.json` inputs omit `msa: empty` by default so **full evolutionary MSAs and templates** run automatically for maximum binding-pocket accuracy (for CPU-only single-sequence tests without an MSA server, regenerate with `--msa-free` or add `msa: empty` under the `protein:` block).
+
 ```bash
-# Example with Boltz-2 (MIT License, local GPU):
+# Example with Boltz-2 (MIT License, local GPU + MSA server):
 boltz predict cofolding/PDE4B_NERANDOMILAST_boltz2.yaml --use_msa_server
 
 # Benchmark recovery check against experimental PDB 6NZP (TYK2 JH2 + Deucravacitinib):

@@ -367,9 +367,9 @@ def generate_fig10() -> Path:
     y = np.arange(len(summary_drugs))
     lc_counts = [d[2] for d in summary_drugs]
     colors = [d[4] for d in summary_drugs]
-    ax_b.barh(y, lc_counts, color=colors, height=0.62, alpha=0.85, label="Long COVID Trials (CT.gov)")
+    ax_b.barh(y, lc_counts, color=colors, height=0.62, alpha=0.85)
     # Plot tiny zero markers for ME/CFS = 0 across all 16 rows
-    ax_b.scatter([0.04] * len(y), y, color="#0F172A", s=16, zorder=4, label="ME/CFS Trials = 0 (all 16!)")
+    ax_b.scatter([0.04] * len(y), y, color="#0F172A", s=16, zorder=4)
     for idx, (name, mn, lcn, badge, col) in enumerate(summary_drugs):
         x_txt = max(lcn, 0.12) + 0.14
         ax_b.text(x_txt, idx, badge, va="center", ha="left", fontsize=7.1, color=col, fontweight="bold")
@@ -381,7 +381,12 @@ def generate_fig10() -> Path:
     ax_b.set_xticks([0, 1, 2])
     ax_b.set_xlabel("ClinicalTrials.gov Active/Completed Trial Count (ME/CFS = 0 across all 16 rows)")
     ax_b.set_title("B. Clinical Trial Gap & Live OpenFDA Safety / DDI Audit", fontweight="bold", pad=8)
-    ax_b.legend(loc="lower right", frameon=True, facecolor="white", fontsize=7.2)
+    leg_b = [
+        plt.Line2D([0], [0], marker="o", color="w", markerfacecolor="#0F172A", markersize=5.5, label="ME/CFS Trials = 0 (all 16!)"),
+        mpatches.Patch(color=C_VERMIL, alpha=0.85, label="Long COVID Trials — JAK Boxed"),
+        mpatches.Patch(color=C_SLATE, alpha=0.85, label="Long COVID Trials — Failed FcRn"),
+    ]
+    ax_b.legend(handles=leg_b, loc="lower right", frameon=True, facecolor="white", fontsize=7.0)
 
     ax_b.text(
         0.99,
@@ -588,14 +593,42 @@ def generate_fig11() -> Path:
         ("OR2AG1", 316, True, "CTRL"),
         ("OR1A1", 309, False, "CTRL"),
     ]
+    # Deterministic non-overlapping vertical offsets & clean label placements
+    y_offsets = {
+        "CHRM3": 0.00, "CHRM4": 0.13, "ADRB1": -0.15, "ADRA1A": -0.02, "EDNRA": -0.14,
+        "ADRB2": 0.08, "BDKRB2": 0.14, "S1PR1": -0.08, "AGTR1": 0.05,
+        "FSHR": 0.00, "OPN1LW": 0.12, "OPN1MW": -0.04, "RHO": -0.14, "OPN1SW": 0.06,
+        "TAAR1": -0.08, "OR51E2": 0.14, "MC1R": -0.12, "OR2AG1": -0.02, "OR1A1": 0.09,
+    }
+    label_offsets = {
+        "OR2AG1": (0, 26),
+        "FSHR": (-8, -16),
+        "BDKRB2": (10, 10),
+        "EDNRA": (-26, -20),
+        "ADRB1": (12, -12),
+        "CHRM4": (12, 12),
+        "CHRM3": (10, 0),
+    }
     for g, length, has_rk, grp in gpcr_data:
-        y_row = 0.0 if grp == "MECFS" else 1.0
-        jitter = rng.uniform(-0.14, 0.14)
+        y_row = (0.0 if grp == "MECFS" else 1.0) + y_offsets[g]
         col = C_VERMIL if has_rk else (C_NAVY if grp == "MECFS" else C_SLATE)
         mk = "D" if has_rk else "o"
-        ax_c.scatter(length, y_row + jitter, c=col, marker=mk, s=70 if has_rk else 46, edgecolors="white", lw=0.7, zorder=4)
-        if has_rk or g in ("FSHR", "EDNRA"):
-            ax_c.text(length + 8, y_row + jitter, g, fontsize=7.1, va="center", color=col, fontweight="bold" if has_rk else "normal")
+        ax_c.scatter(length, y_row, c=col, marker=mk, s=72 if has_rk else 46, edgecolors="white", lw=0.7, zorder=4)
+        if g in label_offsets:
+            dx, dy = label_offsets[g]
+            ax_c.annotate(
+                g,
+                xy=(length, y_row),
+                xytext=(dx, dy),
+                textcoords="offset points",
+                fontsize=7.1,
+                ha="left" if dx >= 0 else "right",
+                va="center",
+                color=col,
+                fontweight="bold" if has_rk else "normal",
+                arrowprops=dict(arrowstyle="-", color=col, lw=0.65, shrinkA=0, shrinkB=3) if abs(dy) >= 10 else None,
+                zorder=5,
+            )
 
     ax_c.axvline(427, color=C_NAVY, linestyle="--", lw=1.0, alpha=0.7)
     ax_c.axvline(342, color=C_SLATE, linestyle=":", lw=1.0, alpha=0.8)
@@ -667,7 +700,7 @@ def generate_fig12(pymol_dir: Path) -> Path:
         (
             "pocket_05_TYK2_vs_JAK1_JH2.png",
             "E. TYK2 JH2 (6NZP, Deucra) vs. JAK1 JH2 (4L00)",
-            "Handles: TYK2:Ala671 small allosteric pocket vs. bulky JAK1 Val\nCo-fold: Deucravacitinib (d3 & protiated positive benchmark vs 6NZP)",
+            "Handles: TYK2:Ala671 small allosteric pocket vs. bulky JAK1:Val651\nCo-fold: Deucravacitinib (d3 & protiated positive benchmark vs 6NZP)",
         ),
         (
             "pocket_06_PDE4B_4KP6.png",
