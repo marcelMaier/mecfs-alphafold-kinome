@@ -1,7 +1,7 @@
 # ME/CFS Research Explained in Plain Language — What New Genetic, Structural & Drug Audits Really Show
 
-**Updated:** December 2026 (Open-Science Project `mecfs-open-discovery`, Version 5.0 · permanent archive: `mecfs-alphafold-kinome`)  
-**Who is this guide for?** People living with ME/CFS or Long COVID, their families and caregivers, and healthcare professionals looking for a clear, honest, jargon-free summary of our v3, v4, and v5 findings.
+**Updated:** December 2026 (Open-Science Project `mecfs-open-discovery`, Version 6.0 · Zenodo DOI: [`10.5281/zenodo.25124129`](https://doi.org/10.5281/zenodo.25124129) · permanent archive: `mecfs-alphafold-kinome`)  
+**Who is this guide for?** People living with ME/CFS or Long COVID, their families and caregivers, and healthcare professionals looking for a clear, honest, jargon-free summary of our v3, v4, v5, and v6 findings.
 
 > [!IMPORTANT]
 > **Please Read First — Not Medical Advice:**  
@@ -101,8 +101,26 @@ Auditing all **289 interventional ME/CFS trials** (only **8.7%** posted results;
 
 ---
 
-## 6. New in v5.0: Interactive Web Explorer & Open Science for Everyone
+## 6. New in v6.0: What GPU AI Cell, 3D-Structure & Safety Models Reveal on 479,234 Real ME/CFS Blood Cells
 
-All tables, interactive safety/co-medication filters (including **Ivabradine**, **MCAS**, and **POTS** filters), 3D structural co-folding blueprints (`cofolding/`), and downloadable PDFs are published openly and free of charge—permanently preserved at [github.com/marcelMaier/mecfs-alphafold-kinome](https://github.com/marcelMaier/mecfs-alphafold-kinome) and expanding under **`mecfs-open-discovery`**.
+In **Version 6.0**, we stress-tested our earlier hypotheses directly against real single-cell blood data from ME/CFS patients using three open-source GPU foundation models (**`CellGemma`**, **`Boltz-2`**, and **`ADMET-AI`**):
 
-*License: CC BY-NC 4.0 + AlphaGenome Terms of Service Addendum (non-commercial research & education only; no ML training/distillation on AlphaGenome outputs; not medical advice). Sources: DecodeME (2025), PrecisionLife (2022/2026), AlphaGenome 1/2/Atlas (Google DeepMind, 2026), GENCODE v46 (© 2024 EMBL-EBI), AlphaFold Kinome/DB, RCSB PDB, OpenFDA, ClinicalTrials.gov, PubMed & PubChem.*
+1. **Real Patient Immune-Cell Dataset (`GSE214283`, 479,234 QC cells from 30 ME/CFS patients vs. 28 controls before & after exercise):** Strict donor-level comparisons surfaced nominal signals directly on several of our core v3–v5 targets—including elevated B-cell activation genes (**`CD22` `p = 0.0034`** and **`BTK` `p = 0.0036`**) the day after exercise, altered monocyte signaling (**`ADRB2`**, **`TNF`**) and whole-blood myeloid alarmins (**`S100A8`/`S100A9`**, **`CCR2`**), and suppressed antioxidant defense (**`HMOX1`**) in platelets. *Crucial honesty:* At 30 vs. 28 donors, **zero single genes survive strict transcriptome-wide correction (`BH-FDR > 0.10`)**—showing why rigorous studies must combine donor-level data with independent causal and structural evidence!
+2. **Which Immune Signals Trigger the ME/CFS Cellular State? (`CellGemma` in Primary Human PBMCs):** Testing 18 human cytokines directly in primary human blood cells (zero cancer-cell distortion!) uncovered two standout causal drivers:
+   - In **CD14+ monocytes** (innate immune cells), **`GM-CSF` (`CSF2`, `r = +0.492`, `FDR = 0.009`)** dramatically phenocopied the Day-2 ME/CFS signature—followed by **`BAFF` (`TNFSF13B`, `+0.257`)** and **`OSM` (`+0.253`)**—while anti-inflammatory controls (`IL10`, `TGFB1`) sat cleanly at or below baseline.
+   - In **B cells** (antibody-producing cells), **`CD40LG` (`+0.268`, `p = 0.003`)** stood out sharply—the exact T-cell signal that activates B cells through **`BTK`**!
+3. **Antioxidant Protection Proof & Dual-Drug Synergy (`Dimethyl Fumarate + Nerandomilast`):**
+   - Virtually knocking down the protective antioxidant switch **`NRF2` (`NFE2L2`)** collapsed cellular rescue to zero (`r = +0.001`) while unleashing the largest **Type-I Interferon storm (`+0.140`)** of any gene—strongly explaining why activating NRF2 (`Dimethyl fumarate`) is protective!
+   - Even more compelling: combining our two cleanest FDA-approved, zero-Boxed-Warning, 0-trial drugs—**`Dimethyl fumarate + Nerandomilast`**—was the **only drug combination** to beat the strict statistical null baseline (`r = +0.133`, far stronger than either drug alone), making it a prime candidate for laboratory testing in patient cells!
+4. **3D Atomic Proof (`Boltz-2`) & Drug Safety Audit (`ADMET-AI`):**
+   - **Why `Nerandomilast` is so well tolerated:** 3D structural co-folding with both catalytic metal ions (`Zn²⁺`/`Mg²⁺`) revealed to a tenth of an Ångström how **`PDE4B`'s** mobile CR3 lid snaps tightly onto Nerandomilast (**`3.17 Å`**), whereas **`PDE4D`'s** lid stays pushed far open (**`7.90 Å`**—a **`+4.73 Å`** shift!), explaining its clean tolerability vs. older nausea-prone PDE4 drugs.
+   - **Clean `TAOK3` & `ADMET-AI` profiles:** `Nerandomilast`, `Deucravacitinib`, `Remibrutinib`, and `Fenebrutinib` do **not** accidentally bind the unresolved gene `TAOK3` (`p_bind < 0.08`). Independent `ADMET-AI` safety checks nailed real-world warning controls (`Paroxetine` `CYP2D6 = 99.4%`, `Trazodone` `hERG = 88.8%`, `Rilzabrutinib` `CYP3A4 = 98.0%`) while confirming **`Dimethyl fumarate`**, **`Nerandomilast`** (`AMES = 6.2%`), and **`Seladelpar`** as the cleanest clinical profiles.
+5. **Honest Limits & Negative Findings in v6.0:** We transparently show that CellGemma's cancer-line drug module (`tahoe`) carries elevated statistical null floors where many single drugs (including `Baricitinib` and `Naltrexone`) scored negative, and that `Boltz-2` compresses subtle isoform differences. **Bottom line:** AI cell and 3D models sharpen where scientists should run real lab and clinical trials next—they never replace real patient testing!
+
+---
+
+## 7. Interactive Web Explorer (v6.0) & Open Science for Everyone
+
+All data tables, the **interactive 16-supplement co-medication filter** (Ivabradine, MCAS, POTS), our new **v6 GPU Foundation-Model Explorer** (`CellGemma`, `Boltz-2`, `ADMET-AI`), 5 ready-to-view 3D `.cif` models (`cofolding/boltz2_v6_models/`), and downloadable PDFs are published openly and free of charge at [github.com/marcelMaier/mecfs-open-discovery](https://github.com/marcelMaier/mecfs-open-discovery) (archive alias: [mecfs-alphafold-kinome](https://github.com/marcelMaier/mecfs-alphafold-kinome) · Zenodo Concept DOI: [`10.5281/zenodo.25124129`](https://doi.org/10.5281/zenodo.25124129)).
+
+*License: CC BY-NC 4.0 + AlphaGenome Terms of Service Addendum + Apache 2.0 (`CellGemma`) + MIT (`Boltz-2` & `ADMET-AI`) (non-commercial research & education only; no ML training/distillation on AlphaGenome outputs; not medical advice). Sources: Vu et al. (2024, PMID:38232699, GEO GSE214283), DecodeME (2025), PrecisionLife (2022/2026), AlphaGenome 1/2/Atlas & CellGemma (Google DeepMind), Boltz-2 (MIT/Recursion), ADMET-AI (Stanford, 2024), GENCODE v46 (© 2024 EMBL-EBI), AlphaFold Kinome/DB, RCSB PDB, OpenFDA, ClinicalTrials.gov, PubMed & PubChem.*

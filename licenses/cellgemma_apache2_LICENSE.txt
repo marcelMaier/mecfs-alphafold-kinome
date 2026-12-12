@@ -1,0 +1,18 @@
+CellGemma (google/cellgemma-e4b) Upstream License & Attribution Notice
+======================================================================
+
+Model / Software: CellGemma (`google/cellgemma-e4b`), Google DeepMind / Google Research
+License: Apache License 2.0 (https://www.apache.org/licenses/LICENSE-2.0)
+Model Repository: https://huggingface.co/google/cellgemma-e4b
+
+Upstream Training Corpus Attributions for Used Decoders:
+- `parse` decoder: Parse Biosciences primary human PBMC cytokine perturbation dataset
+- `tahoe` decoder: Tahoe-100M cancer cell-line small-molecule perturbation dataset
+- `k562` / `jurkat` decoders: Replogle et al. (2022) genome-scale Perturb-seq CRISPRi datasets
+
+Downstream Notice in `mecfs-open-discovery` v6.0:
+- Only compact, null-baseline-calibrated inference summary tables derived from
+  real human ME/CFS scRNA-seq signatures (NCBI GEO GSE214283) are redistributed
+  in `results/v6/`. No CellGemma model weights are redistributed here.
+- Outputs are strictly for non-commercial preclinical hypothesis generation and
+  do not constitute medical advice.

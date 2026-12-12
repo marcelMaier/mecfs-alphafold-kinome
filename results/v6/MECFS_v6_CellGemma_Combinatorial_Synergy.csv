@@ -1,0 +1,13 @@
+modality,perturbation_pair,rationale,context,reversal_r,reversal_p_1sided,rep_consistency_r,delta_NRF2_Redox,delta_IFN_I_ISG,delta_NFkB_Inflam,mean_global_null_r,residual_gain_r
+Dual_Drug_tahoe,Dimethyl fumarate + Nerandomilast,NRF2 + PDE4B (cleanest dual ADMET/DDI),CD14_Mono_ME_D2,0.1333,0.01949,0.6406,0.0154,0.04,0.0076,0.1170,0.0163
+Dual_Drug_tahoe,Dimethyl fumarate + Remibrutinib,NRF2 + BTK (E1/E3/E6 overlap),CD14_Mono_ME_D2,-0.0983,0.94703,0.8958,0.0305,0.0043,-0.0049,0.1170,-0.2153
+Dual_Drug_tahoe,Dimethyl fumarate + Seladelpar,NRF2 + PPAR-delta (E1/E2 mitochondrial),CD14_Mono_ME_D2,0.1089,0.03648,0.8153,0.0155,0.0706,0.0053,0.1170,-0.0081
+Dual_Drug_tahoe,Nerandomilast + Deucravacitinib,PDE4B + TYK2 (cAMP + Type-I IFN blockade),CD14_Mono_ME_D2,-0.0761,0.91204,0.9023,0.0277,0.0378,-0.0122,0.1170,-0.1931
+Dual_Drug_tahoe,Ruboxistaurin + Seladelpar,TAOK3/PKCb + PPAR-delta (top 2 single hits),CD14_Mono_ME_D2,0.0878,0.07846,0.8744,0.0185,0.0618,-0.0017,0.1170,-0.0292
+Dual_Drug_tahoe,Nerandomilast + Remibrutinib,PDE4B + BTK (0-trial approved combo),CD14_Mono_ME_D2,-0.0667,0.89255,0.84,0.0355,0.0265,-0.0063,0.1170,-0.1837
+Dual_CRISPR_k562,TAOK3 + TBK1,DecodeME GWAS kinase + innate IFN kinase,CD14_Mono_ME_D2,0.1224,0.01849,0.8694,0.0256,0.0146,0.0363,0.1433,-0.0209
+Dual_CRISPR_k562,PDE4B + TYK2,Nerandomilast + Deucravacitinib genetic phenocopy,CD14_Mono_ME_D2,0.1482,0.01,0.8984,0.0053,0.0553,0.037,0.1433,0.0049
+Dual_CRISPR_k562,PDE4B + BTK,Nerandomilast + Remibrutinib genetic phenocopy,CD14_Mono_ME_D2,0.142,0.01249,0.8954,0.0247,0.0216,0.04,0.1433,-0.0013
+Dual_CRISPR_k562,GRK5 + PDE4B,v3 GPCR kinase + PDE4B cAMP rescue,CD14_Mono_ME_D2,0.176,0.0025,0.9019,0.012,0.019,0.038,0.1433,0.0327
+Dual_CRISPR_k562,CSNK1D + TBK1,v3 circadian/mitophagy + innate IFN,CD14_Mono_ME_D2,0.1663,0.0025,0.8769,0.0166,0.0224,0.0385,0.1433,0.0230
+Dual_CRISPR_k562,SYK + BTK,FcR/BCR dual tyrosine kinase blockade,CD14_Mono_ME_D2,0.1635,0.005,0.8818,0.011,0.0393,0.0516,0.1433,0.0202

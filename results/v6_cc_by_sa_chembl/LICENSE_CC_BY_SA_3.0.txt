@@ -1,0 +1,35 @@
+Creative Commons Attribution-ShareAlike 3.0 Unported (CC BY-SA 3.0)
+===================================================================
+
+Scope of This License (`results/v6_cc_by_sa_chembl/` & `figures/Fig15_ADMET_AI_Safety_and_ChEMBL_Selectivity_Audit.png`)
+------------------------------------------------------------------------------------------------------------------------
+All tabular files in this segregated directory (`results/v6_cc_by_sa_chembl/`)
+as well as `figures/Fig15_ADMET_AI_Safety_and_ChEMBL_Selectivity_Audit.png`
+contain derived bioactivity records, compound identifiers, canonical SMILES,
+MIT Boltz-2 3D co-folding affinity/selectivity predictions, and MIT ADMET-AI
+DrugBank-percentile safety profiles computed on preclinical leads derived from
+the **ChEMBL** database (European Bioinformatics Institute, EMBL-EBI).
+
+Because ChEMBL data are distributed under **Creative Commons Attribution-ShareAlike
+3.0 Unported (CC BY-SA 3.0)** (https://chembl.gitbook.io/chembl-interface-documentation/about#data-licensing),
+which is legally incompatible for direct merging with CC BY-NC 4.0 datasets,
+these ChEMBL-derived v6 tables and Figure 15 are strictly isolated and licensed
+under **CC BY-SA 3.0**:
+https://creativecommons.org/licenses/by-sa/3.0/
+
+Important Boundary Notice:
+- These files contain ZERO AlphaFold DB/Kinome predictions, ZERO AlphaGenome
+  outputs, and ZERO CellGemma perturbation outputs (which reside separately
+  under `results/`, `results/v4/`, `results/v5/`, `results/v6/`, and
+  `figures/Fig1..Fig6,Fig8..Fig11,Fig13..Fig14`).
+- Upstream citations:
+  * ChEMBL Database: Zdrazil B. et al., Nucleic Acids Research (2024),
+    doi:10.1093/nar/gkad1004; https://www.ebi.ac.uk/chembl/
+  * Boltz-2: Passaro S. et al. (2025), MIT License (https://github.com/jwohlwend/boltz)
+  * ADMET-AI: Swanson K. et al. (2024), Bioinformatics 40(7):btae416, MIT License
+    (https://github.com/swansonk14/admet_ai)
+
+Disclaimer (Non-Medical / Non-Legal):
+These preclinical cheminformatics, structural co-folding, and in silico ADMET
+analyses are for academic and personal non-commercial research only and do not
+constitute medical, pharmaceutical, or legal advice.

@@ -1,45 +1,50 @@
 cff-version: 1.2.0
-message: "If you use this open-science dataset, co-folding blueprint, web app, or preclinical analysis in your research, please cite it as below."
-title: "mecfs-open-discovery (v5.0): Multi-Modal Preclinical Kinome, LD-Verified AlphaGenome Fine-Mapping, TAOK3, Tyrosine Kinome, GPCR Epitope Mimicry Clean Negative, PyMOL 3D Co-Folding Blueprints & Overlooked 0-Trial Drug Repurposing Atlas for ME/CFS"
+message: "If you use this open-science dataset, 3D Boltz-2 model, CellGemma audit, web app, or preclinical analysis in your research, please cite it as below."
+title: "mecfs-open-discovery (v6.0): Multi-Modal Preclinical Kinome, AlphaGenome Fine-Mapping, Real Patient scRNA-seq (GSE214283), CellGemma Perturbation Audit, Boltz-2 3D Co-Folding & ADMET-AI Clinical Safety Atlas for ME/CFS"
 type: dataset
 authors:
   - given-names: Marcel
     family-names: Maier
-repository-code: "https://github.com/marcelMaier/mecfs-alphafold-kinome"
-url: "https://github.com/marcelMaier/mecfs-alphafold-kinome"
+repository-code: "https://github.com/marcelMaier/mecfs-open-discovery"
+url: "https://doi.org/10.5281/zenodo.25124129"
+doi: "10.5281/zenodo.25124129"
 license: CC-BY-NC-4.0
-version: "5.0.0"
+version: "6.0.0"
 date-released: "2026-12-12"
 keywords:
   - ME/CFS
   - Myalgic Encephalomyelitis
   - Chronic Fatigue Syndrome
   - mecfs-open-discovery
+  - GSE214283
+  - CellGemma
+  - Boltz-2
+  - ADMET-AI
   - AlphaFold Kinome
   - AlphaGenome
   - DecodeME
   - TAOK3
-  - Tyrosine Kinome
   - PDE4B
-  - Foldseek
-  - PyMOL
-  - Boltz-2
-  - Endotypes
+  - Nerandomilast
+  - Tyrosine Kinome
   - Drug Repurposing
   - Pharmacovigilance
   - Open Science
 abstract: >-
   A fully reproducible, strictly non-commercial open-science discovery platform
-  for Myalgic Encephalomyelitis / Chronic Fatigue Syndrome (ME/CFS), expanded
-  under mecfs-open-discovery while permanently maintaining all links at
-  mecfs-alphafold-kinome. Integrates v3 matched Ser/Thr kinome enrichment and v4
-  DecodeME x AlphaGenome, Foldseek 3D mimicry, 7-endotype/289-trial, 9-PDB
-  selectivity, and 16-supplement DDI audits with v5 live 1000G Phase 3 GBR
-  LD-verified SuSiE fine-mapping, TAOK3 Intron 11 splicing and segregated
-  ChEMBL/RDKit analysis, Tyrosine Kinome (JAK/TYK2/SYK/BTK) STRING v12 and
-  OpenFDA safety audits, a controlled GPCR linear epitope mimicry clean negative
-  across 5 viruses, 21 experimental PDB mmCIFs with ray-traced PyMOL 3D pockets
-  and 11 AF3/Boltz-2 co-folding input bundles (incl. PDE4B_NERANDOMILAST), an
-  overlooked FDA-approved 0-trial drug-repurposing atlas, and a zero-tracker
-  bilingual DE/EN interactive web explorer (docs/index.html). Preclinical
-  hypothesis generation only; not medical advice.
+  for Myalgic Encephalomyelitis / Chronic Fatigue Syndrome (ME/CFS), published
+  under mecfs-open-discovery (permanent archive alias: mecfs-alphafold-kinome;
+  CERN Zenodo Concept DOI: 10.5281/zenodo.25124129). Release v6.0 extends the
+  v3-v5 kinome, LD-verified DecodeME x AlphaGenome, Foldseek, endotype/trial,
+  PyMOL pocket, and 16-supplement foundation with GPU foundation-model
+  validations anchored on 479,234 real human ME/CFS immune cells (NCBI GEO
+  GSE214283, Vu et al. 2024): null-calibrated CellGemma primary PBMC cytokine
+  phenocopy (CSF2/GM-CSF, TNFSF13B/BAFF, OSM, CD40LG), virtual CRISPRi
+  knockdowns (TBK1, SYK, TYK2 vs NFE2L2 null/IFN storm) and combinatorial
+  synergies (Dimethyl fumarate + Nerandomilast, GRK5 + PDE4B), MIT Boltz-2 3D
+  co-folding validation (6NZP 0.723 A RMSD, +4.73 A PDE4B vs PDE4D CR3 helix
+  closure shift, BTK Remibrutinib Cys481 vs Fenebrutinib Tyr551, TAOK3
+  dual-head screen, n=30 calibration r=0.5849), MIT ADMET-AI clinical safety
+  profiling (31 approved + 13 segregated CC BY-SA 3.0 ChEMBL leads), 5 flagship
+  3D mmCIF models, and a zero-tracker bilingual DE/EN interactive web explorer
+  (docs/index.html). Preclinical hypothesis generation only; not medical advice.

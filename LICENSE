@@ -2,33 +2,45 @@ Multi-License Structure & Non-Commercial Research Compliance Notice
 ===================================================================
 
 This repository (`mecfs-open-discovery`, permanent archive & link alias:
-`mecfs-alphafold-kinome`) is a strictly non-commercial, independent
-open-science research project on Myalgic Encephalomyelitis / Chronic Fatigue
-Syndrome (ME/CFS). No commercial profit, clinical deployment, or medical advice
-is intended.
+`mecfs-alphafold-kinome`, Zenodo Concept DOI: `10.5281/zenodo.25124129`) is a
+strictly non-commercial, independent open-science research project on Myalgic
+Encephalomyelitis / Chronic Fatigue Syndrome (ME/CFS). No commercial profit,
+clinical deployment, or medical advice is intended.
 
-1. Derived Datasets, Interactive Web App, Figures, and Technical/Plain-Language
-   Reports (`results/`, `results/v4/`, `results/v5/`, `figures/Fig1..Fig6,
-   Fig8..Fig11`, `docs/`, `docs/index.html`)
-   ----------------------------------------------------------------------------
+1. Derived Datasets, Interactive Web App, Figures, 3D Models, and Technical /
+   Plain-Language Reports (`results/`, `results/v4/`, `results/v5/`,
+   `results/v6/`, `cofolding/boltz2_v6_models/`, `figures/Fig1..Fig6,
+   Fig8..Fig11,Fig13..Fig14`, `docs/`, `docs/index.html`)
+   --------------------------------------------------------------------------
    Licensed under:
    Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0)
    https://creativecommons.org/licenses/by-nc/4.0/
 
-   *(Note: `figures/Fig7_Isoform_Selectivity_Medicinal_Chemistry.png` and
-   `figures/Fig12_3D_Selectivity_Pockets_and_Cofolding_Blueprints.png` are
+   *(Note: `figures/Fig7_Isoform_Selectivity_Medicinal_Chemistry.png`,
+   `figures/Fig12_3D_Selectivity_Pockets_and_Cofolding_Blueprints.png`, and
+   `figures/Fig15_ADMET_AI_Safety_and_ChEMBL_Selectivity_Audit.png` are
    excluded from CC BY-NC 4.0 and licensed separately under CC BY-SA 3.0 in
    Section 2 below because they incorporate ChEMBL bioactivity/ligand data with
-   zero AlphaFold/AlphaGenome prediction outputs. Narrative documents in `docs/`
-   act as scientific collective works citing individual published/ChEMBL facts
-   under academic attribution while keeping all ChEMBL tabular datasets, Fig 7,
-   and Fig 12 strictly demarcated under CC BY-SA 3.0.)*
+   zero AlphaFold, AlphaGenome, or CellGemma prediction outputs. Narrative
+   documents in `docs/` act as scientific collective works citing individual
+   published/ChEMBL facts under academic attribution while keeping all ChEMBL
+   tabular datasets, Fig 7, Fig 12, and Fig 15 strictly demarcated under
+   CC BY-SA 3.0.)*
 
-   These files incorporate predictions and annotations from:
+   These files incorporate predictions, analyses, and annotations from:
    - AlphaFold Protein Structure Database & AlphaFold Kinome
      (Google DeepMind / EMBL-EBI, CC BY-NC 4.0: https://alphafold.ebi.ac.uk/terms)
    - AlphaGenome 1, AlphaGenome 2, and AlphaGenome Atlas
      (Google DeepMind: https://alphagenome.google/terms)
+   - CellGemma (`google/cellgemma-e4b`, Apache License 2.0, Google DeepMind /
+     Google Research: https://huggingface.co/google/cellgemma-e4b)
+   - Boltz-2 (MIT License, MIT / Recursion: https://github.com/jwohlwend/boltz)
+     — non-ChEMBL 3D co-folded predictions in `cofolding/boltz2_v6_models/` and
+     `results/v6/MECFS_v6_Boltz2_Approved_and_TAOK3_Screen.csv`
+   - ADMET-AI (MIT License, Swanson et al. 2024, Stanford:
+     https://github.com/swansonk14/admet_ai) — non-ChEMBL approved/clinical drug
+     predictions in `results/v6/MECFS_v6_ADMET_AI_Approved_Drugs.csv`
+   - NCBI GEO `GSE214283` (Vu et al. 2024, Cell Reports Medicine, PMID:38232699)
 
    **AlphaGenome Terms of Service Addendum (Mandatory Downstream Conditions):**
    In addition to CC BY-NC 4.0, all AlphaGenome-derived summaries, figures, and
@@ -44,23 +56,26 @@ is intended.
        credible-set variants, reproducible scripts, and clickable AlphaGenome
        Atlas deep-links are provided.
 
-2. Segregated ChEMBL-Derived Cheminformatics Tables, Figures 7 & 12, and
-   Co-Folding Inputs (`results/v4_cc_by_sa_chembl/`,
-   `results/v5_cc_by_sa_chembl/`, `cofolding/`,
+2. Segregated ChEMBL-Derived Cheminformatics Tables, Figures 7, 12 & 15, and
+   v5 Co-Folding Inputs (`results/v4_cc_by_sa_chembl/`,
+   `results/v5_cc_by_sa_chembl/`, `results/v6_cc_by_sa_chembl/`,
+   `cofolding/*.json`, `cofolding/*.yaml`,
    `figures/Fig7_Isoform_Selectivity_Medicinal_Chemistry.png`,
-   `figures/Fig12_3D_Selectivity_Pockets_and_Cofolding_Blueprints.png`)
-   ---------------------------------------------------------------------
+   `figures/Fig12_3D_Selectivity_Pockets_and_Cofolding_Blueprints.png`,
+   `figures/Fig15_ADMET_AI_Safety_and_ChEMBL_Selectivity_Audit.png`)
+   -------------------------------------------------------------------------
    Licensed separately under:
    Creative Commons Attribution-ShareAlike 3.0 Unported (CC BY-SA 3.0)
    https://creativecommons.org/licenses/by-sa/3.0/
-   See `results/v4_cc_by_sa_chembl/LICENSE_CC_BY_SA_3.0.txt` and
-   `results/v5_cc_by_sa_chembl/LICENSE_CC_BY_SA_3.0.txt`.
+   See `results/v4_cc_by_sa_chembl/LICENSE_CC_BY_SA_3.0.txt`,
+   `results/v5_cc_by_sa_chembl/LICENSE_CC_BY_SA_3.0.txt`, and
+   `results/v6_cc_by_sa_chembl/LICENSE_CC_BY_SA_3.0.txt`.
    To prevent license incompatibility between CC BY-SA 3.0 (ChEMBL) and
    CC BY-NC 4.0 (AlphaFold/AlphaGenome), all ChEMBL-derived bioactivity tables,
-   Figures 7 & 12 (experimental RCSB PDB CC0 structures + ChEMBL ligand IDs),
-   and `cofolding/` input bundles (UniProt CC BY 4.0 sequences + public/ChEMBL
-   SMILES) are strictly segregated under CC BY-SA 3.0 and contain ZERO AlphaFold
-   or AlphaGenome model prediction outputs.
+   v6 MIT Boltz-2 / MIT ADMET-AI scores computed on ChEMBL preclinical leads,
+   Figures 7, 12 & 15, and v5 `cofolding/` input bundles (UniProt CC BY 4.0
+   sequences + public/ChEMBL SMILES) are strictly segregated under CC BY-SA 3.0
+   and contain ZERO AlphaFold, ZERO AlphaGenome, and ZERO CellGemma outputs.
    Downstream co-folding engines carry their own licenses (`cofolding/README.md`):
    - Boltz-2 (`*_boltz2.yaml`): MIT License (https://github.com/jwohlwend/boltz)
    - AlphaFold 3 (`*_af3.json`): Google DeepMind AlphaFold 3 Non-Commercial
@@ -92,6 +107,16 @@ is intended.
 
 4. Mandatory Upstream Database & Publication Attributions (see also `licenses/`)
    -----------------------------------------------------------------------------
+   - NCBI GEO GSE214283 (ME/CFS scRNA-seq, 479,234 QC cells): Vu L.T., Grimson A.,
+     Hanson M.R. et al. (2024), Cell Reports Medicine, 5(1):101373,
+     doi:10.1016/j.xcrm.2023.101373, PMID:38232699
+   - CellGemma (`google/cellgemma-e4b`): Google DeepMind / Google Research,
+     Apache License 2.0 (https://huggingface.co/google/cellgemma-e4b)
+   - Boltz-2: Passaro S. et al. (2025), MIT / Recursion, MIT License
+     (https://github.com/jwohlwend/boltz)
+   - ADMET-AI: Swanson K. et al. (2024), Bioinformatics, 40(7):btae416,
+     doi:10.1093/bioinformatics/btae416, MIT License
+     (https://github.com/swansonk14/admet_ai)
    - AlphaGenome 1: Avsec Z. et al. (2026), Nature, doi:10.1038/s41586-025-10014-0
    - AlphaGenome Atlas: Cheng J. et al. (2026), medRxiv, doi:10.64898/2026.09.16.26363192
    - AlphaGenome 2: Gayoso A. et al. (2026), bioRxiv, doi:10.64898/2026.11.11.765857

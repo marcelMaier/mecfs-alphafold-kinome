@@ -1,0 +1,22 @@
+ADMET-AI Upstream License & Attribution Notice
+==============================================
+
+Software / Model: ADMET-AI (Swanson K. et al., Stanford University)
+License: MIT License (https://github.com/swansonk14/admet_ai/blob/main/LICENSE.txt)
+Repository: https://github.com/swansonk14/admet_ai
+Reference: Swanson K., Walther P., Leitz J., Mukherjee S., Wu J.C.,
+Shivnaraine R.V., Zou J. (2024), "ADMET-AI: a machine learning ADMET platform
+for evaluation of large-scale chemical libraries", Bioinformatics, 40(7):btae416,
+doi:10.1093/bioinformatics/btae416.
+Underlying Benchmarks: Therapeutics Data Commons (TDC, MIT License) and
+DrugBank approved-drug reference percentile distributions (non-commercial
+academic calibration reference).
+
+Downstream Notice in `mecfs-open-discovery` v6.0:
+- Approved/clinical non-ChEMBL drug ADMET-AI predictions reside in
+  `results/v6/MECFS_v6_ADMET_AI_Approved_Drugs.csv`.
+- Preclinical ChEMBL lead ADMET-AI predictions reside strictly segregated in
+  `results/v6_cc_by_sa_chembl/MECFS_v6_ADMET_AI_ChEMBL_Leads_CC_BY_SA.csv`
+  under CC BY-SA 3.0.
+- Preclinical in silico ADMET predictions are for research prioritization only
+  and do not replace clinical pharmacology or regulatory safety labels.

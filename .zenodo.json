@@ -1,8 +1,8 @@
 {
-  "title": "mecfs-open-discovery (v5.0): Multi-Modal Preclinical Kinome, LD-Verified AlphaGenome Fine-Mapping, Tyrosine Kinome, GPCR Epitope Mimicry Clean Negative, PyMOL 3D Co-Folding Blueprints & Overlooked 0-Trial Drug Repurposing Atlas for ME/CFS",
-  "description": "Strictly non-commercial, fully reproducible open-science research platform for Myalgic Encephalomyelitis / Chronic Fatigue Syndrome (ME/CFS), expanding the mecfs-alphafold-kinome v3/v4 foundation into v5.0: (A1) 1000G Phase 3 GBR LD-verified DecodeME SuSiE x AlphaGenome v1/v2 fine-mapping and TAOK3 Intron 11 splicing + segregated ChEMBL/RDKit audit; (A2) Tyrosine Kinome (JAK/TYK2/SYK/BTK) STRING v12 dual-threshold bridging and OpenFDA/ClinicalTrials.gov safety matrix; (A3) controlled GPCR ECL1/ECL2 linear short-epitope mimicry audit across 5 human viruses (honest clean negative); (A4) 21 experimental PDB mmCIFs (incl. human PDE4B 4KP6), ray-traced PyMOL 3D selectivity pocket renders, and 11 portable AlphaFold 3 / Boltz-2 co-folding input bundles covering 9 primary complexes + 2 structural/isotope controls; (A5) expanded FDA-approved 0-trial drug-repurposing atlas (Nerandomilast, Elamipretide, Deucravacitinib, Remibrutinib, Seladelpar, Anifrolumab, Avacopan) with honest clinical setback benchmarks; and (B) self-contained bilingual DE/EN GitHub Pages interactive web app (docs/index.html) and plain-language PDFs. Preclinical research hypotheses only; not medical advice.",
+  "title": "mecfs-open-discovery (v6.0): Multi-Modal Preclinical Kinome, AlphaGenome Fine-Mapping, Real Patient scRNA-seq (GSE214283), CellGemma Perturbation Audit, Boltz-2 3D Co-Folding & ADMET-AI Clinical Safety Atlas for ME/CFS",
+  "description": "Strictly non-commercial, fully reproducible open-science research platform for Myalgic Encephalomyelitis / Chronic Fatigue Syndrome (ME/CFS; permanent archive alias: mecfs-alphafold-kinome; Zenodo Concept DOI: 10.5281/zenodo.25124129). Release v6.0 integrates v3-v5 kinome, LD-verified DecodeME x AlphaGenome, Foldseek, 7-endotype/289-trial, 16-supplement DDI, and PyMOL 3D pocket foundations with live GPU foundation-model validations anchored on 479,234 real human ME/CFS immune cells (GSE214283, Vu et al. 2024, PMID:38232699): (1) Google DeepMind CellGemma (Apache 2.0) null-calibrated primary human PBMC cytokine phenocopy (CSF2/GM-CSF +0.492, TNFSF13B/BAFF +0.257, OSM +0.253, B-cell CD40LG +0.268), virtual CRISPRi knockdowns (TBK1, SYK, TYK2, IKBKE, JAK1, TAOK3 vs NFE2L2 null +0.001 & +0.140 IFN storm), dual-perturbation synergies (Dimethyl fumarate + Nerandomilast +0.133, GRK5 + PDE4B +0.176), and honest tahoe cancer-line null-floor calibration; (2) MIT Boltz-2 3D co-folding validation across 42 complexes (30 non-ChEMBL + 12 segregated CC BY-SA 3.0 ChEMBL; PDB 6NZP heavy-atom RMSD = 0.723 A; +4.73 A PDE4B Leu674 3.17 A vs PDE4D Gln730 7.90 A CR3 closure shift; BTK Remibrutinib Cys481 2.76 A vs Fenebrutinib Tyr551 3.50 A; TAOK3 approved-drug dual-head screen; n=30 calibration r = 0.5849, rho = 0.5004, p = 6.87e-4) with 5 flagship non-ChEMBL .cif models published in cofolding/boltz2_v6_models/; (3) MIT ADMET-AI clinical safety matrix across 31 approved/clinical drugs + 13 segregated ChEMBL leads; and (4) upgraded zero-tracker bilingual DE/EN web app (docs/index.html) and 12 publication PDFs. Preclinical research hypotheses only; not medical advice.",
   "upload_type": "dataset",
-  "version": "5.0.0",
+  "version": "6.0.0",
   "publication_date": "2026-12-12",
   "access_right": "open",
   "license": "cc-by-nc-4.0",
@@ -16,6 +16,10 @@
     "ME/CFS",
     "Myalgic Encephalomyelitis",
     "Chronic Fatigue Syndrome",
+    "GSE214283",
+    "CellGemma",
+    "Boltz-2",
+    "ADMET-AI",
     "AlphaFold Kinome",
     "AlphaGenome",
     "DecodeME",
@@ -25,16 +29,30 @@
     "Nerandomilast",
     "Foldseek",
     "PyMOL",
-    "Boltz-2",
     "Drug Repurposing",
     "Pharmacovigilance",
     "Open Science"
   ],
   "related_identifiers": [
     {
-      "identifier": "https://github.com/marcelMaier/mecfs-alphafold-kinome",
+      "identifier": "https://github.com/marcelMaier/mecfs-open-discovery",
       "relation": "isSupplementTo",
       "scheme": "url"
+    },
+    {
+      "identifier": "https://github.com/marcelMaier/mecfs-alphafold-kinome",
+      "relation": "isIdenticalTo",
+      "scheme": "url"
+    },
+    {
+      "identifier": "10.1016/j.xcrm.2023.101373",
+      "relation": "cites",
+      "scheme": "doi"
+    },
+    {
+      "identifier": "10.1093/bioinformatics/btae416",
+      "relation": "cites",
+      "scheme": "doi"
     },
     {
       "identifier": "10.1101/2025.08.06.25333109",
@@ -57,5 +75,5 @@
       "scheme": "doi"
     }
   ],
-  "notes": "Multi-license notice: Reports, interactive web app, and non-ChEMBL datasets/figures (Fig1-Fig6, Fig8-Fig11) are licensed under CC BY-NC 4.0 + Google DeepMind AlphaGenome Terms of Service Addendum (non-commercial research only; no ML training/distillation on AlphaGenome outputs). Segregated ChEMBL-derived tables (results/v4_cc_by_sa_chembl/, results/v5_cc_by_sa_chembl/) and experimental PDB/ChEMBL figures (Fig7, Fig12) are licensed separately under CC BY-SA 3.0. Original scripts (scripts/) are licensed under the MIT License."
+  "notes": "Multi-license notice: Reports, interactive web app, non-ChEMBL datasets/figures (results/, results/v4/, results/v5/, results/v6/, cofolding/boltz2_v6_models/, Fig1-Fig6, Fig8-Fig11, Fig13-Fig14) are licensed under CC BY-NC 4.0 + Google DeepMind AlphaGenome Terms of Service Addendum + Apache 2.0 (CellGemma) + MIT (Boltz-2 & ADMET-AI) + NCBI GEO GSE214283 (non-commercial research only; no ML training/distillation on AlphaGenome outputs). Segregated ChEMBL-derived tables (results/v4_cc_by_sa_chembl/, results/v5_cc_by_sa_chembl/, results/v6_cc_by_sa_chembl/) and ChEMBL-incorporating figures (Fig7, Fig12, Fig15) are licensed separately under CC BY-SA 3.0 (zero AlphaFold, zero AlphaGenome, zero CellGemma outputs). Original scripts (scripts/) are licensed under the MIT License."
 }

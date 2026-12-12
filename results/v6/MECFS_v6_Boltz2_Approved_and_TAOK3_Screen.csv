@@ -1,0 +1,31 @@
+complex_id,license_group,experiment_block,pair_id,protein,ligand,ions,confidence_score,ptm,ligand_iptm,complex_plddt,affinity_log10_uM,pred_pIC50,pred_IC50_nM,pred_dG_kcal_mol,affinity_prob_binder,exp_IC50_or_Kd_nM,exp_pActivity,notes
+A01_TYK2_JH2_Deucravacitinib,NON_CHEMBL,Isoform_Selectivity,PAIR_TYK2_JAK1_Deucra,TYK2_JH2,Deucravacitinib,none,0.9278,0.9613,0.989,0.9125,-2.8168,8.817,1.52,-12.026,0.8207,0.2,9.699,6NZP RMSD=0.723A; exp Ki=0.2nM (Wrobleski 2019)
+A02_JAK1_JH2_Deucravacitinib,NON_CHEMBL,Isoform_Selectivity,PAIR_TYK2_JAK1_Deucra,JAK1_JH2,Deucravacitinib,none,0.9144,0.9426,0.9772,0.8987,-2.2363,8.236,5.8,-11.234,0.5266,1000.0,6.0,Off-target JAK1 JH2 (>1000x selective)
+A03_PDE4B_CR3_Nerandomilast,NON_CHEMBL,Isoform_Selectivity,PAIR_PDE4B_4D_Nerand,PDE4B_CR3,Nerandomilast,ZN+MG,0.9334,0.9432,0.9858,0.9203,-2.2689,8.269,5.38,-11.279,0.7512,10.0,8.0,Includes Leu674/Met675 CR3 helix; exp IC50=10nM
+A04_PDE4D_CR3_Nerandomilast,NON_CHEMBL,Isoform_Selectivity,PAIR_PDE4B_4D_Nerand,PDE4D_CR3,Nerandomilast,ZN+MG,0.9466,0.9517,0.9886,0.9361,-2.2571,8.257,5.53,-11.263,0.7688,91.0,7.041,Includes Gln730/Thr731 CR3 helix; exp IC50=91nM
+A05_PDE4B_CR3_Apremilast,NON_CHEMBL,Isoform_Selectivity,PAIR_PDE4B_4D_Aprem,PDE4B_CR3,Apremilast,ZN+MG,0.9295,0.9449,0.9851,0.9156,-2.1341,8.134,7.34,-11.095,0.9253,74.0,7.131,"Pan-PDE4 comparator (PDE4B, exp IC50=74nM)"
+A06_PDE4D_CR3_Apremilast,NON_CHEMBL,Isoform_Selectivity,PAIR_PDE4B_4D_Aprem,PDE4D_CR3,Apremilast,ZN+MG,0.9493,0.9634,0.986,0.9402,-1.8294,7.829,14.81,-10.679,0.9281,74.0,7.131,"Pan-PDE4 comparator (PDE4D, pan-PDE4)"
+A07_BTK_Remibrutinib,NON_CHEMBL,BTK_Validation,BTK_Remib,BTK_KD,Remibrutinib,none,0.9822,0.9838,0.9903,0.9802,-3.1929,9.193,0.64,-12.539,0.8023,1.3,8.886,FDA approved CSU 2025; exp IC50=1.3nM
+A08_BTK_Fenebrutinib,NON_CHEMBL,BTK_Validation,BTK_Feneb,BTK_KD,Fenebrutinib,none,0.9833,0.9856,0.9878,0.9822,-3.729,9.729,0.19,-13.27,0.8793,0.91,9.041,Non-covalent CNS BTKi NDA 2026; exp Ki=0.91nM
+A09_TBK1_Tamatinib_R406,NON_CHEMBL,Isoform_Selectivity,PAIR_TBK1_IKBKE_R406,TBK1_KD,Tamatinib_R406,none,0.9343,0.9601,0.9823,0.9223,-2.2173,8.217,6.06,-11.208,0.7214,170.0,6.77,Davis 2011 exp Kd=170nM
+A10_IKBKE_Tamatinib_R406,NON_CHEMBL,Isoform_Selectivity,PAIR_TBK1_IKBKE_R406,IKBKE_KD,Tamatinib_R406,none,0.9488,0.9637,0.9878,0.939,-1.947,7.947,11.3,-10.84,0.4977,350.0,6.456,Davis 2011 exp Kd=350nM
+A11_TBK1_Amlexanox,NON_CHEMBL,Isoform_Selectivity,PAIR_TBK1_IKBKE_Amlex,TBK1_KD,Amlexanox,none,0.9326,0.9606,0.9694,0.9235,0.1483,5.852,1406.89,-7.982,0.5182,850.6,6.07,Exp IC50=850.6nM
+A12_IKBKE_Amlexanox,NON_CHEMBL,Isoform_Selectivity,PAIR_TBK1_IKBKE_Amlex,IKBKE_KD,Amlexanox,none,0.9462,0.9644,0.9737,0.9393,0.1048,5.895,1272.88,-8.041,0.4809,5114.3,5.291,Exp IC50=5114.3nM
+A13_TAOK3_Staurosporine,NON_CHEMBL,TAOK3_Benchmark,TAOK3_PosCtrl,TAOK3_KD,Staurosporine,none,0.9493,0.9426,0.9931,0.9383,-2.581,8.581,2.62,-11.705,0.8863,0.22,9.658,Davis 2011 (PMID:22037378) TAOK3 Kd=0.22nM
+A14_TAOK3_Ruboxistaurin,NON_CHEMBL,TAOK3_Benchmark,PAIR_TAOK3_2_Rubox,TAOK3_KD,Ruboxistaurin,none,0.9451,0.9319,0.9853,0.9351,-1.2622,7.262,54.67,-9.906,0.5021,97.0,7.013,Davis 2011 (PMID:22037378) TAOK3 Kd=97nM
+A15_TAOK2_Ruboxistaurin,NON_CHEMBL,TAOK3_Benchmark,PAIR_TAOK3_2_Rubox,TAOK2_KD,Ruboxistaurin,none,0.9296,0.9283,0.9822,0.9164,-1.2815,7.282,52.3,-9.932,0.3711,3900.0,5.409,Davis 2011 TAOK2 Kd=3900nM (40.2x sel)
+A16_TAOK3_Sunitinib,NON_CHEMBL,TAOK3_Benchmark,TAOK3_Bench_Suni,TAOK3_KD,Sunitinib,none,0.9311,0.9313,0.9675,0.922,-0.2144,6.214,610.39,-8.476,0.4204,210.0,6.678,Davis 2011 (PMID:22037378) TAOK3 Kd=210nM
+A17_TAOK3_Bosutinib,NON_CHEMBL,TAOK3_Benchmark,TAOK3_Bench_Bosu,TAOK3_KD,Bosutinib,none,0.9306,0.9305,0.9675,0.9213,-2.1382,8.138,7.27,-11.101,0.554,340.0,6.469,Davis 2011 (PMID:22037378) TAOK3 Kd=340nM
+A18_TAOK3_Dasatinib,NON_CHEMBL,TAOK3_Benchmark,TAOK3_Bench_Dasa,TAOK3_KD,Dasatinib,none,0.9183,0.9101,0.9694,0.9055,-1.2527,7.253,55.89,-9.893,0.4691,2300.0,5.638,Davis 2011 (PMID:22037378) TAOK3 Kd=2300nM
+A19_TAOK3_MonomethylFumarate,NON_CHEMBL,TAOK3_Benchmark,TAOK3_NegCtrl,TAOK3_KD,Monomethyl fumarate,none,0.9136,0.9473,0.8755,0.9232,2.2445,3.755,175604.42,-5.122,0.2523,,,Non-kinase true negative control
+A20_TAOK3_Tamatinib_R406,NON_CHEMBL,TAOK3_Benchmark,TAOK3_Bench_R406,TAOK3_KD,Tamatinib_R406,none,0.9516,0.9347,0.9827,0.9438,-1.4172,7.417,38.27,-10.117,0.2792,4600.0,5.337,Davis 2011 (PMID:22037378) TAOK3 Kd=4600nM
+A21_TAOK3_Amlexanox,NON_CHEMBL,TAOK3_DeNovo_Screen,TAOK3_DeNovo,TAOK3_KD,Amlexanox,none,0.9284,0.9484,0.949,0.9232,0.1721,5.828,1486.18,-7.949,0.3434,,,TBK1/IKBKE/GRK5 approved drug
+A22_TAOK3_Baricitinib,NON_CHEMBL,TAOK3_DeNovo_Screen,TAOK3_DeNovo,TAOK3_KD,Baricitinib,none,0.9387,0.9383,0.9597,0.9334,-1.2737,7.274,53.25,-9.921,0.3817,,,Approved JAK1/2 inhibitor
+A23_TAOK3_Upadacitinib,NON_CHEMBL,TAOK3_DeNovo_Screen,TAOK3_DeNovo,TAOK3_KD,Upadacitinib,none,0.9375,0.9476,0.9661,0.9304,-0.3008,6.301,500.27,-8.594,0.3639,,,Approved JAK1 inhibitor
+A24_TAOK3_Abrocitinib,NON_CHEMBL,TAOK3_DeNovo_Screen,TAOK3_DeNovo,TAOK3_KD,Abrocitinib,none,0.9361,0.9396,0.9563,0.9311,0.9977,5.002,9946.19,-6.823,0.3625,,,Approved JAK1 inhibitor
+A25_TAOK3_Deucravacitinib,NON_CHEMBL,TAOK3_DeNovo_Screen,TAOK3_DeNovo,TAOK3_KD,Deucravacitinib,none,0.9403,0.9414,0.9703,0.9328,-1.2307,7.231,58.79,-9.863,0.0795,,,Approved TYK2 JH2 inhibitor
+A26_TAOK3_Remibrutinib,NON_CHEMBL,TAOK3_DeNovo_Screen,TAOK3_DeNovo,TAOK3_KD,Remibrutinib,none,0.9097,0.9371,0.9322,0.904,-1.402,7.402,39.62,-10.096,0.0486,,,Approved BTK inhibitor (2025)
+A27_TAOK3_Fenebrutinib,NON_CHEMBL,TAOK3_DeNovo_Screen,TAOK3_DeNovo,TAOK3_KD,Fenebrutinib,none,0.9321,0.9282,0.965,0.9239,-1.7707,7.771,16.96,-10.599,0.0676,,,Non-covalent CNS BTKi (NDA 2026)
+A28_TAOK3_Pirtobrutinib,NON_CHEMBL,TAOK3_DeNovo_Screen,TAOK3_DeNovo,TAOK3_KD,Pirtobrutinib,none,0.9165,0.9148,0.9681,0.9036,-1.316,7.316,48.31,-9.979,0.3642,,,Approved non-covalent BTKi
+A29_TAOK3_Belumosudil,NON_CHEMBL,TAOK3_DeNovo_Screen,TAOK3_DeNovo,TAOK3_KD,Belumosudil,none,0.9001,0.927,0.9062,0.8985,0.2101,5.79,1622.07,-7.897,0.2234,,,Approved oral ROCK2 inhibitor (cGVHD)
+A30_TAOK3_Nerandomilast,NON_CHEMBL,TAOK3_DeNovo_Screen,TAOK3_DeNovo,TAOK3_KD,Nerandomilast,none,0.9286,0.9301,0.9395,0.9258,-1.4099,7.41,38.92,-10.107,0.074,,,Approved PDE4B inhibitor (non-kinase ctrl)

@@ -1,0 +1,12 @@
+decoder,task,cell_type,mean_global_null_r
+tahoe,Reversal_ME_D2,CD14_Mono,0.117
+tahoe,Reversal_ME_D2,B_Cell,0.0371
+tahoe,Reversal_ME_D2,Whole_PBMC,0.2738
+k562,Reversal_ME_D2,CD14_Mono,0.1433
+jurkat,Reversal_ME_D2,CD4_T,0.1029
+parse,Phenocopy_D2_CaseVsCtrl,CD14_Mono,0.1103
+parse,Phenocopy_PEM_Interaction,CD14_Mono,0.218
+parse,Phenocopy_D2_CaseVsCtrl,B_Cell,-0.0107
+parse,Phenocopy_PEM_Interaction,B_Cell,0.1002
+parse,Phenocopy_D2_CaseVsCtrl,NK,-0.0807
+parse,Phenocopy_PEM_Interaction,NK,0.1968

@@ -1,0 +1,24 @@
+Boltz-2 Upstream License & Attribution Notice
+=============================================
+
+Software / Model: Boltz-2 (MIT / Recursion Pharmaceuticals)
+License: MIT License (https://github.com/jwohlwend/boltz/blob/main/LICENSE)
+Repository: https://github.com/jwohlwend/boltz
+Reference: Passaro S. et al. (2025), "Boltz-2: Towards Accurate and Fast
+Biomolecular Interaction Prediction", bioRxiv / MIT CSAIL & Recursion.
+
+MIT License Summary:
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, subject to the upstream MIT copyright and permission
+notice.
+
+Downstream Notice in `mecfs-open-discovery` v6.0:
+- Non-ChEMBL Boltz-2 co-folded 3D structures (`cofolding/boltz2_v6_models/*.cif`)
+  and non-ChEMBL affinity predictions (`results/v6/MECFS_v6_Boltz2_Approved_and_TAOK3_Screen.csv`)
+  reside in the non-ChEMBL section of the repository.
+- Boltz-2 predictions on ChEMBL preclinical leads reside strictly segregated in
+  `results/v6_cc_by_sa_chembl/MECFS_v6_Boltz2_ChEMBL_Selectivity_CC_BY_SA.csv`
+  under CC BY-SA 3.0.

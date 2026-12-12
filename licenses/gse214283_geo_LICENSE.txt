@@ -1,0 +1,20 @@
+NCBI GEO GSE214283 Upstream Dataset Attribution & Terms Notice
+==============================================================
+
+Dataset Accession: NCBI Gene Expression Omnibus (GEO) GSE214283
+URL: https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE214283
+Publication: Vu L.T., Ahmed F., Zhu H., Iu D.S., Fogarty E.A., Kwak Y.,
+Chen W., Franconi C.J., Munn P.R., Tate M.D., Levine S.M., Stevens J.,
+Mao X., Shungu D.C., Moore G.E., Keller B.A., Hanson M.R., Grimson A. (2024),
+"Single-cell transcriptomics of the immune system in ME/CFS at baseline and
+following symptom provocation", Cell Reports Medicine, 5(1):101373,
+doi:10.1016/j.xcrm.2023.101373, PMID:38232699.
+
+Terms & Attribution:
+Public NCBI GEO deposition (publicly accessible scientific dataset; no raw
+FASTQ/BAM files or identifiable donor PHI redistributed here).
+In `mecfs-open-discovery` v6.0, only aggregate per-sample QC cell-count
+summaries (116 GSM samples; 30 ME/CFS cases + 28 sedentary controls across
+Day 1 baseline & Day 2 post-CPET; 479,234 QC cells) and donor-level pseudobulk
+differential-expression validation statistics for 49 pre-specified candidate
+genes are distributed in `results/v6/` with full attribution to Vu et al. (2024).

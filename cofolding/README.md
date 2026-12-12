@@ -36,3 +36,7 @@ boltz predict cofolding/PDE4B_NERANDOMILAST_boltz2.yaml --use_msa_server
 # Benchmark recovery check against experimental PDB 6NZP (TYK2 JH2 + Deucravacitinib):
 boltz predict cofolding/TYK2_JH2_DEUCRAVACITINIB_PROTIATED_boltz2.yaml --use_msa_server
 ```
+
+## New in v6.0: 5 Flagship Non-ChEMBL MIT Boltz-2 3D Predicted Structures (`boltz2_v6_models/`)
+
+Completed MIT Boltz-2 3D co-folded `.cif` structures for the 5 flagship non-ChEMBL approved/clinical complexes (`TYK2_JH2 + Deucravacitinib` [`0.723 Å` vs `6NZP`], `PDE4B_CR3` & `PDE4D_CR3 + Nerandomilast + ZN/MG` [`+4.73 Å` CR3 shift], `BTK + Remibrutinib` [`Cys481 = 2.76 Å`], and `BTK + Fenebrutinib` [`Tyr551 = 3.50 Å`]) are published separately in [`cofolding/boltz2_v6_models/`](boltz2_v6_models/README.md) with zero ChEMBL structures and zero AlphaFold 3 weights/outputs.
