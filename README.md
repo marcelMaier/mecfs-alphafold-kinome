@@ -40,13 +40,18 @@ Mechanistic triangulation integrates:
 
 ```text
 mecfs-alphafold-kinome/
+├── CITATION.cff                                            # Machine-readable academic citation metadata
+├── CONTRIBUTING.md                                         # Scientific standards & collaboration guide
+├── requirements.txt                                        # Python dependencies
 ├── docs/
 │   ├── MECFS_AlphaFold_Kinome_Whitepaper_v3_EN.pdf         # Full Technical Whitepaper (English, v3)
 │   ├── MECFS_AlphaFold_Kinome_Whitepaper_v3_EN.md
 │   ├── MECFS_AlphaFold_Kinome_ExecutiveSummary_v3_EN.pdf   # 4-page English Executive Briefing + Figures
 │   ├── MECFS_AlphaFold_Kinome_ExecutiveSummary_v3_EN.md
 │   ├── MECFS_AlphaFold_Kinome_Whitepaper_v3_DE.pdf         # Full Technical Whitepaper (German + EN Abstract)
-│   └── MECFS_AlphaFold_Kinome_Whitepaper_v3_DE.md
+│   ├── MECFS_AlphaFold_Kinome_Whitepaper_v3_DE.md
+│   ├── MECFS_AlphaFold_Kinome_ExecutiveSummary_v3_DE.pdf   # 2-page German Executive Summary (neutral)
+│   └── MECFS_AlphaFold_Kinome_ExecutiveSummary_v3_DE.md
 ├── figures/
 │   ├── Fig1_Kinase_Enrichment_Audit.png                    # 300 DPI
 │   ├── Fig2_Kinase_x_MECFS_Pillar_Heatmap.png              # 300 DPI
@@ -59,7 +64,8 @@ mecfs-alphafold-kinome/
 ├── scripts/
 │   ├── 01_profile_and_sample_controls.py
 │   ├── ...
-│   └── 11_render_pdfs.py
+│   ├── 11_render_pdfs.py
+│   └── verify_results.py                                   # Automated CSV & hygiene integrity verification
 └── licenses/                                               # Upstream database license records
 ```
 

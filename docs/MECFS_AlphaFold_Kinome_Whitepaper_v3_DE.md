@@ -67,7 +67,7 @@ Ein direkter Abgleich gegen das aktuelle, über ClinicalTrials.gov verifizierte 
 
 ## 2. Vollständig reproduzierbare Methodik (v3-Pipeline)
 
-Die gesamte v3-Analyse wurde über zehn deterministische, vollständig reproduzierbare Python-Skripte (`C:\forschung\scripts\01_...py` bis `10_generate_v3_figures.py`, Zufalls-Seed `42`) unter Nutzung offizieller Datenbank-APIs und lokal archivierter Rohdaten (`C:\forschung\data\v3\`) durchgeführt.
+Die gesamte v3-Analyse wurde über zehn deterministische, vollständig reproduzierbare Python-Skripte (`scripts/01_profile_and_sample_controls.py` bis `scripts/10_generate_v3_figures.py`, Zufalls-Seed `42`) unter Nutzung offizieller Datenbank-APIs und archivierter Rohdaten durchgeführt.
 
 ### 2.1 Auswahl und Profilierung des 56-Protein-ME/CFS-Panels
 
@@ -216,7 +216,7 @@ Ergänzend bestätigt der **Human Protein Atlas (HPA)** die physiologische Ko-Ex
 
 ### 4.4 Integration von fünf realen humanen ME/CFS-Patienten-Omics-Datensätzen
 
-Eine rein theoretische Panel-Analyse bleibt unvollständig ohne Konfrontation mit realen Patientendaten. Wir integrierten daher systematisch **fünf publizierte humane ME/CFS-Omics-Studien** (Volltext-Archive in `C:\forschung\data\v3\omics_pem\`):
+Eine rein theoretische Panel-Analyse bleibt unvollständig ohne Konfrontation mit realen Patientendaten. Wir integrierten daher systematisch **fünf publizierte humane ME/CFS-Omics-Studien** (Volltext-Audit in `scripts/08_omics_pem_audit_and_afk_crossref.py` und `scripts/09_run_pem_omics_afk_crossref.py`):
 
 1. **Chacko et al. 2016 — NK-Zell-Kinom-Transkriptomik (`PMID:27594784` / `PMC5003121`, Arbeitsgruppe Marshall-Gradisnik):** NanoString-Analyse von 528 Proteinkinase-Genen in isolierten NK-Zellen von 11 moderaten und 12 schweren ICC-ME/CFS-Patienten vs. 11 gesunden Kontrollen (`N = 34`). Bei schwerem ME/CFS waren **92 Kinase-Gene signifikant dysreguliert** (Abstract: 37 hoch-, 55 herunterreguliert; Tabellen 2 & 3 direkt aus dem NCBI-PMC-Volltext-XML verifiziert):
    - **Konkordant hochreguliert (▲ UP, Tabelle 2):** **`CDK9`** (`FC = +1,34`, `p = 1,45×10⁻⁹`), **`MAPKAPK2`** (MK2, direkter p38α-Effektor, STRING `0,999`; `FC = +1,37`, `p = 3,17×10⁻⁸`), **`ADRBK1`** (GRK2; `FC = +1,18`, `p = 7,81×10⁻⁵`), **`EIF2AK3`** (PERK; `FC = +1,46`, `p = 1,56×10⁻⁴`), **`ADRBK2`** (GRK3; `FC = +1,68`, `p = 9,97×10⁻⁴`) sowie **`STK4`** — exakt zentrale Säulen unseres Modells!
@@ -434,24 +434,25 @@ Eine wissenschaftlich redliche Einordnung erfordert die explizite Benennung von 
 
 ## 9. Reproduzierbarkeits-Anhang, Primärbibliographie & Datenbank-Lizenzhinweise
 
-### 9.1 Vollständiges Datei- & Skriptverzeichnis (`C:\forschung\`)
+### 9.1 Vollständiges Datei- & Skriptverzeichnis (`mecfs-alphafold-kinome/`)
 
-Alle Ergebnisse, Kennzahlen, Tabellen und Abbildungen dieses Whitepapers lassen sich deterministisch (Seed `42`) aus den folgenden lokalen Dateien reproduzieren:
+Alle Ergebnisse, Kennzahlen, Tabellen und Abbildungen dieses Whitepapers lassen sich deterministisch (Seed `42`) aus dem Open-Science-Repository `https://github.com/marcelMaier/mecfs-alphafold-kinome` reproduzieren:
 
-- **Berichte & Charité-Unterlagen:**
-  - `Charite_MECFS_AlphaFold_Kinome_Whitepaper_v3_DE.md` — Dieses vollständige technische Whitepaper (v3)
-  - `Charite_DoorOpener_ExecutiveSummary_DE.md` — 1-seitiges Executive Summary für die Erstansprache
-  - `Charite_CoverLetter_Draft_DE_EN.md` — Zweisprachige Anschreiben-Entwürfe (DE/EN)
-- **Auditierbare v3-CSV-Datensätze:**
-  - `MECFS_v3_Matched_ClusterPerm_Stats.csv` — Vollständige 117-Kinasen-Statistik (`CTRL29` vs. `CTRL127` vs. `CTRL_Matched n = 112`, 5.000× Cluster-Permutation, BH-FDR & `NaiveSite_p_AUDIT_ONLY`)
-  - `MECFS_v3_Site_Directionality_pLDDT_Table.csv` — Alle 34 priorisierten Phosphostellen mit AlphaFold-DB-v6-`pLDDT`, UniProt-PTM/Domänen und Wirkungsrichtung
-  - `MECFS_v3_Drug_Safety_DDI_Matrix.csv` — Vollständige 14-Wirkstoff-Matrix (PK, EU-Status, Co-Medikations-DDI, OpenFDA FAERS, RECLAIM-Audit, Community-Anekdoten)
-  - `MECFS_v3_STRING_Edges_9606.csv` — Alle 343 eindeutigen humanen STRING-v12-Kanten (`TaxID 9606`, `combined_score ≥ 0,400`, 65 gemappte Knoten)
-- **Hochauflösende Publikationsabbildungen (300 DPI, `C:\forschung\figures\`):**
+- **Dokumente (`docs/`):**
+  - `docs/MECFS_AlphaFold_Kinome_Whitepaper_v3_DE.md` / `.pdf` — Dieses vollständige deutsche technische Whitepaper (v3)
+  - `docs/MECFS_AlphaFold_Kinome_Whitepaper_v3_EN.md` / `.pdf` — Vollständiges englisches technisches Whitepaper (v3)
+  - `docs/MECFS_AlphaFold_Kinome_ExecutiveSummary_v3_DE.md` / `.pdf` — 2-seitige deutsche Kurzfassung (v3)
+  - `docs/MECFS_AlphaFold_Kinome_ExecutiveSummary_v3_EN.md` / `.pdf` — 4-seitige englische Kurzfassung inkl. Abbildungen (v3)
+- **Auditierbare v3-CSV-Datensätze (`results/`):**
+  - `results/MECFS_v3_Matched_ClusterPerm_Stats.csv` — Vollständige 117-Kinasen-Statistik (`CTRL29` vs. `CTRL127` vs. `CTRL_Matched n = 112`, 5.000× Cluster-Permutation, BH-FDR & `NaiveSite_p_AUDIT_ONLY`)
+  - `results/MECFS_v3_Site_Directionality_pLDDT_Table.csv` — Alle 34 priorisierten Phosphostellen mit AlphaFold-DB-v6-`pLDDT`, UniProt-PTM/Domänen und Wirkungsrichtung
+  - `results/MECFS_v3_Drug_Safety_DDI_Matrix.csv` — Vollständige 14-Wirkstoff-Matrix (PK, EU-Status, Co-Medikations-DDI, OpenFDA FAERS, RECLAIM-Audit, Community-Anekdoten)
+  - `results/MECFS_v3_STRING_Edges_9606.csv` — Alle 343 eindeutigen humanen STRING-v12-Kanten (`TaxID 9606`, `combined_score ≥ 0,400`, 65 gemappte Knoten)
+- **Hochauflösende Publikationsabbildungen (300 DPI, `figures/`):**
   - `figures/Fig1_Kinase_Enrichment_Audit.png`
   - `figures/Fig2_Kinase_x_MECFS_Pillar_Heatmap.png`
   - `figures/Fig3_Drug_Feasibility_Pharmacovigilance_Matrix.png`
-- **Reproduzierbare v3-Pipeline-Skripte (`C:\forschung\scripts\`):**
+- **Reproduzierbare v3-Pipeline-Skripte (`scripts/`):**
   - `01_profile_and_sample_controls.py` — UniProt-Stratifizierung der 56 ME/CFS-Proteine & Ziehung der Kontroll-Pools
   - `02_fetch_controls_and_cluster_perm.py` — AFK-Abruf für `CTRL127` & `CTRL_Matched` + 5.000× Cluster-Permutation, Paralog-Kollaps & BH-FDR
   - `03_string_and_reactome_v3.py` — STRING v12 (`9606`) + nicht-zirkuläre Reverse-Scan-Reactome-Analyse
@@ -462,7 +463,8 @@ Alle Ergebnisse, Kennzahlen, Tabellen und Abbildungen dieses Whitepapers lassen 
   - `08_omics_pem_audit_and_afk_crossref.py` — Volltext-Audit der 5 humanen ME/CFS-Omics-Studien
   - `09_run_pem_omics_afk_crossref.py` — Unabhängiges AFK-Scoring & 5.000× Cluster-Permutation auf `n = 75` PEM-Proteinen (Germain / Glass-Giloteaux 2025)
   - `10_generate_v3_figures.py` — Generierung aller drei 300-DPI-Abbildungen streng aus v3-Datensätzen
-- **Rohdaten- & Manifest-Archive (`C:\forschung\data\v3\`):** `mecfs56_profile.json`, `ctrl_matched_final_manifest.json`, `family_cluster_perm_v3.json`, `ct_reclaim_NCT05513560.json`, `afdb/`, `uniprot/`, `string/`, `reactome/`, `openfda/`, `omics_pem/`, `afk_ctrl_matched/`, `afk_ctrl_bg/`.
+  - `11_render_pdfs.py` — Reproduzierbare Markdown-zu-PDF-Pipeline
+  - `verify_results.py` — Automatische Integritätsprüfung aller CSV-Datensätze und Kennzahlen
 
 ### 9.2 Vollständige Primärbibliographie (PMIDs, PMCIDs, NCT-Register & URLs)
 
@@ -497,9 +499,9 @@ Alle Ergebnisse, Kennzahlen, Tabellen und Abbildungen dieses Whitepapers lassen 
 24. **Negativer RCT-Benchmark (RECLAIM):** `NCT05513560` (Pentoxifyllin & Ibudilast vs. Placebo bei Long COVID, `N = 460`) — https://clinicaltrials.gov/study/NCT05513560
 25. **Referenzstudien der Repurposing-Kandidaten:** `PF-05251749` (`NCT02443740`, `NCT02691702`), Ruboxistaurin (`NCT00297401`, `NCT00044408`), Neflamapimod (`NCT05869669`), Losmapimod (`NCT04003974`), Fosigotifator (`NCT07300397`).
 
-### 9.3 Datenbank-Lizenz- & Nutzungsbedingungshinweise (archiviert unter `C:\forschung\.licenses\`)
+### 9.3 Datenbank-Lizenz- & Nutzungsbedingungshinweise (archiviert unter `licenses/`)
 
-Alle in dieser Arbeit verwendeten öffentlichen Datenbanken wurden unter Beachtung ihrer jeweiligen Lizenz- und Nutzungsbedingungen (inkl. `POLITE_HTTP_USER_AGENT` und dokumentierter Nutzungsbestätigungen in `C:\forschung\.licenses\`) genutzt:
+Alle in dieser Arbeit verwendeten öffentlichen Datenbanken wurden unter Beachtung ihrer jeweiligen Lizenz- und Nutzungsbedingungen (inkl. `POLITE_HTTP_USER_AGENT` und dokumentierter Nutzungsbestätigungen in `licenses/`) genutzt:
 
 - **AlphaFold Protein Structure Database (v6) & AlphaFold Kinome:** Nicht-kommerzielle Forschungsnutzung unter **`CC BY-NC 4.0`** — https://alphafold.ebi.ac.uk/terms | https://alphafold.ebi.ac.uk/
 - **UniProtKB / Swiss-Prot:** `CC BY 4.0` — https://www.uniprot.org/help/license | https://www.uniprot.org/help/api_queries

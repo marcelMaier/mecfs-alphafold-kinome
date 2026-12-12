@@ -1,0 +1,28 @@
+cff-version: 1.2.0
+message: "If you use this open-science dataset, pipeline, or preclinical analysis in your research, please cite it as below."
+title: "mecfs-alphafold-kinome: Statistically Audited Preclinical Ser/Thr Kinome, Structural, and Drug-Repurposing Analysis for ME/CFS"
+type: dataset
+authors:
+  - given-names: Marcel
+    family-names: Maier
+repository-code: "https://github.com/marcelMaier/mecfs-alphafold-kinome"
+url: "https://github.com/marcelMaier/mecfs-alphafold-kinome"
+license: CC-BY-NC-4.0
+version: "3.1.0"
+date-released: "2026-12-12"
+keywords:
+  - ME/CFS
+  - Myalgic Encephalomyelitis
+  - Chronic Fatigue Syndrome
+  - AlphaFold Kinome
+  - AlphaFold
+  - Drug Repurposing
+  - Phosphoproteomics
+  - Open Science
+  - Pharmacovigilance
+abstract: >-
+  A fully reproducible, compartment- and length-matched preclinical Ser/Thr kinome,
+  multi-omics, structural accessibility (AlphaFold DB v6 pLDDT), STRING v12,
+  non-circular reverse-scan Reactome, and OpenFDA FAERS/co-medication DDI audit
+  for Myalgic Encephalomyelitis / Chronic Fatigue Syndrome (ME/CFS). Preclinical
+  hypothesis generation only; not medical advice.
